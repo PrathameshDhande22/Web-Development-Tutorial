@@ -86,7 +86,7 @@ app.UseRouting();
 
 // Adds the Status code pages middleware 
 //app.UseStatusCodePagesWithRedirects("/Error"); // here redirect will be happen to the client side
-app.UseStatusCodePagesWithReExecute("/Error","?statuscode={0}"); // These will redirect and execute the error controller internally without redirecting to the client side
+app.UseStatusCodePagesWithReExecute("/Error", "?statuscode={0}"); // These will redirect and execute the error controller internally without redirecting to the client side
 
 // add the response caching middleware components
 app.UseResponseCaching();
@@ -98,10 +98,18 @@ app.UseSession();
 
 app.MapStaticAssets();
 
+// Configuring the Area Routing
+app.MapAreaControllerRoute(
+    name: "Admin", // Specify the route name
+    areaName: "Admin", // Specify the Area name
+    pattern: "Admin/{action=Index}/{id?}", // specify the routing pattern
+    defaults: new { controller = "Admin" }
+);
+
+// These is the Default Routing
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();
