@@ -88,8 +88,12 @@ namespace NotesManager.MVC.Controllers
                 }
 
                 // For getting all the notes
-                List<CategoryDTO> categories = await categoryService.GetCategoriesAsync();
-                PaginatedResponse<NoteDTO> notes = await noteService.GetNotesAsync(searchQuery);
+                var categoryTask = categoryService.GetCategoriesAsync();
+                var notesTask = noteService.GetNotesAsync(searchQuery);
+                await Task.WhenAll([categoryTask, notesTask]);
+
+                List<CategoryDTO> categories = await categoryTask;
+                PaginatedResponse<NoteDTO> notes = await notesTask;
 
                 NoteListViewModel vmmodel = new()
                 {
