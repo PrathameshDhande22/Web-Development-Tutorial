@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using NotesManager.Data;
+using NotesManager.Data.Models;
 using NotesManager.MVC.Filters;
 using NotesManager.MVC.ModelBinders;
 using NotesManager.MVC.RouteConstraints;
@@ -11,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddNoteDbContext(builder.Configuration);
 
 // Configuring the Identity
-builder.Services.AddIdentity<IdentityUser, IdentityRole>()
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     // Add the EF core implementation of Identity
     .AddEntityFrameworkStores<NoteDbContext>();
 

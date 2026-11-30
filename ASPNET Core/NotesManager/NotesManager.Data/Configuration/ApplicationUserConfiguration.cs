@@ -1,0 +1,19 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using NotesManager.Data.Models;
+
+namespace NotesManager.Data.Configuration
+{
+    public class ApplicationUserConfiguration : IEntityTypeConfiguration<ApplicationUser>
+    {
+        public void Configure(EntityTypeBuilder<ApplicationUser> builder)
+        {
+            // Ignore the columns which we do not want
+            builder.Ignore(p => p.PhoneNumber);
+            builder.Ignore(p => p.PhoneNumberConfirmed);
+            builder.Ignore(p => p.TwoFactorEnabled);
+            builder.Ignore(p => p.UserName);
+            builder.Ignore(p => p.NormalizedUserName);
+        }
+    }
+}
