@@ -47,7 +47,7 @@ namespace NotesManager.MVC.Controllers
         [HttpGet]  // Specifying these action method as the get method only
         [Route("Notes", Name = "NotesList")]
         [Route("Note/{id:int}", Name = "NoteDetails")]
-        public async Task<IActionResult> Index([FromRoute(Name = "id")] int? noteId, bool LoadPrevFilter = false, [FromQuery] SearchNoteQuery? searchquery = null, string noteView = "Grid")
+        public async Task<IActionResult> Index([FromRoute(Name = "id")] int? noteId, string? noteView, bool LoadPrevFilter = false, [FromQuery] SearchNoteQuery? searchquery = null)
         {
             try
             {
@@ -63,7 +63,8 @@ namespace NotesManager.MVC.Controllers
                     return View("NoteDetail", note);
                 }
                 // Getting the cookies from the request
-                if (!Request.Cookies.TryGetValue(NoteConstants.NotesViewCookieName, out string? noteViewFromCookie))
+                string? noteViewFromCookie = string.Empty;
+                if (!string.IsNullOrWhiteSpace(noteView) || !Request.Cookies.TryGetValue(NoteConstants.NotesViewCookieName, out noteViewFromCookie))
                 {
                     // Setting the cookie options
                     CookieOptions options = new()
@@ -75,7 +76,7 @@ namespace NotesManager.MVC.Controllers
                     };
 
                     // Not found then Set the cookies
-                    Response.Cookies.Append(NoteConstants.NotesViewCookieName, noteView, options);
+                    Response.Cookies.Append(NoteConstants.NotesViewCookieName, noteView ?? "Grid", options);
                 }
 
                 SearchNoteQuery searchQuery = searchquery ?? new();
