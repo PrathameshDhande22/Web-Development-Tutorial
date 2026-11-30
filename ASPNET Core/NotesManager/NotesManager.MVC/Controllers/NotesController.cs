@@ -47,7 +47,7 @@ namespace NotesManager.MVC.Controllers
         [HttpGet]  // Specifying these action method as the get method only
         [Route("Notes", Name = "NotesList")]
         [Route("Note/{id:int}", Name = "NoteDetails")]
-        public async Task<IActionResult> Index([FromRoute(Name = "id")] int? noteId, bool LoadPrevFilter = false, [FromQuery] SearchNoteQuery? searchquery = null)
+        public async Task<IActionResult> Index([FromRoute(Name = "id")] int? noteId, bool LoadPrevFilter = false, [FromQuery] SearchNoteQuery? searchquery = null, string noteView = "Grid")
         {
             try
             {
@@ -63,7 +63,7 @@ namespace NotesManager.MVC.Controllers
                     return View("NoteDetail", note);
                 }
                 // Getting the cookies from the request
-                if (!Request.Cookies.TryGetValue(NoteConstants.NotesViewCookieName, out string? noteview))
+                if (!Request.Cookies.TryGetValue(NoteConstants.NotesViewCookieName, out string? noteViewFromCookie))
                 {
                     // Setting the cookie options
                     CookieOptions options = new()
@@ -75,7 +75,7 @@ namespace NotesManager.MVC.Controllers
                     };
 
                     // Not found then Set the cookies
-                    Response.Cookies.Append(NoteConstants.NotesViewCookieName, "Grid", options);
+                    Response.Cookies.Append(NoteConstants.NotesViewCookieName, noteView, options);
                 }
 
                 SearchNoteQuery searchQuery = searchquery ?? new();
@@ -88,12 +88,11 @@ namespace NotesManager.MVC.Controllers
                 }
 
                 // For getting all the notes
-                var categoryTask = categoryService.GetCategoriesAsync();
-                var notesTask = noteService.GetNotesAsync(searchQuery);
-                await Task.WhenAll([categoryTask, notesTask]);
+                List<CategoryDTO> categories = await categoryService.GetCategoriesAsync();
+                PaginatedResponse<NoteDTO> notes = await noteService.GetNotesAsync(searchQuery);
 
-                List<CategoryDTO> categories = await categoryTask;
-                PaginatedResponse<NoteDTO> notes = await notesTask;
+                // NOtes View add in the ViewBag
+                ViewBag.NotesView = string.IsNullOrWhiteSpace(noteViewFromCookie) ? noteView : noteViewFromCookie;
 
                 NoteListViewModel vmmodel = new()
                 {
