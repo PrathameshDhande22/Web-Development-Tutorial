@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using NotesManager.Data;
 using NotesManager.MVC.Filters;
 using NotesManager.MVC.ModelBinders;
@@ -8,6 +9,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Adding the DbContext
 builder.Services.AddNoteDbContext(builder.Configuration);
+
+// Configuring the Identity
+builder.Services.AddIdentity<IdentityUser, IdentityRole>()
+    // Add the EF core implementation of Identity
+    .AddEntityFrameworkStores<NoteDbContext>();
 
 // Adds the Logging services
 builder.Services.AddLogging(config =>
@@ -91,6 +97,8 @@ app.UseStatusCodePagesWithReExecute("/Error", "?statuscode={0}"); // These will 
 // add the response caching middleware components
 app.UseResponseCaching();
 
+// Authorization and Authentication
+app.UseAuthentication();
 app.UseAuthorization();
 
 // Enable to use the Session : Remember the Middleware ordering

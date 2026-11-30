@@ -1,9 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using NotesManager.Data.Models;
 
 namespace NotesManager.Data
 {
-    public class NoteDbContext : DbContext
+    // Inheriting the DbContext class with Identity DbContext
+    public class NoteDbContext : IdentityDbContext
     {
         // These constructor is required when creating the db context
         public NoteDbContext(DbContextOptions<NoteDbContext> options) : base(options)
