@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>Welcome to Notewell</title>
+    <!--
+        Template : WelcomeEmail
+        Placeholders: {{FirstName}} {{Email}} {{DashboardUrl}} {{AppUrl}} {{SupportEmail}} {{CurrentYear}} {{LogoUrl}}
+    -->
+    <!--[if mso]>
+    <noscript>
+        <xml>
+            <o:OfficeDocumentSettings>
+                <o:PixelsPerInch>96</o:PixelsPerInch>
+            </o:OfficeDocumentSettings>
+        </xml>
+    </noscript>
+    <![endif]-->
+    <style>
+        /* Client resets so the message sits flush with the client window */
+        html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        body {
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+
+        table {
+            border-collapse: collapse !important;
+            mso-table-lspace: 0pt;
+            mso-table-rspace: 0pt;
+        }
+
+        img {
+            border: 0;
+            outline: none;
+            text-decoration: none;
+            -ms-interpolation-mode: bicubic;
+        }
+
+        /* Keep iOS from turning dates and addresses inside the copy into links */
+        a[x-apple-data-detectors] {
+            color: inherit !important;
+            font-size: inherit !important;
+            font-family: inherit !important;
+            font-weight: inherit !important;
+            line-height: inherit !important;
+            text-decoration: none !important;
+        }
+
+        @media only screen and (max-width: 600px) {
+            .email-card {
+                border-radius: 0 !important;
+                border-left: 0 !important;
+                border-right: 0 !important;
+            }
+
+            .email-gutter {
+                padding-left: 20px !important;
+                padding-right: 20px !important;
+            }
+
+            .email-heading {
+                font-size: 22px !important;
+                line-height: 30px !important;
+            }
+        }
+    </style>
+</head>
+<body style="margin: 0; padding: 0; width: 100%; background-color: #f7f6f3;">
+    <!--Inbox preview text, hidden inside the body copy-->
+    <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all; font-size: 1px; line-height: 1px; color: #f7f6f3; opacity: 0;">
+        Your Notewell account is ready. Here are a few things to try first.
+        &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
+    </div>
+    <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #f7f6f3;">
+        <tr>
+            <td align="center" style="padding: 32px 16px 0;">
+                <!--Brand mark, mirrors the site header-->
+                <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width: 560px; width: 100%;">
+                    <tr>
+                        <td style="padding: 0 0 20px;">
+                            <a href="{{AppUrl}}" target="_blank" style="font-family: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 19px; font-weight: 700; line-height: 24px; letter-spacing: -0.02em; color: #1c1917; text-decoration: none;">
+                                <img src="{{LogoUrl}}" width="34" alt="Notewell" style="width: 34px; height: auto; vertical-align: middle; margin-right: 8px;" />
+                                <span style="vertical-align: middle;">Notewell</span>
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+                <!--Card-->
+                <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" class="email-card" style="max-width: 560px; width: 100%; background-color: #ffffff; border: 1px solid #e7e5e4; border-radius: 6px;">
+                    <tr>
+                        <td class="email-gutter" style="padding: 32px; font-family: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 26px; color: #44403c;">
+                            <!--Status pill, same shape as the badge on the home page-->
+                            <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin: 0 0 18px;">
+                                <tr>
+                                    <td style="border: 1px solid #e7e5e4; border-radius: 999px; padding: 4px 12px; font-size: 13px; line-height: 18px; color: #57534e;">
+                                        <span style="display: inline-block; width: 7px; height: 7px; margin-right: 6px; background-color: #059669; border-radius: 999px;">&nbsp;</span>
+                                        <span style="vertical-align: middle;">Your account is ready</span>
+                                    </td>
+                                </tr>
+                            </table>
+                            <h1 class="email-heading" style="margin: 0 0 12px; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; color: #1c1917;">
+                                Welcome to Notewell, {{FirstName}}
+                            </h1>
+                            <p style="margin: 0 0 20px;">
+                                Thanks for joining. Notewell keeps your notes, checklists and documents in one tidy place, so you always know what is done and what is still to do.
+                            </p>
+                            <!--Call to action, full width like the auth pages-->
+                            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="margin: 0 0 28px;">
+                                <tr>
+                                    <td align="center" bgcolor="#2383e2" style="border-radius: 6px;">
+                                        <a href="{{DashboardUrl}}" target="_blank" style="display: block; padding: 12px 24px; font-size: 15px; font-weight: 600; line-height: 22px; color: #ffffff; text-decoration: none; border-radius: 6px;">
+                                            Start writing notes
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+                            <!--Divider-->
+                            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="margin: 0 0 24px;">
+                                <tr>
+                                    <td style="border-top: 1px solid #e7e5e4; font-size: 0; line-height: 0;">&nbsp;</td>
+                                </tr>
+                            </table>
+                            <h2 style="margin: 0 0 16px; font-size: 17px; line-height: 24px; font-weight: 600; color: #1c1917;">
+                                A few things to try
+                            </h2>
+                            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td width="20" valign="top" style="padding: 7px 0 0;">
+                                        <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                                            <tr>
+                                                <td width="8" height="8" bgcolor="#a8a29e" style="width: 8px; height: 8px; border-radius: 8px; font-size: 0; line-height: 0;">&nbsp;</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td valign="top" style="padding: 0 0 16px 12px;">
+                                        <p style="margin: 0 0 2px; font-size: 15px; line-height: 22px; font-weight: 600; color: #1c1917;">Write it down</p>
+                                        <p style="margin: 0; font-size: 14px; line-height: 22px; color: #78716c;">
+                                            Shopping lists, meal plans, trip checklists and household budgets all live in the same place.
+                                        </p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="20" valign="top" style="padding: 7px 0 0;">
+                                        <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                                            <tr>
+                                                <td width="8" height="8" bgcolor="#f97316" style="width: 8px; height: 8px; border-radius: 8px; font-size: 0; line-height: 0;">&nbsp;</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td valign="top" style="padding: 0 0 16px 12px;">
+                                        <p style="margin: 0 0 2px; font-size: 15px; line-height: 22px; font-weight: 600; color: #1c1917;">Track progress on the board</p>
+                                        <p style="margin: 0; font-size: 14px; line-height: 22px; color: #78716c;">
+                                            Move a note between Draft, In progress and Completed to see where everything stands at a glance.
+                                        </p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td width="20" valign="top" style="padding: 7px 0 0;">
+                                        <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                                            <tr>
+                                                <td width="8" height="8" bgcolor="#4ade80" style="width: 8px; height: 8px; border-radius: 8px; font-size: 0; line-height: 0;">&nbsp;</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td valign="top" style="padding: 0 0 4px 12px;">
+                                        <p style="margin: 0 0 2px; font-size: 15px; line-height: 22px; font-weight: 600; color: #1c1917;">Keep photos and receipts</p>
+                                        <p style="margin: 0; font-size: 14px; line-height: 22px; color: #78716c;">
+                                            Attach files to the note they belong to, and review every change in the note history.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                            <!--Tip-->
+                            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="margin: 24px 0 0;">
+                                <tr>
+                                    <td style="background-color: #f7f6f3; border: 1px solid #e7e5e4; border-radius: 6px; padding: 14px 16px;">
+                                        <p style="margin: 0; font-size: 14px; line-height: 22px; color: #57534e;">
+                                            <span style="font-weight: 600; color: #1c1917;">Tip:</span>
+                                            nothing you write is ever lost. Every note keeps a history, so you can undo a change whenever you need to.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                            <p style="margin: 24px 0 0; font-size: 15px; line-height: 24px; color: #44403c;">
+                                Questions? Just reply to this email, or write to
+                                <a href="mailto:{{SupportEmail}}" style="color: #2383e2; text-decoration: underline;">{{SupportEmail}}</a>.
+                            </p>
+                            <p style="margin: 16px 0 0; font-size: 15px; line-height: 24px; color: #44403c;">
+                                Happy note-taking,<br />
+                                The Notewell team
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+                <!--Footer-->
+                <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width: 560px; width: 100%;">
+                    <tr>
+                        <td style="padding: 24px 8px 32px; font-family: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 13px; line-height: 20px; color: #78716c; text-align: center;">
+                            <p style="margin: 0 0 8px;">
+                                You are receiving this email because you created a Notewell account for <span style="color: #57534e;">{{Email}}</span>.
+                            </p>
+                            <p style="margin: 0 0 8px;">
+                                <a href="{{AppUrl}}" target="_blank" style="color: #57534e; text-decoration: underline;">Open Notewell</a>
+                                <span style="color: #d6d3d1;">&middot;</span>
+                                <a href="mailto:{{SupportEmail}}" style="color: #57534e; text-decoration: underline;">Contact support</a>
+                            </p>
+                            <p style="margin: 0; color: #a8a29e;">
+                                &copy; {{CurrentYear}} Notewell. Made by Prathamesh Dhande.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

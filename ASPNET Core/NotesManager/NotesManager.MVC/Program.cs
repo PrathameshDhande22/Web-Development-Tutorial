@@ -56,7 +56,7 @@ builder.Services.AddRouting(options =>
 });
 
 // Injecting the Setting and Configuration classes to map
-builder.Services.AddOptions<EmailSettings>("EmailSettings")
+builder.Services.AddOptions<EmailSettings>()
     .BindConfiguration("Email")
     .ValidateDataAnnotations() // Validate the data annotations on the EmailSettings class
     .ValidateOnStart(); // Validate the configuration on application startup

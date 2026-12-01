@@ -36,6 +36,7 @@ namespace NotesManager.Services
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<INoteService, NoteService>();
             services.AddScoped<IBlobService, BlobService>();
+            services.AddScoped<IEmailService, EmailService>();
 
             return services;
         }

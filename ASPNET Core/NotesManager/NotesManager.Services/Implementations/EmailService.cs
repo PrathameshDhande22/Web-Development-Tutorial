@@ -1,11 +1,15 @@
-﻿using MailKit.Net.Smtp;
+﻿using MailKit;
+using MailKit.Net.Smtp;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using MimeKit;
 using NotesManager.Domain.Configurations;
+using NotesManager.Services.Interfaces;
 
 namespace NotesManager.Services.Implementations
 {
-    public sealed class EmailService
+    public sealed class EmailService : IEmailService
     {
         private readonly EmailSettings _emailSettings;
         private readonly ILogger<EmailService> logger;
@@ -17,15 +21,51 @@ namespace NotesManager.Services.Implementations
             this.logger = logger;
         }
 
-        public async Task<bool> SendEmailAsync(string ToEmail, string Subject, string Template)
+        public async Task<bool> SendEmailAsync(string ToEmail, string Subject, string Template, Dictionary<string, string> placeHolders)
         {
+            logger.LogInformation("Sending the Email To={ToEmail}, Template={Template}", ToEmail, Template);
             try
             {
+                // Prepare the Message
+                MimeMessage message = new MimeMessage();
+
+                // From Message email
+                message.From.Add(new MailboxAddress(_emailSettings.FromName, _emailSettings.FromEmail));
+                // To Message
+                message.ReplyTo.Add(new MailboxAddress("Prathamesh Developer", "prathameshdhande534@gmail.com"));
+                message.To.Add(new MailboxAddress(null, ToEmail));
+
+                // Set the Subject
+                message.Subject = Subject;
+
+                // Read the template, replace its placeholders and send it as the Html Body
+                string TemplateBody = await ReadEmailTemplate(Template);
+                string HtmlBody = ApplyPlaceHolders(TemplateBody, placeHolders);
+
+                // Send the Html Message
+                message.Body = new BodyBuilder()
+                {
+                    HtmlBody = HtmlBody
+                }.ToMessageBody();
 
                 // Connnect the smtp client
                 using var smtpClient = new SmtpClient();
 
+                await smtpClient.ConnectAsync(_emailSettings.Server, _emailSettings.Port, false);
 
+                if (!string.IsNullOrWhiteSpace(_emailSettings.UserName))
+                {
+                    await smtpClient.AuthenticateAsync(_emailSettings.UserName, _emailSettings.Password);
+                }
+
+                var res = await smtpClient.SendAsync(new SendRequest(message));
+
+                logger.LogInformation("Sent the Email To={ToEmail} and its Response={Response}", ToEmail, res.ResponseText);
+
+                await smtpClient.DisconnectAsync(true);
+                await smtpClient.DisposeAsync();
+
+                return true;
             }
             catch (SmtpCommandException ex)
             {
@@ -37,13 +77,33 @@ namespace NotesManager.Services.Implementations
                 logger.LogError(ex, "An unexpected error occurred while sending email.");
                 return false;
             }
-            // Release the connection
-            finally
-            {
+        }
 
+        private async Task<string> ReadEmailTemplate(string Template)
+        {
+            logger.LogInformation("Reading the Template={Template} for sending the Email", Template);
+
+            string FilePath = Path.Combine(AppContext.BaseDirectory, "EmailTemplates", Template);
+
+            if (!File.Exists(FilePath))
+            {
+                logger.LogError("Incorrect Template provided because the Provided files does not exists, Template={Template}, FilePath={FilePath}", Template, FilePath);
+                throw new FileNotFoundException($"Email template {Template} was not found", FilePath);
+            }
+            return await File.ReadAllTextAsync(FilePath);
+        }
+
+        /// <summary>
+        /// Replaces the {{Key}} placeholders in the template body with the values from the dictionary. Keys are matched ignoring case.
+        /// </summary>
+        private string ApplyPlaceHolders(string TemplateBody, Dictionary<string, string> placeHolders)
+        {
+            foreach (KeyValuePair<string, string> placeHolder in placeHolders)
+            {
+                TemplateBody = TemplateBody.Replace($"{{{{{placeHolder.Key}}}}}", placeHolder.Value, StringComparison.OrdinalIgnoreCase);
             }
 
-            return true;
+            return TemplateBody;
         }
     }
 }
