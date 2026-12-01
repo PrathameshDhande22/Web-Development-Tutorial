@@ -22,11 +22,11 @@ namespace NotesManager.Data
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
+            base.OnModelCreating(builder);
+
             // Specifying the Table name explicitly to avoid generating the default Names
             builder.Entity<IdentityRole<int>>().ToTable("Roles");
             builder.Entity<IdentityUserRole<int>>().ToTable("UserRoles");
-
-            base.OnModelCreating(builder);
         }
     }
 }
