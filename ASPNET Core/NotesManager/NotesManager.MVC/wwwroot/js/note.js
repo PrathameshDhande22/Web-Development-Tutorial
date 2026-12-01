@@ -117,6 +117,7 @@
                     $pagination.show();
                 } else {
                     $pagination.hide();
+                    $("#no-match-found").hide();
                 }
 
                 toggleNextOrPrevious();
