@@ -83,9 +83,23 @@
         <span class="loading loading-spinner loading-xl text-primary"></span>
     </div>
     <!--Notes List-->
-    <div id="notes-view" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <partial name="MyNotes" model="Model.Notes" />
-    </div>
+    @if (NoteView == "Grid")
+    {
+        <div id="notes-view" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <partial name="MyNotes" model="Model.Notes" />
+        </div>
+    }else if (NoteView == "List")
+    {
+        <div id="notes-view" class="flex flex-col divide-y divide-gray-200 overflow-hidden rounded-lg border-gray-200 dark:divide-gray-700 dark:border-gray-700 has-[article]:border">
+            <partial name="MyNotes" model="Model.Notes" />
+        </div>
+    }
+    else if (NoteView == "Kanban")
+    {
+        <div id="notes-view" class="flex flex-col gap-4">
+            <partial name="MyNotes" model="Model.Notes" />
+        </div>
+    }
     <!--No Match Found View-->
     <div class="hidden space-y-1.5 py-16 text-center" id="no-match-found">
         <h5 class="block text-lg font-semibold">
