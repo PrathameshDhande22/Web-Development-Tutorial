@@ -199,4 +199,66 @@
 
     //#endregion
 
+    //#region Kanban
+    /**
+     * Changes the status of a note and reloads the notes so the card moves to its new column
+     * @param {Number} noteId - Id of the note to update
+     * @param {String} newStatus - New status (Draft, InProgress, Completed)
+     */
+    function changeNoteStatus(noteId, newStatus) {
+        $.ajax({
+            method: "PUT",
+            url: `/note/status/${newStatus}?noteid=${noteId}`,
+            success: function (response) {
+                if (response?.success) {
+                    showToast("Status updated", "success");
+                    loadNotes(searchedtext, status, selectedCategoryid, pageno);
+                } else {
+                    showToast(response?.message || "Unable to update the status.", "error");
+                }
+            },
+            error: function (xhr) {
+                showToast(xhr.responseJSON?.message || "Unable to update the status.", "error");
+            }
+        });
+    }
+
+    // < and > buttons on the card
+    $("#notes-view").on("click", ".move-note", function () {
+        let noteId = $(this).data("noteId");
+        let newStatus = $(this).data("status");
+        changeNoteStatus(noteId, newStatus);
+    })
+
+    // Drag and Drop
+    // Remember the note being dragged, so we know which note to update on drop
+    let draggedNote = null;
+
+    $("#notes-view").on("dragstart", ".kanban-card", function (e) {
+        draggedNote = {
+            id: $(this).data("noteId"),
+            status: $(this).data("status")
+        };
+        // Firefox only starts dragging when some data is set
+        e.originalEvent.dataTransfer.setData("text/plain", draggedNote.id);
+    })
+
+    // By default the browser does not allow dropping, preventDefault allows it
+    $("#notes-view").on("dragover", ".kanban-column", function (e) {
+        e.preventDefault();
+    })
+
+    $("#notes-view").on("drop", ".kanban-column", function (e) {
+        e.preventDefault();
+        let newStatus = $(this).data("status");
+
+        // Only update when the note is dropped in a different column
+        if (draggedNote && draggedNote.status !== newStatus) {
+            changeNoteStatus(draggedNote.id, newStatus);
+        }
+        draggedNote = null;
+    })
+
+    //#endregion
+
 })
