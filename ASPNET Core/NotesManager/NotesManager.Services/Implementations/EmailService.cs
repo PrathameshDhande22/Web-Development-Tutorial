@@ -1,5 +1,5 @@
-﻿using Amazon.Runtime.Internal.Util;
-using MailKit.Net.Smtp;
+﻿using MailKit.Net.Smtp;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NotesManager.Domain.Configurations;
 
