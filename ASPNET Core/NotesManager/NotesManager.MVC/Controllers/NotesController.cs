@@ -173,6 +173,7 @@ namespace NotesManager.MVC.Controllers
                 // Setting the Total Counts
                 ViewData["TotalNotes"] = noteDTOs.TotalItems;
                 ViewData["TotalPages"] = noteDTOs.TotalPages;
+                ViewData["NotesView"] = Request.Cookies.TryGetValue(NoteConstants.NotesViewCookieName, out string? noteView) ? noteView : "Grid";
 
                 // Returning the partial view
                 return PartialView(noteDTOs.Data);

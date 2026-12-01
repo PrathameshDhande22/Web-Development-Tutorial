@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using NotesManager.Data;
 using NotesManager.Data.Models;
+using NotesManager.Domain.Configurations;
 using NotesManager.MVC.Filters;
 using NotesManager.MVC.ModelBinders;
 using NotesManager.MVC.RouteConstraints;
@@ -53,6 +54,12 @@ builder.Services.AddRouting(options =>
     // Registered with notestatus
     options.ConstraintMap.Add("notestatus", typeof(NoteStatusConstraint));
 });
+
+// Injecting the Setting and Configuration classes to map
+builder.Services.AddOptions<EmailSettings>("EmailSettings")
+    .BindConfiguration("Email")
+    .ValidateDataAnnotations() // Validate the data annotations on the EmailSettings class
+    .ValidateOnStart(); // Validate the configuration on application startup
 
 // http logging services
 builder.Services.AddHttpLogging();

@@ -11,6 +11,7 @@
     <PackageReference Include="AWSSDK.S3" Version="4.1.2.1" />
     <PackageReference Include="FluentValidation" Version="12.2.0" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <PackageReference Include="MailKit" Version="5.0.0" />
     <PackageReference Include="Markdig" Version="1.6.0" />
   </ItemGroup>
 
