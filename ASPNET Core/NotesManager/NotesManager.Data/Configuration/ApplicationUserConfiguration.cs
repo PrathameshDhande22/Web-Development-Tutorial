@@ -8,6 +8,8 @@ namespace NotesManager.Data.Configuration
     {
         public void Configure(EntityTypeBuilder<ApplicationUser> builder)
         {
+            builder.ToTable("Users");
+
             // Ignore the columns which we do not want
             builder.Ignore(p => p.PhoneNumber);
             builder.Ignore(p => p.PhoneNumberConfirmed);

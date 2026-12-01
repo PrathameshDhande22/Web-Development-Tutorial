@@ -19,5 +19,14 @@ namespace NotesManager.Data
         public DbSet<Category> Category { get; set; }
         public DbSet<NoteHistory> NoteHistory { get; set; }
         public DbSet<NoteAttachments> NoteAttachments { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            // Specifying the Table name explicitly to avoid generating the default Names
+            builder.Entity<IdentityRole<int>>().ToTable("Roles");
+            builder.Entity<IdentityUserRole<int>>().ToTable("UserRoles");
+
+            base.OnModelCreating(builder);
+        }
     }
 }
