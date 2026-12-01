@@ -29,12 +29,12 @@ namespace NotesManager.Services.Implementations
             }
             catch (SmtpCommandException ex)
             {
-                logger.Error(ex, "SMTP Command Exception occurred while sending email.");
+                logger.LogError(ex, "SMTP Command Exception occurred while sending email.");
                 return false;
             }
             catch (Exception ex)
             {
-                logger.Error(ex, "An unexpected error occurred while sending email.");
+                logger.LogError(ex, "An unexpected error occurred while sending email.");
                 return false;
             }
             // Release the connection
