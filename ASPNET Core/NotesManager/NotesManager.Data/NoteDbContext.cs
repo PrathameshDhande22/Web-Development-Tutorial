@@ -6,7 +6,7 @@ using NotesManager.Data.Models;
 namespace NotesManager.Data
 {
     // Inheriting the DbContext class with Identity DbContext
-    public class NoteDbContext : IdentityDbContext
+    public class NoteDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>, int>
     {
         // These constructor is required when creating the db context
         public NoteDbContext(DbContextOptions<NoteDbContext> options) : base(options)
