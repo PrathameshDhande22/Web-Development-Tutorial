@@ -1,0 +1,72 @@
+@model VerifyAccount
+
+@{
+    ViewData["Title"] = "Verify account";
+    bool verified = Model.IsVerified;
+}
+
+<div class="grid w-full flex-1 place-items-center px-4 py-16 md:px-8">
+    <div class="w-full max-w-md space-y-1">
+        <!--Page header-->
+        <h3 class="text-2xl font-semibold">@(verified ? "Account verified" : "Verification failed")</h3>
+        <p class="text-sm text-stone-400 dark:text-gray-300">
+            @(verified ? "Your email is confirmed and your account is ready." : "We could not verify your account.")
+        </p>
+
+        <!--Result card-->
+        <div class="mt-8 rounded-md bg-white p-6 shadow-md dark:bg-base-100">
+            <div class="flex gap-2">
+                <!--Result icon-->
+                <span class="inline-block self-start rounded-full bg-gray-100 p-2">
+                    @if (verified)
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" class="size-5 text-green-600" viewBox="0 0 24 24">
+                            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 13l4 4L19 7" />
+                        </svg>
+                    }
+                    else
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" class="size-5 text-error" viewBox="0 0 24 24">
+                            <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    }
+                </span>
+                <div class="space-y-1">
+                    <h2 class="text-lg font-semibold">@(verified ? "You're all set" : "Something went wrong")</h2>
+                    <p class="text-sm text-gray-500">@Model.Message</p>
+                </div>
+            </div>
+
+            @if (verified)
+            {
+                <p class="mt-5 text-sm text-gray-500">
+                    Redirecting to the sign in page in <span id="redirect-timer" class="font-semibold">5</span> seconds...
+                </p>
+            }
+
+            <a asp-action="Login" asp-controller="Auth" class="btn btn-primary btn-block mt-5 w-full">
+                Go to sign in
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (verified)
+    {
+        <script>
+            // Simple jQuery countdown that redirects to the login page after 5 seconds
+            $(function () {
+                var secondsLeft = 5;
+                var timer = setInterval(function () {
+                    secondsLeft--;
+                    $('#redirect-timer').text(secondsLeft);
+                    if (secondsLeft <= 0) {
+                        clearInterval(timer);
+                        window.location.href = '@Url.Action("Login", "Auth")';
+                    }
+                }, 1000);
+            });
+        </script>
+    }
+}

@@ -23,6 +23,9 @@
         <p class="text-sm text-stone-400 dark:text-gray-300">Keep notes and documents organised in one place</p>
         <!--Register Form-->
         <div class="mt-8 rounded-md bg-white p-6 shadow-md dark:bg-base-100">
+            <!--Displaying all the Errors over here-->
+            <div asp-validation-summary="ModelOnly" class="text-sm text-error">
+            </div>
             <form asp-action="Register" asp-controller="Auth" method="post" id="register-form" novalidate class="flex flex-col items-center gap-3">
                 <div class="form-input">
                     <label class="input-label" asp-for="FullName">Full name</label>
@@ -83,6 +86,6 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial"></partial>
-    <script src="~/js/password-hints.js" asp-append-version="true"></script>
-    <script src="~/js/register.js" asp-append-version="true"></script>
-}
+        <script src="~/js/password-hints.js" asp-append-version="true"></script>
+        <script src="~/js/register.js" asp-append-version="true"></script>
+    }

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using NotesManager.Domain.Models.Auth;
+using NotesManager.Services;
 using NotesManager.Services.Interfaces;
 
 namespace NotesManager.MVC.Controllers
@@ -61,12 +62,44 @@ namespace NotesManager.MVC.Controllers
                 }
 
                 // Add the errors in the Model State
-                registerResult.Errors.ToList().ForEach(err => ModelState.AddModelError(err.Code, err.Description));
+                registerResult.Errors.ToList().ForEach(err => ModelState.AddModelError(string.IsNullOrWhiteSpace(err.Code) ? "" : err.Code, err.Description));
             }
 
+            // Fluent Validation Errors
             result.Errors.ForEach(err => ModelState.AddModelError(err.PropertyName, err.ErrorMessage));
 
             return View(registeruser);
+        }
+        #endregion
+
+        #region Verify Account
+        [HttpGet]
+        public async Task<IActionResult> VerifyAccount([FromQuery] VerifyAccount verifyAcc)
+        {
+            _logger.LogInformation("Verifying the Account for the UserId={Id}", verifyAcc.Id);
+
+            if (ModelState.IsValid)
+            {
+                ServiceResult<bool>? result = await _authService.ConfirmAccountAsync(verifyAcc.Id, verifyAcc.Token);
+                if (result == null)
+                {
+                    return NotFound();
+                }
+                else if (!result.Success)
+                {
+                    verifyAcc.IsVerified = false;
+                    verifyAcc.Message = result.Message ?? string.Empty;
+                }
+                else
+                {
+                    verifyAcc.IsVerified = true;
+                    verifyAcc.Message = result.Message ?? string.Empty;
+                }
+                return View(verifyAcc);
+            }
+
+            verifyAcc.IsVerified = false;
+            return View(verifyAcc);
         }
         #endregion
 

@@ -34,7 +34,17 @@ namespace NotesManager.Services.Implementations
 
         public async Task<IdentityResult> RegisterAsync(RegisterUser registerUser)
         {
-            //TODO: Check the Email if it already exists using the Fluent Validation
+            // Firstly check if the user with that email already exists or not
+            ApplicationUser? user = await userManager.FindByEmailAsync(registerUser.Email);
+
+            if (user != null)
+            {
+                logger.LogInformation("User with these Email={Email} and Id={Id} already exists", user.Email, user.Id);
+                return IdentityResult.Failed([new IdentityError() {
+                    Code="Email",
+                    Description="An account with these email already exists"
+                }]);
+            }
 
             logger.LogInformation("Creating the user with Email={Email}", registerUser.Email);
 
@@ -66,10 +76,10 @@ namespace NotesManager.Services.Implementations
 
             // Email Verification token
             string token = await userManager.GenerateEmailConfirmationTokenAsync(newUser);
-            logger.LogInformation("Email Confirmation token generated and ready to sent to Email={Email}", newUser.Email);
+            logger.LogInformation("Email Confirmation token generated and ready to sent to Email={Email}", newUser?.Email);
 
             // Send the Email
-            string VerificationLink = $"{_AppBaseUrl}/Auth/VerifyAccount?Id={newUser.Id}&Token={token}";
+            string VerificationLink = $"{_AppBaseUrl}/VerifyAccount?Id={newUser?.Id}&Token={token}";
 
             Dictionary<string, string> emailTemplatePlaceholders = new()
             {
@@ -84,9 +94,36 @@ namespace NotesManager.Services.Implementations
             };
 
             // TODO: Later on Queue these Email Sending in the Background Worker
-            await emailService.SendEmailAsync(newUser.Email, "Verify Account", EmailTemplateConstants.VerifyAccountTemplate, emailTemplatePlaceholders);
+            await emailService.SendEmailAsync(newUser?.Email!, "Verify Account", EmailTemplateConstants.VerifyAccountTemplate, emailTemplatePlaceholders);
 
             return result;
+        }
+
+        public async Task<ServiceResult<bool>?> ConfirmAccountAsync(int UserId, string Token)
+        {
+            ApplicationUser? user = await userManager.FindByIdAsync(UserId.ToString());
+            if (user == null)
+            {
+                logger.LogWarning("User with Id={UserId} not found but provided the Verification Token as {Token}", UserId, Token);
+
+                return null;
+            }
+
+            if (user.EmailConfirmed)
+            {
+                logger.LogInformation("Tried verifying the account which was already verified for UserId={userId} Email={Email}", UserId, user.Email);
+                return ServiceResult<bool>.Fail("Account is already verified");
+            }
+
+            // Confirm the password using the usermanager only
+            IdentityResult confirmationResult = await userManager.ConfirmEmailAsync(user, Token);
+            if (!confirmationResult.Succeeded)
+            {
+                logger.LogWarning("Email Confirmation Failed");
+                return ServiceResult<bool>.Fail("Email confirmation Failed");
+            }
+
+            return ServiceResult<bool>.Ok(true, "Email verified successfully");
         }
     }
 }

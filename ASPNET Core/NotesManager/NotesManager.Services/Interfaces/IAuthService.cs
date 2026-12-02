@@ -6,5 +6,6 @@ namespace NotesManager.Services.Interfaces
     public interface IAuthService
     {
         public Task<IdentityResult> RegisterAsync(RegisterUser registerUser);
+        public Task<ServiceResult<bool>?> ConfirmAccountAsync(int UserId, string Token);
     }
 }
