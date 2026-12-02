@@ -13,9 +13,23 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddNoteDbContext(builder.Configuration);
 
 // Configuring the Identity
-builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>()
+builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>(options =>
+{
+    // Configuring the options for the identity
+    options.SignIn.RequireConfirmedAccount = true;
+    options.SignIn.RequireConfirmedEmail = true;
+    options.User.RequireUniqueEmail = true;
+})
     // Add the EF core implementation of Identity
-    .AddEntityFrameworkStores<NoteDbContext>();
+    .AddEntityFrameworkStores<NoteDbContext>()
+    // Default token provider  By default the email verification token is valid for 24 hours
+    .AddDefaultTokenProviders();
+
+// Configuring the data provider options or any tokens to valid for 5 minutes only
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+{
+    options.TokenLifespan = TimeSpan.FromMinutes(5);
+});
 
 // Adds the Logging services
 builder.Services.AddLogging(config =>
