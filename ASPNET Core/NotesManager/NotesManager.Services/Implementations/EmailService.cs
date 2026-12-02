@@ -87,9 +87,10 @@ namespace NotesManager.Services.Implementations
 
             if (!File.Exists(FilePath))
             {
-                logger.LogError("Incorrect Template provided because the Provided files does not exists, Template={Template}, FilePath={FilePath}", Template, FilePath);
+                logger.LogError("Incorrect Template provided because the provided file does not exist, Template={Template}, FilePath={FilePath}", Template, FilePath);
                 throw new FileNotFoundException($"Email template {Template} was not found", FilePath);
             }
+
             return await File.ReadAllTextAsync(FilePath);
         }
 
