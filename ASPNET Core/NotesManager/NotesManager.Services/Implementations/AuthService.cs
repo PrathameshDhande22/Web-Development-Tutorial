@@ -74,27 +74,7 @@ namespace NotesManager.Services.Implementations
                 return roleResult;
             }
 
-            // Email Verification token
-            string token = await userManager.GenerateEmailConfirmationTokenAsync(newUser);
-            logger.LogInformation("Email Confirmation token generated and ready to sent to Email={Email}", newUser?.Email);
-
-            // Send the Email
-            string VerificationLink = $"{_AppBaseUrl}/VerifyAccount?Id={newUser?.Id}&Token={token}";
-
-            Dictionary<string, string> emailTemplatePlaceholders = new()
-            {
-                {"FirstName",newUser.FullName },
-                {"Email",newUser.Email },
-                {"VerificationLink",VerificationLink },
-                {"Expiry",DateTime.UtcNow.ToString("dd/MM/yyyy hh:mm tt") },
-                {"AppUrl",_AppBaseUrl },
-                {"SupportEmail","support@notesmanager.com" },
-                {"CurrentYear",DateTime.UtcNow.Year.ToString() },
-                {"LogoUrl",$"{_AppBaseUrl}/images/logo.png" }
-            };
-
-            // TODO: Later on Queue these Email Sending in the Background Worker
-            await emailService.SendEmailAsync(newUser?.Email!, "Verify Account", EmailTemplateConstants.VerifyAccountTemplate, emailTemplatePlaceholders);
+            await SendEmailVerificationAsync(newUser);
 
             return result;
         }
@@ -124,6 +104,80 @@ namespace NotesManager.Services.Implementations
             }
 
             return ServiceResult<bool>.Ok(true, "Email verified successfully");
+        }
+
+        public async Task<SignInResult> LoginUserAsync(LoginUser user)
+        {
+            logger.LogInformation("User is trying to logging to the system with Email={Email}", user.Email);
+
+            ApplicationUser? applicationUser = await userManager.FindByEmailAsync(user.Email);
+            if (applicationUser == null)
+            {
+                logger.LogInformation("Email={Email} doesn't exist, register first", user.Email);
+
+                return SignInResult.Failed;
+            }
+
+            SignInResult signinResult = await signInManager.PasswordSignInAsync(applicationUser, user.Password, true, false);
+
+            if (signinResult.Succeeded)
+            {
+                logger.LogInformation("Password check was successful for the User={UserId} for Email={Email}", applicationUser.Id, applicationUser.Email);
+
+                // Check whether email is confirmed or not
+                if (!await userManager.IsEmailConfirmedAsync(applicationUser))
+                {
+                    logger.LogInformation("Email is not confirmed for the user={UserId}", applicationUser.Id);
+                    return SignInResult.NotAllowed;
+                }
+
+                // If everything is ok then signin
+                applicationUser.LastLoginAt = DateTimeOffset.UtcNow;
+                await userManager.UpdateAsync(applicationUser);
+                return SignInResult.Success;
+            }
+
+            logger.LogInformation("Incorrect Password entered for userId={userid} when trying to login with Email={Email}", applicationUser.Id, applicationUser.Email);
+
+            return SignInResult.Failed;
+        }
+
+        public async Task<bool> SendEmailVerificationAsync(ApplicationUser user)
+        {
+            // Email Verification token
+            string token = await userManager.GenerateEmailConfirmationTokenAsync(user);
+            logger.LogInformation("Email Confirmation token generated and ready to sent to Email={Email}", user.Email);
+
+            // Send the Email
+            string VerificationLink = $"{_AppBaseUrl}/VerifyAccount?Id={user.Id}&Token={token}";
+
+            Dictionary<string, string> emailTemplatePlaceholders = new()
+            {
+                {"FirstName",user.FullName },
+                {"Email",user.Email! },
+                {"VerificationLink",VerificationLink },
+                {"Expiry",DateTime.UtcNow.ToString("dd/MM/yyyy hh:mm tt") },
+                {"AppUrl",_AppBaseUrl },
+                {"SupportEmail","support@notesmanager.com" },
+                {"CurrentYear",DateTime.UtcNow.Year.ToString() },
+                {"LogoUrl",$"{_AppBaseUrl}/images/logo.png" }
+            };
+
+            // TODO: Later on Queue these Email Sending in the Background Worker
+            await emailService.SendEmailAsync(user.Email!, "Verify Account", EmailTemplateConstants.VerifyAccountTemplate, emailTemplatePlaceholders);
+            return true;
+        }
+
+        public async Task<bool> SendEmailVerificationAsync(string Email)
+        {
+            ApplicationUser? user = await userManager.FindByEmailAsync(Email);
+            if (user == null)
+            {
+                logger.LogInformation("User not found with Email={Id} when sending the Verification Email", Email);
+                return false;
+            }
+
+            return await SendEmailVerificationAsync(user!);
         }
     }
 }

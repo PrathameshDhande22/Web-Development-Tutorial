@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using NotesManager.Domain.Models.Auth;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
@@ -27,8 +28,46 @@ namespace NotesManager.MVC.Controllers
         }
 
         #region Login
+        [HttpGet]
         public IActionResult Login()
         {
+            return View(new LoginUser());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(LoginUser loginUser)
+        {
+            if (ModelState.IsValid)
+            {
+                Microsoft.AspNetCore.Identity.SignInResult result = await _authService.LoginUserAsync(loginUser);
+
+                // User is signed Correctly but need to verify the email
+                if (result.IsNotAllowed)
+                {
+                    // send the Verification link and Let it verify
+                    bool sent = await _authService.SendEmailVerificationAsync(loginUser.Email);
+                    if (sent)
+                    {
+                        _logger.LogInformation("Email Verification link sent for Email={Email}", loginUser.Email);
+
+                        TempData["Info"] = "Email verification link sent";
+                    }
+                    else
+                    {
+                        TempData["Error"] = "Email Verification link failed to sent. Try again after sometime";
+                    }
+
+                    return View(new LoginUser());
+                }
+                else if (result.Succeeded)
+                {
+                    return RedirectToAction("Index", "Notes");
+                }
+
+                ModelState.AddModelError<LoginUser>(model => model.Email, "Incorrect Email or Password");
+                ModelState.AddModelError<LoginUser>(model => model.Password, "Incorrect Email or Password");
+            }
             return View(new LoginUser());
         }
         #endregion

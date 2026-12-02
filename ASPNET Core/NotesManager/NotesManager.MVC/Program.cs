@@ -16,8 +16,7 @@ builder.Services.AddNoteDbContext(builder.Configuration);
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>(options =>
 {
     // Configuring the options for the identity
-    options.SignIn.RequireConfirmedAccount = true;
-    options.SignIn.RequireConfirmedEmail = true;
+    //options.SignIn.RequireConfirmedEmail = true;
     options.User.RequireUniqueEmail = true;
 })
     // Add the EF core implementation of Identity

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using NotesManager.Data.Models;
 using NotesManager.Domain.Models.Auth;
 
 namespace NotesManager.Services.Interfaces
@@ -7,5 +8,9 @@ namespace NotesManager.Services.Interfaces
     {
         public Task<IdentityResult> RegisterAsync(RegisterUser registerUser);
         public Task<ServiceResult<bool>?> ConfirmAccountAsync(int UserId, string Token);
+        public Task<SignInResult> LoginUserAsync(LoginUser user);
+        public Task<bool> SendEmailVerificationAsync(ApplicationUser user);
+        public Task<bool> SendEmailVerificationAsync(string Email);
+
     }
 }
