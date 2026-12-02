@@ -99,7 +99,7 @@ namespace NotesManager.Services.Implementations
             IdentityResult confirmationResult = await userManager.ConfirmEmailAsync(user, Token);
             if (!confirmationResult.Succeeded)
             {
-                logger.LogWarning("Email Confirmation Failed");
+                logger.LogWarning("Email Confirmation Failed for UserId={UserId} Errors={Errors}", UserId, string.Join(", ", confirmationResult.Errors.Select(e => e.Code + ":" + e.Description)));
                 return ServiceResult<bool>.Fail("Email confirmation Failed");
             }
 
@@ -149,7 +149,7 @@ namespace NotesManager.Services.Implementations
             logger.LogInformation("Email Confirmation token generated and ready to sent to Email={Email}", user.Email);
 
             // Send the Email
-            string VerificationLink = $"{_AppBaseUrl}/VerifyAccount?Id={user.Id}&Token={token}";
+            string VerificationLink = $"{_AppBaseUrl}/VerifyAccount?Id={user.Id}&Token={Uri.EscapeDataString(token)}";
 
             Dictionary<string, string> emailTemplatePlaceholders = new()
             {
