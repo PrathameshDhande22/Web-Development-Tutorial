@@ -14,8 +14,6 @@ namespace NotesManager.Data.Configuration
             builder.Ignore(p => p.PhoneNumber);
             builder.Ignore(p => p.PhoneNumberConfirmed);
             builder.Ignore(p => p.TwoFactorEnabled);
-            builder.Ignore(p => p.UserName);
-            builder.Ignore(p => p.NormalizedUserName);
         }
     }
 }
