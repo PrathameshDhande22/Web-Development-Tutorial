@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NotesManager.Data.Models;
+using NotesManager.Domain.Constants;
 
 namespace NotesManager.Data
 {
@@ -28,6 +29,23 @@ namespace NotesManager.Data
                 };
 
                 noteDbContext.AddRange(categories);
+            }
+
+            // Seeding the Roles for identity Framework
+            if (!noteDbContext.Roles.Any())
+            {
+                List<IdentityRole<int>> roles = [
+                    new IdentityRole<int>(){
+                        Name=Roles.Admin,
+                        NormalizedName=Roles.Admin.ToUpper()
+                    },
+                    new IdentityRole<int>(){
+                        Name=Roles.User,
+                        NormalizedName=Roles.User.ToUpper()
+                    }
+                    ];
+
+                noteDbContext.Roles.AddRange(roles);
             }
 
             // Saving to the database

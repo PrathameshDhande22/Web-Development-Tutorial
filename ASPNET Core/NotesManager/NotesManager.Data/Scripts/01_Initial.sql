@@ -2,6 +2,10 @@
 CREATE DATABASE NotesManager;
 GO
 
+-- Use the newly created Database
+USE NotesManager;
+GO
+
 -- Insert dummy notes
 INSERT INTO Notes(Title,Description,Status,CategoryId,CreatedAt) VALUES
 ('Dummy 1','Dummy one notes','Draft',2,SYSDATETIMEOFFSET()),
@@ -18,6 +22,7 @@ SELECT * FROM Category;
 SELECT * FROM Notes;
 SELECT * FROM NoteHistory;
 SELECT * FROM NoteAttachments;
+SELECT * FROM Roles;
 
 -- Get Category by notes count
 SELECT c.Name,c.Id,c.Color,c.CreatedAt,COUNT(n.Id) FROM Category c
