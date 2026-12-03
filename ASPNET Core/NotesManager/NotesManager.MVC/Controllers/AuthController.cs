@@ -169,5 +169,13 @@ namespace NotesManager.MVC.Controllers
             return View(model);
         }
         #endregion
+
+        #region SignOutAsync
+        public async Task<IActionResult> LogOut()
+        {
+            await _authService.SignOutAsync();
+            return RedirectToAction("Index", "Home");
+        }
+        #endregion
     }
 }

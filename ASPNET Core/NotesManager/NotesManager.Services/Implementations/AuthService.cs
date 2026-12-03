@@ -179,5 +179,10 @@ namespace NotesManager.Services.Implementations
 
             return await SendEmailVerificationAsync(user!);
         }
+
+        public async Task SignOutAsync()
+        {
+            await signInManager.SignOutAsync();
+        }
     }
 }

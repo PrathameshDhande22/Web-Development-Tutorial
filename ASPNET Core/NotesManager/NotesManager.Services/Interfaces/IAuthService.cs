@@ -11,6 +11,7 @@ namespace NotesManager.Services.Interfaces
         public Task<SignInResult> LoginUserAsync(LoginUser user);
         public Task<bool> SendEmailVerificationAsync(ApplicationUser user);
         public Task<bool> SendEmailVerificationAsync(string Email);
+        public Task SignOutAsync();
 
     }
 }
