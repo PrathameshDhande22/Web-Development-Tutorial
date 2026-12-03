@@ -16,8 +16,15 @@ builder.Services.AddNoteDbContext(builder.Configuration);
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<int>>(options =>
 {
     // Configuring the options for the identity
-    //options.SignIn.RequireConfirmedEmail = true;
     options.User.RequireUniqueEmail = true;
+
+    // Customizing the password policy
+    options.Password.RequireDigit = true;
+    options.Password.RequiredLength = 8;
+    options.Password.RequiredUniqueChars = 1;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireNonAlphanumeric = true;
+    options.Password.RequireUppercase = true;
 })
     // Add the EF core implementation of Identity
     .AddEntityFrameworkStores<NoteDbContext>()
