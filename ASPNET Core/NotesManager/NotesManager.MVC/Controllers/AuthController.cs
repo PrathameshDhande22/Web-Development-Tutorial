@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -85,7 +86,7 @@ namespace NotesManager.MVC.Controllers
         public async Task<IActionResult> Register(RegisterUser registeruser)
         {
             // using the Validator by injected
-            var result = _validator.Validate(registeruser);
+            var result = await _validator.ValidateAsync(registeruser);
             if (result.IsValid)
             {
                 _logger.LogInformation("Register user model is validated and registering the user");
@@ -170,7 +171,8 @@ namespace NotesManager.MVC.Controllers
         }
         #endregion
 
-        #region SignOutAsync
+        #region SignOut
+        [HttpPost]
         public async Task<IActionResult> LogOut()
         {
             await _authService.SignOutAsync();

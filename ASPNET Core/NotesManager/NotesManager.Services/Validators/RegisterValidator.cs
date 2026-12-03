@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using NotesManager.Domain.Models.Auth;
+using NotesManager.Services.Interfaces;
 
 namespace NotesManager.Services.Validators
 {
@@ -7,7 +8,7 @@ namespace NotesManager.Services.Validators
     public class RegisterValidator : AbstractValidator<RegisterUser>
     {
         // Defines the rules in the Constructor
-        public RegisterValidator()
+        public RegisterValidator(IAuthService authService)
         {
             // Create the Validator rule for each property
             RuleFor(r => r.FullName)
@@ -21,7 +22,13 @@ namespace NotesManager.Services.Validators
                 .NotEmpty()
                 .WithMessage("Email is required")
                 .EmailAddress()
-                .WithMessage("Valid email address is required");
+                .WithMessage("Valid email address is required")
+                // Must async to add the asynchronous validation
+                .MustAsync(async (email, cancellationToken) =>
+                {
+                    return await authService.IsEmailAvailable(email);
+                })
+                .WithMessage("Email is already registered");
 
             // Password Rule
             RuleFor(r => r.Password)

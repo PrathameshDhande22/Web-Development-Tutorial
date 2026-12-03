@@ -37,6 +37,14 @@ builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
     options.TokenLifespan = TimeSpan.FromMinutes(5);
 });
 
+// Configuring the application cookie
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    // Setting the loginpath which adds the return url
+    options.LoginPath = "/Login";
+});
+
+
 // Adds the Logging services
 builder.Services.AddLogging(config =>
 {

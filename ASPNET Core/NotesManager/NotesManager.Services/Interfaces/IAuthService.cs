@@ -12,6 +12,7 @@ namespace NotesManager.Services.Interfaces
         public Task<bool> SendEmailVerificationAsync(ApplicationUser user);
         public Task<bool> SendEmailVerificationAsync(string Email);
         public Task SignOutAsync();
+        public Task<bool> IsEmailAvailable(string Email);
 
     }
 }

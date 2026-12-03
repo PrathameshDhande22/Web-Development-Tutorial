@@ -184,5 +184,11 @@ namespace NotesManager.Services.Implementations
         {
             await signInManager.SignOutAsync();
         }
+
+        public async Task<bool> IsEmailAvailable(string Email)
+        {
+            ApplicationUser? user = await userManager.FindByEmailAsync(Email);
+            return user == null;
+        }
     }
 }
