@@ -42,6 +42,15 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     // Setting the loginpath which adds the return url
     options.LoginPath = "/Login";
+    options.AccessDeniedPath = "/Error?statuscode=403";
+    options.LogoutPath = "/LogOut";
+
+    // Setting the Cookie Name
+    options.Cookie.Name = "NotesManager.Auth";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 
 
