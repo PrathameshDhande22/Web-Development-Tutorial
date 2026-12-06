@@ -82,29 +82,10 @@
         <span class="text-lg font-semibold text-stone-500 dark:text-gray-200">Loading notes..</span>
         <span class="loading loading-spinner loading-xl text-primary"></span>
     </div>
-    <!--Notes List-->
-    @if (NoteView == "Grid")
-    {
-        <div id="notes-view" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <partial name="MyNotes" model="Model.Notes" />
-        </div>
-    }
-    else if (NoteView == "List")
-    {
-        <div id="notes-view" class="flex flex-col divide-y divide-gray-200 overflow-hidden rounded-lg border-gray-200 dark:divide-gray-700 dark:border-gray-700 has-[article]:border">
-            <partial name="MyNotes" model="Model.Notes" />
-        </div>
-    }
-    else if (NoteView == "Kanban")
-    {
-        <div id="notes-view" class="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
-            <partial name="MyNotes" model="Model.Notes" />
-        </div>
-    }
     <!--No Notes Yet-->
     @if (Model.Notes.Count == 0)
     {
-        <div class="space-y-2 py-16 text-center">
+        <div class="space-y-2 py-16 text-center" id="no-notes-initial">
             <h1 class="font-semibold">No notes yet</h1>
             <p class="text-sm text-stone-500 dark:text-gray-300">
                 Make a shopping list, plan a trip or jot down an idea. Every change is saved.
@@ -113,6 +94,28 @@
                 Create a note
             </a>
         </div>
+    }
+    else
+    {
+        <!--Notes List-->
+        if (NoteView == "Grid")
+        {
+            <div id="notes-view" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <partial name="MyNotes" model="Model.Notes" />
+            </div>
+        }
+        else if (NoteView == "List")
+        {
+            <div id="notes-view" class="flex flex-col divide-y divide-gray-200 overflow-hidden rounded-lg border-gray-200 dark:divide-gray-700 dark:border-gray-700 has-[article]:border">
+                <partial name="MyNotes" model="Model.Notes" />
+            </div>
+        }
+        else if (NoteView == "Kanban")
+        {
+            <div id="notes-view" class="grid grid-cols-1 items-start gap-4 md:grid-cols-3">
+                <partial name="MyNotes" model="Model.Notes" />
+            </div>
+        }
     }
     <!--No Match Found View-->
     <div class="hidden space-y-1.5 py-16 text-center" id="no-match-found">
