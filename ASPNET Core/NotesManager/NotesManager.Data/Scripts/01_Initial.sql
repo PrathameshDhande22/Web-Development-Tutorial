@@ -35,3 +35,7 @@ GROUP BY c.Name,c.Id,c.Color,c.CreatedAt;
 SELECT COUNT(*) AS Count,Status
 FROM Notes
 GROUP BY Status;
+
+-- Clear all the data from Notes and its relevant table
+DELETE FROM Notes;
+DELETE FROM Users;
