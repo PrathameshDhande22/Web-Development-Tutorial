@@ -2,6 +2,7 @@
 using NotesManager.Data.Configuration;
 using NotesManager.Domain.Enums;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace NotesManager.Data.Models
 {
@@ -22,6 +23,7 @@ namespace NotesManager.Data.Models
 
         // Foreign Key for the Note Id
         [Required]
+        [Column(Order = 2)]
         public int Noteid { get; set; }
 
         [Required]

@@ -11,5 +11,8 @@ namespace NotesManager.Data.Models
         public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
         public DateTimeOffset LastLoginAt { get; set; } = DateTimeOffset.UtcNow;
+
+        // Navigational Properties
+        public ICollection<Note> Notes { get; set; } = new List<Note>();
     }
 }

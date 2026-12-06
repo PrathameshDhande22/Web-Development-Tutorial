@@ -14,6 +14,12 @@ namespace NotesManager.Data.Configuration
             builder.Ignore(p => p.PhoneNumber);
             builder.Ignore(p => p.PhoneNumberConfirmed);
             builder.Ignore(p => p.TwoFactorEnabled);
+
+            // Configuring the notes belong to user
+            builder.HasMany(u => u.Notes)
+                    .WithOne()
+                    .HasForeignKey(n => n.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }
