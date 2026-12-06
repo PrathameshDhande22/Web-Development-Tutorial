@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NotesManager.Data;
@@ -8,6 +9,7 @@ using NotesManager.MVC.ModelBinders;
 
 namespace NotesManager.MVC.Controllers
 {
+    [AllowAnonymous] // Allowing these requested to be done by the any
     public class TutorialController : Controller
     {
         private NoteDbContext dbContext;

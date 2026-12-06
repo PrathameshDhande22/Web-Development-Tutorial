@@ -1,5 +1,7 @@
 ﻿using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NotesManager.Domain.Constants;
 using NotesManager.Domain.DTO.Category;
 using NotesManager.Domain.Models.Category;
 using NotesManager.MVC.Filters;
@@ -10,6 +12,7 @@ namespace NotesManager.MVC.Controllers
 {
     [Area("Admin")] // Attribute tells that these controller belongs to the Admin Area
     [TypeFilter<NoIndexFilter>()] // Using the typefilter as our filter is not an attribute
+    [Authorize(Roles = Roles.Admin)] // Specifying these controller must have Admin Role
     public class AdminController : Controller
     {
         private ILogger<AdminController> logger;

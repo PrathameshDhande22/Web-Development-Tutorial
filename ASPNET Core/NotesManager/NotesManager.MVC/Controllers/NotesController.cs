@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NotesManager.Data;
 using NotesManager.Data.Models;
@@ -16,6 +17,7 @@ using System.Text.Json;
 
 namespace NotesManager.MVC.Controllers
 {
+    [Authorize(Roles =Roles.User)] // Applying the attribute completely on the controller
     public class NotesController : Controller
     {
         private NoteDbContext dbContext;

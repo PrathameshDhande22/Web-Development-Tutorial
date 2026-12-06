@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.DTO.Note;
 using NotesManager.Domain.Models.Note;
@@ -17,6 +18,7 @@ namespace NotesManager.MVC.Controllers
             this.logger = logger;
         }
 
+        [Authorize(Roles = Roles.User)]
         public async Task<IActionResult> Index()
         {
             // Get Recently updated notes

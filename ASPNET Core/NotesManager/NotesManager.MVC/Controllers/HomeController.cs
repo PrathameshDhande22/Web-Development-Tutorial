@@ -1,5 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NotesManager.Domain.Constants;
 using NotesManager.Domain.StaticData;
 using NotesManager.Services.Interfaces;
 using System.Net.Mime;
@@ -7,6 +7,7 @@ using System.Net.Mime;
 namespace NotesManager.MVC.Controllers
 {
     [ResponseCache(Duration = 3400)] // Setting the response cache for the entire controller
+    [AllowAnonymous]
     public class HomeController : Controller
     {
         private readonly IEmailService emailService;
@@ -21,8 +22,13 @@ namespace NotesManager.MVC.Controllers
         public string About { get; set; } = string.Empty;
 
         // Returning the View result
-        public ViewResult Index()
+        public ActionResult Index()
         {
+            // Checking here only if the user is authenticated or not
+            if (User.Identity.IsAuthenticated)
+            {
+                return RedirectToAction("Index", "Dashboard");
+            }
             // Data Passing between Controller and View using View Data
             ViewData["Title"] = "NoteWell";
             ViewData["Features"] = DataConstants.Features; // List of features

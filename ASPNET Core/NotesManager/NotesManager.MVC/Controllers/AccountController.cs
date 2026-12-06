@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using NotesManager.MVC.Models.Auth;
 
 namespace NotesManager.MVC.Controllers
 {
     public class AccountController : Controller
     {
+        [Authorize]
         public IActionResult Index()
         {
             // Defining the model
@@ -20,12 +22,6 @@ namespace NotesManager.MVC.Controllers
 
             // Passing the model to the view
             return View(model);
-        }
-
-        [HttpGet(Name = "Login")] // specifying the route name
-        public IActionResult Login()
-        {
-            return View();
         }
     }
 }

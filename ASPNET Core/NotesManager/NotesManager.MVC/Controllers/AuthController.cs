@@ -173,6 +173,7 @@ namespace NotesManager.MVC.Controllers
 
         #region SignOut
         [HttpPost]
+        [Authorize] // Attribute specifies must be authenticated to perform these operation
         public async Task<IActionResult> LogOut()
         {
             await _authService.SignOutAsync();
