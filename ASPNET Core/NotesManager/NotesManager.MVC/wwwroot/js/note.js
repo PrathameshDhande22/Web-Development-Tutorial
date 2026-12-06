@@ -38,7 +38,6 @@
 
     // Clear filter button handling
     $("#clear-filter-btn, #clear-filter-btn-nomatch").on("click", function () {
-        $("#no-match-found").hide();
         $("#clear-filter-btn").hide();
         searchedtext = "";
         status = "";
@@ -48,6 +47,11 @@
         $("#note-category").val(0);
         $searchbox.val("")
         loadNotes(null, null, 0, 1);
+        // on clearing also there are no notes 
+        $("#no-match-found").hide();
+        if ($notesCount.data("totalNotes") === 0) {
+            $("#no-notes-initial").show();
+        }
     })
 
     /**
@@ -111,6 +115,7 @@
 
                 // Show the NO match found view with pagination hide and show
                 if (no_of_notes === 0) {
+                    $("#no-notes-initial").hide();
                     $("#no-match-found").show();
                     $pagination.hide();
                 } else if (totalPages >= 2) {
