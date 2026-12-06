@@ -1,5 +1,8 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using NotesManager.Data.Models;
 using NotesManager.Domain.Constants;
 
@@ -10,7 +13,7 @@ namespace NotesManager.Data
     /// </summary>
     public static class DbInitalizer
     {
-        // Static class method for seeding the data using the AsynSeeding method of Ef core
+        // Static class method for seeding the data using the UseSeeding method of Ef core
         public static void Initialize(DbContext context, bool perform)
         {
             // Typecast the context to the original context
@@ -50,6 +53,56 @@ namespace NotesManager.Data
 
             // Saving to the database
             noteDbContext.SaveChanges();
+        }
+
+        // Static class method for seeding the Identity related data
+        public static async Task SeedIdentity(this IApplicationBuilder builder)
+        {
+            await using var scope = builder.ApplicationServices.CreateAsyncScope();
+
+            // Create our own scope for these to get the scope services
+            UserManager<ApplicationUser> usermanager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            ILoggerFactory loggerFactory = scope.ServiceProvider.GetRequiredService<ILoggerFactory>();
+            ILogger logger = loggerFactory.CreateLogger("DbInitializer");
+
+            logger.LogInformation("Seeding the Admin user identity");
+
+            // Create the Admin User
+            ApplicationUser adminUser = new()
+            {
+                Email = "admin@notesmanager.com",
+                CreatedAt = DateTimeOffset.UtcNow,
+                FullName = "Notes Manager Admin",
+                UserName = "admin@notesmanager.com",
+                EmailConfirmed = true
+            };
+
+            var user = await usermanager.FindByEmailAsync(adminUser.Email);
+            if (user == null)
+            {
+                logger.LogInformation("Admin not found inserting the admin");
+
+                // Create the admin
+                IdentityResult result = await usermanager.CreateAsync(adminUser, "Admin1234@");
+                if (!result.Succeeded)
+                {
+                    logger.LogError("Failed to Add the Admin");
+                }
+
+                // Assign the role to the admin
+                IdentityResult roleResult = await usermanager.AddToRoleAsync(adminUser, "Admin");
+                if (!roleResult.Succeeded)
+                {
+                    logger.LogError("Failed to assign the role as Admin to the admin@notesmanager.com");
+                }
+
+                logger.LogInformation("Admin inserted");
+            }
+            else
+            {
+                logger.LogInformation("Admin user found skipping the insertion part");
+            }
+            logger.LogInformation("Admin Seeding Identity completed");
         }
     }
 }

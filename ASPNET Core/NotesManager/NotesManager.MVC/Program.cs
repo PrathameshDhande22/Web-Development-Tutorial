@@ -121,6 +121,9 @@ builder.Services.AddFluentValidation();
 
 var app = builder.Build();
 
+// Seeding the admin 
+await app.SeedIdentity();
+
 // Middleware component to log the http 
 app.UseHttpLogging();
 
