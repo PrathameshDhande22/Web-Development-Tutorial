@@ -42,7 +42,6 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     // Setting the loginpath which adds the return url
     options.LoginPath = "/Login";
-    options.AccessDeniedPath = "/Error?statuscode=403";
     options.LogoutPath = "/LogOut";
 
     // Setting the Cookie Name
@@ -51,6 +50,13 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.IsEssential = true;
     options.Cookie.SameSite = SameSiteMode.Strict;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+
+    // setting the access denied by tracking the events
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    };
 });
 
 
