@@ -20,6 +20,7 @@ namespace NotesManager.Data.Repositories
             var query = dbContext.Users
                         .AsNoTracking()
                         .AsSplitQuery()
+                        .OrderByDescending(u => u.CreatedAt)
                         .Include(u => u.UserRoles)
                             .ThenInclude(ur => ur.Role)
                         .AsQueryable();
