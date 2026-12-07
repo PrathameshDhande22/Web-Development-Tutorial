@@ -254,7 +254,7 @@ namespace NotesManager.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Category");
+                    b.ToTable("Category", (string)null);
                 });
 
             modelBuilder.Entity("NotesManager.Data.Models.Note", b =>
@@ -306,7 +306,7 @@ namespace NotesManager.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Notes");
+                    b.ToTable("Notes", (string)null);
                 });
 
             modelBuilder.Entity("NotesManager.Data.Models.NoteAttachments", b =>
@@ -343,7 +343,7 @@ namespace NotesManager.Data.Migrations
 
                     b.HasIndex("Noteid");
 
-                    b.ToTable("NoteAttachments");
+                    b.ToTable("NoteAttachments", (string)null);
                 });
 
             modelBuilder.Entity("NotesManager.Data.Models.NoteHistory", b =>
@@ -399,7 +399,7 @@ namespace NotesManager.Data.Migrations
 
                     b.HasIndex("OldCategoryId");
 
-                    b.ToTable("NoteHistory");
+                    b.ToTable("NoteHistory", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>

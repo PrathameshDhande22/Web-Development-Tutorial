@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.DTO.Category;
+using NotesManager.Domain.Models.Admin;
 using NotesManager.Domain.Models.Category;
 using NotesManager.MVC.Filters;
 using NotesManager.Services;
@@ -27,12 +28,13 @@ namespace NotesManager.MVC.Controllers
             this.categoryService = categoryService;
         }
 
-
+        #region Dashboard 
         public IActionResult Index()
         {
             return View();
         }
 
+        #endregion
 
         #region Category
         [HttpGet]
@@ -142,6 +144,14 @@ namespace NotesManager.MVC.Controllers
 
             TempData[results.Success ? "Success" : "Error"] = results.Success ? "Category updated successfully" : "Failed to update the category";
             return RedirectToAction(nameof(Category));
+        }
+        #endregion
+
+        #region User Management
+        [HttpGet]
+        public IActionResult Users([FromQuery] UserSearchQuery query)
+        {
+            return View();
         }
         #endregion
     }

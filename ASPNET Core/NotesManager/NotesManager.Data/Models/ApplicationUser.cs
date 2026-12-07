@@ -14,5 +14,6 @@ namespace NotesManager.Data.Models
 
         // Navigational Properties
         public ICollection<Note> Notes { get; set; } = new List<Note>();
+        public ICollection<UserRoles> UserRoles { get; set; } = new List<UserRoles>();
     }
 }

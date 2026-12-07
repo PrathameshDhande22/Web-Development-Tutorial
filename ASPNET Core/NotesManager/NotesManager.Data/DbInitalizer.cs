@@ -37,12 +37,12 @@ namespace NotesManager.Data
             // Seeding the Roles for identity Framework
             if (!noteDbContext.Roles.Any())
             {
-                List<IdentityRole<int>> roles = [
-                    new IdentityRole<int>(){
+                List<ApplicationRole> roles = [
+                    new (){
                         Name=Roles.Admin,
                         NormalizedName=Roles.Admin.ToUpper()
                     },
-                    new IdentityRole<int>(){
+                    new (){
                         Name=Roles.User,
                         NormalizedName=Roles.User.ToUpper()
                     }

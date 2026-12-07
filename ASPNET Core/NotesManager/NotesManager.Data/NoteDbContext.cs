@@ -7,7 +7,15 @@ using NotesManager.Data.Models;
 namespace NotesManager.Data
 {
     // Inheriting the DbContext class with Identity DbContext
-    public class NoteDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>, int>
+    public class NoteDbContext : IdentityDbContext<
+        ApplicationUser,
+        ApplicationRole,
+        int,
+        IdentityUserClaim<int>,
+        UserRoles,
+        IdentityUserLogin<int>,
+        IdentityRoleClaim<int>,
+        IdentityUserToken<int>>
     {
         // These constructor is required when creating the db context
         public NoteDbContext(DbContextOptions<NoteDbContext> options) : base(options)
@@ -25,8 +33,8 @@ namespace NotesManager.Data
         {
             base.OnModelCreating(builder);
             builder.ApplyConfiguration(new ApplicationUserConfiguration());
-            builder.Entity<IdentityRole<int>>().ToTable("Roles");
-            builder.Entity<IdentityUserRole<int>>().ToTable("UserRoles");
+            builder.ApplyConfiguration(new ApplicationRoleConfiguration());
+            builder.ApplyConfiguration(new UserRolesConfiguration());
             builder.Entity<IdentityUserClaim<int>>().ToTable("UserClaims");
             builder.Entity<IdentityUserLogin<int>>().ToTable("UserLogins");
             builder.Entity<IdentityUserToken<int>>().ToTable("UserTokens");
