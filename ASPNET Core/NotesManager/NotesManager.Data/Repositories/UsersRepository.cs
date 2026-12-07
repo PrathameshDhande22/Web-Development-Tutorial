@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using NotesManager.Data.Models;
 using NotesManager.Domain.Constants;
+using NotesManager.Domain.DTO.User;
 using NotesManager.Domain.Models;
 
 namespace NotesManager.Data.Repositories
@@ -14,7 +15,7 @@ namespace NotesManager.Data.Repositories
             this.dbContext = dbContext;
         }
 
-        public async Task<PaginatedResponse<ApplicationUser>> GetAsync(string? role, string? searchQuery, int Page = 1)
+        public async Task<PaginatedResponse<UserDTO>> GetAsync(string? role, string? searchQuery, int Page = 1)
         {
             var query = dbContext.Users
                         .AsNoTracking()
@@ -33,13 +34,22 @@ namespace NotesManager.Data.Repositories
                 query = query.Where(u => u.Email.Contains(searchQuery) || u.FullName.Contains(searchQuery));
             }
 
-            PaginatedResponse<ApplicationUser> paginatedResponse = new()
+            PaginatedResponse<UserDTO> paginatedResponse = new()
             {
                 CurrentPage = Page,
                 TotalItems = await query.CountAsync(),
                 PageSize = UserConstants.PageSize,
                 Data = await query.Skip((Page - 1) * UserConstants.PageSize)
                          .Take(UserConstants.PageSize)
+                         .Select(u => new UserDTO()
+                         {
+                             Id = u.Id,
+                             Email = u.Email!,
+                             JoinedAt = u.CreatedAt,
+                             Name = u.FullName,
+                             Role = u.UserRoles.Select(r => r.Role.Name!).ToList(),
+                             NotesCount = dbContext.Notes.Count(n => n.UserId == u.Id)
+                         })
                          .ToListAsync()
             };
 

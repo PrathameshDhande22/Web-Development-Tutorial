@@ -23,6 +23,7 @@ namespace NotesManager.Services
             // Injecting the Repository as scoped only
             services.AddScoped<CategoryRepository>();
             services.AddScoped<NoteRepository>();
+            services.AddScoped<UsersRepository>();
 
             // register the Unit of work
             services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -38,6 +39,7 @@ namespace NotesManager.Services
             services.AddScoped<IBlobService, BlobService>();
             services.AddScoped<IEmailService, EmailService>();
             services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IUserService, UserService>();
 
             return services;
         }

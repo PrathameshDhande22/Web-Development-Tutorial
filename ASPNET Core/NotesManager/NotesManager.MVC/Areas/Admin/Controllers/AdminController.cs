@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.DTO.Category;
+using NotesManager.Domain.DTO.User;
+using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Admin;
 using NotesManager.Domain.Models.Category;
 using NotesManager.MVC.Filters;
@@ -18,14 +20,17 @@ namespace NotesManager.MVC.Controllers
     {
         private ILogger<AdminController> logger;
         private ICategoryService categoryService;
+        private readonly IUserService userService;
 
         public AdminController(
             ILogger<AdminController> logger,
-            ICategoryService categoryService
+            ICategoryService categoryService,
+            IUserService userService
         )
         {
             this.logger = logger;
             this.categoryService = categoryService;
+            this.userService = userService;
         }
 
         #region Dashboard 
@@ -149,9 +154,10 @@ namespace NotesManager.MVC.Controllers
 
         #region User Management
         [HttpGet]
-        public IActionResult Users([FromQuery] UserSearchQuery query)
+        public async Task<IActionResult> Users([FromQuery] UserSearchQuery query)
         {
-            return View();
+            PaginatedResponse<UserDTO> users = await userService.GetUsersAsync(query);
+            return View(users);
         }
         #endregion
     }
