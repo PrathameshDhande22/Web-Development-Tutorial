@@ -9,6 +9,6 @@ namespace NotesManager.Domain.Models.Admin
 
         [FromQuery(Name = "q")]
         public string Query { get; set; } = string.Empty;
-        public int Page { get; set; } = 1
+        public int Page { get; set; } = 1;
     }
 }
