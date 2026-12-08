@@ -24,8 +24,9 @@ namespace NotesManager.Services.Implementations
 
         public async Task<PaginatedResponse<UserDTO>> GetUsersAsync(UserSearchQuery searchQuery)
         {
-            // Searched Role
-            string roleSearched = Enum.GetName<UserRoles>(searchQuery.Roles) ?? string.Empty;
+            string roleSearched = searchQuery.Roles == UserRoles.AnyRole
+                ? string.Empty
+                : Enum.GetName<UserRoles>(searchQuery.Roles) ?? string.Empty;
             var response = await userRepository.GetAsync(roleSearched, searchQuery.Query, searchQuery.Page);
 
             if (response.Data.Count == 0)

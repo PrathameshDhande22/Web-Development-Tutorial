@@ -157,7 +157,13 @@ namespace NotesManager.MVC.Controllers
         public async Task<IActionResult> Users([FromQuery] UserSearchQuery query)
         {
             PaginatedResponse<UserDTO> users = await userService.GetUsersAsync(query);
-            return View(users);
+
+            UserListViewModel viewModel = new()
+            {
+                Users = users,
+                SearchQuery = query
+            };
+            return View(viewModel);
         }
         #endregion
     }
