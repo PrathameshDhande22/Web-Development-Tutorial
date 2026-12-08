@@ -32,7 +32,7 @@
             <input asp-for="SearchQuery.Query" name="q" type="search" id="user-search-box" placeholder="Search name or email" />
         </label>
         <!--Role Drop down-->
-        <select asp-for="SearchQuery.Roles" asp-items="Html.GetEnumSelectList<UserRoles>()" name="Roles" id="user-role" class="select select-sm w-auto max-sm:flex-1"></select>
+        <select asp-for="SearchQuery.Roles" asp-items="Html.GetEnumSelectList<NotesManager.Domain.Enums.Roles>()" name="Roles" id="user-role" class="select select-sm w-auto max-sm:flex-1"></select>
     </form>
 
     <!--Users Table-->

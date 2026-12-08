@@ -133,6 +133,14 @@ namespace NotesManager.Data.Repositories
             return query.FirstOrDefaultAsync();
         }
 
+        public Task<int> GetNotesCountAsync(int userid)
+        {
+            return dbContext.Notes
+                    .AsNoTracking()
+                    .Where(n => n.UserId == userid)
+                    .CountAsync();
+        }
+
         public Task<int> DeleteAsync(int id)
         {
             return dbContext.Notes
@@ -226,6 +234,14 @@ namespace NotesManager.Data.Repositories
             return dbContext.NoteAttachments
                     .AsNoTracking()
                     .Where(n => n.Noteid == noteid)
+                    .CountAsync();
+        }
+
+        public Task<int> GetAttachmentsCountByUserAsync(int userid)
+        {
+            return dbContext.NoteAttachments
+                    .AsNoTracking()
+                    .Where(a => a.Note.UserId == userid)
                     .CountAsync();
         }
 

@@ -31,5 +31,8 @@ namespace NotesManager.Data.Models
 
         [Required]
         public string FilePath { get; set; } = string.Empty;
+
+        // Navigation Property
+        public Note Note { get; set; } = null!;
     }
 }

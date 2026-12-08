@@ -2,7 +2,7 @@
 
 namespace NotesManager.Domain.Enums
 {
-    public enum UserRoles : int
+    public enum Roles : int
     {
         [Display(Name = "Any role")]
         AnyRole = 1,

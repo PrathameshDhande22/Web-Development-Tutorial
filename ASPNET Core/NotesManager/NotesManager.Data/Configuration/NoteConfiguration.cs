@@ -26,7 +26,7 @@ namespace NotesManager.Data.Configuration
             // Configuring the Relationship for the NoteAttachments Table
             // The Relationship with None returning
             builder.HasMany(n => n.Attachments)
-                .WithOne()
+                .WithOne(a => a.Note)
                 .HasForeignKey(a => a.Noteid)
                 .OnDelete(DeleteBehavior.Cascade);
         }

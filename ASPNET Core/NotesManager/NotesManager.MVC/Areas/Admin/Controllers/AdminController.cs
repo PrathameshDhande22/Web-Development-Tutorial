@@ -1,7 +1,6 @@
 ﻿using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NotesManager.Domain.Constants;
 using NotesManager.Domain.DTO.Category;
 using NotesManager.Domain.DTO.User;
 using NotesManager.Domain.Models;
@@ -10,12 +9,13 @@ using NotesManager.Domain.Models.Category;
 using NotesManager.MVC.Filters;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
+using System.Security.Claims;
 
 namespace NotesManager.MVC.Controllers
 {
     [Area("Admin")] // Attribute tells that these controller belongs to the Admin Area
     [TypeFilter<NoIndexFilter>()] // Using the typefilter as our filter is not an attribute
-    [Authorize(Roles = Roles.Admin)] // Specifying these controller must have Admin Role
+    [Authorize(Roles = Domain.Constants.Roles.Admin)] // Specifying these controller must have Admin Role
     public class AdminController : Controller
     {
         private ILogger<AdminController> logger;
@@ -164,6 +164,54 @@ namespace NotesManager.MVC.Controllers
                 SearchQuery = query
             };
             return View(viewModel);
+        }
+
+        [ActionName("User")] // Specifying the different action name for the route
+        [HttpGet]
+        public async Task<IActionResult> UserDetails(int id)
+        {
+            UserDTO? user = await userService.GetUserByIdAsync(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            return View(user);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AssignRoles([FromBody] AssignRole assignRole)
+        {
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
+
+            // Get the Authenticated Id
+            string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Unauthorized();
+            }
+
+            // Convert string to Int
+            if (!int.TryParse(userId, out int authenticatedUserId))
+            {
+                return Unauthorized();
+            }
+
+            ServiceResult<bool> result = await userService.AssignRoleToUser(authenticatedUserId, assignRole);
+            if (result.ErrorOccured)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, result);
+            }
+            else if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+            else
+            {
+                return Ok(result);
+            }
         }
         #endregion
     }

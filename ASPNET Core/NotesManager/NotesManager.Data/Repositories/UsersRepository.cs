@@ -32,7 +32,7 @@ namespace NotesManager.Data.Repositories
 
             if (!string.IsNullOrWhiteSpace(searchQuery))
             {
-                query = query.Where(u => u.Email.Contains(searchQuery) || u.FullName.Contains(searchQuery));
+                query = query.Where(u => u.Email!.Contains(searchQuery) || u.FullName.Contains(searchQuery));
             }
 
             PaginatedResponse<UserDTO> paginatedResponse = new()
@@ -55,6 +55,15 @@ namespace NotesManager.Data.Repositories
             };
 
             return paginatedResponse;
+        }
+
+        public Task<ApplicationUser?> GetByIdAsync(int id)
+        {
+            return dbContext.Users
+                .AsNoTracking()
+                .Include(u => u.UserRoles)
+                    .ThenInclude(ur => ur.Role)
+                .FirstOrDefaultAsync(u => u.Id == id);
         }
     }
 }
