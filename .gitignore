@@ -6,3 +6,4 @@ ReactJs/reactjs_course/node_modules/
 /FastAPI Tutorial/venv
 /TailwindCSS/node_modules
 /ASPNET Core/NotesManager/NotesManager.Domain/tailwind.extension.json
+/ASPNET Core/NotesManager/NotesManager.MVC/wwwroot/css/app.output.css

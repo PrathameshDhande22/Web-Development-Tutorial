@@ -185,6 +185,20 @@ namespace NotesManager.Services.Implementations
             await signInManager.SignOutAsync();
         }
 
+        public async Task ForceSignOutAsync(int userid)
+        {
+            ApplicationUser? user = await userManager.FindByIdAsync(userid.ToString());
+            if (user == null)
+            {
+                logger.LogInformation("User not found with Id={Id} when trying to force sign out", userid);
+                return;
+            }
+            // Update the SecurityStamp to invalidate all existing sessions
+            await userManager.UpdateSecurityStampAsync(user);
+            await signInManager.SignOutAsync();
+            logger.LogInformation("Security stamp updated for UserId={UserId}, all existing sessions are invalidated", userid);
+        }
+
         public async Task<bool> IsEmailAvailable(string Email)
         {
             ApplicationUser? user = await userManager.FindByEmailAsync(Email);

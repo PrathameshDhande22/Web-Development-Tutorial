@@ -17,18 +17,21 @@ namespace NotesManager.Services.Implementations
         private readonly UsersRepository userRepository;
         private readonly NoteRepository noteRepository;
         private readonly UserManager<ApplicationUser> userManager;
+        private readonly IAuthService authService;
 
         public UserService(
             ILogger<UserService> logger,
             UsersRepository usersRepository,
             NoteRepository noteRepository,
-            UserManager<ApplicationUser> userManager
+            UserManager<ApplicationUser> userManager,
+            IAuthService authService
         )
         {
             this.logger = logger;
             this.userRepository = usersRepository;
             this.noteRepository = noteRepository;
             this.userManager = userManager;
+            this.authService = authService;
         }
 
         public async Task<PaginatedResponse<UserDTO>> GetUsersAsync(UserSearchQuery searchQuery)
@@ -84,6 +87,9 @@ namespace NotesManager.Services.Implementations
                 return ServiceResult<bool>.Fail("Invalid Role Provided");
             }
 
+            // Force signout
+            await authService.ForceSignOutAsync(user.Id);
+
             // Assign or Remove the Role based on the Flag
             if (roleAssignment.ToEnable)
             {
@@ -107,6 +113,7 @@ namespace NotesManager.Services.Implementations
             }
         }
 
+        #region Private Helper Methods
         private string MapToRoleName(Roles role)
         {
             return role switch
@@ -116,5 +123,6 @@ namespace NotesManager.Services.Implementations
                 _ => throw new ArgumentOutOfRangeException(nameof(role), $"Not expected role value: {role}"),
             };
         }
+        #endregion
     }
 }
