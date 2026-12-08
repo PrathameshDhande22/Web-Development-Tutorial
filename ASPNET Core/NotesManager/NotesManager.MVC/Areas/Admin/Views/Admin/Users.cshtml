@@ -81,9 +81,9 @@
                         <td class="text-right">@user.NotesCount</td>
                         <!--Joined Date-->
                         <td class="hidden text-stone-400 sm:table-cell">@user.JoinedAt.ToString("d MMM yyyy")</td>
-                        <!--Manage (goes to /Admin/Users/{id}, the page will be created later)-->
+                        <!--Manage (goes to the user details page: /Admin/User/{id})-->
                         <td class="text-right">
-                            <a asp-action="Users" asp-controller="Admin" asp-route-id="@user.Id" class="btn btn-ghost btn-xs">Manage</a>
+                            <a asp-action="User" asp-controller="Admin" asp-route-id="@user.Id" class="btn btn-ghost btn-xs">Manage</a>
                         </td>
                     </tr>
                 }

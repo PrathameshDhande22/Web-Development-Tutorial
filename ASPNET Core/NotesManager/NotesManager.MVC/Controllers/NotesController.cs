@@ -17,7 +17,7 @@ using System.Text.Json;
 
 namespace NotesManager.MVC.Controllers
 {
-    [Authorize(Roles =Roles.User)] // Applying the attribute completely on the controller
+    [Authorize(Roles = Domain.Constants.Roles.User)] // Applying the attribute completely on the controller
     public class NotesController : Controller
     {
         private NoteDbContext dbContext;

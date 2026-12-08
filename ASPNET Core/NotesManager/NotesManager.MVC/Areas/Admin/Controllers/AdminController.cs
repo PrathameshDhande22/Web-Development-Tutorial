@@ -9,7 +9,6 @@ using NotesManager.Domain.Models.Category;
 using NotesManager.MVC.Filters;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
-using System.Security.Claims;
 
 namespace NotesManager.MVC.Controllers
 {
@@ -175,7 +174,8 @@ namespace NotesManager.MVC.Controllers
             {
                 return NotFound();
             }
-            return View(user);
+            // View name is passed because the action name is "User" but the view file is UserDetails.cshtml
+            return View("UserDetails", user);
         }
 
         [HttpPost]
@@ -186,20 +186,8 @@ namespace NotesManager.MVC.Controllers
                 return ValidationProblem(ModelState);
             }
 
-            // Get the Authenticated Id
-            string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (string.IsNullOrWhiteSpace(userId))
-            {
-                return Unauthorized();
-            }
-
-            // Convert string to Int
-            if (!int.TryParse(userId, out int authenticatedUserId))
-            {
-                return Unauthorized();
-            }
-
-            ServiceResult<bool> result = await userService.AssignRoleToUser(authenticatedUserId, assignRole);
+            // Assign/remove the role for the user sent in the body (not the logged in admin)
+            ServiceResult<bool> result = await userService.AssignRoleToUser(assignRole.UserId, assignRole);
             if (result.ErrorOccured)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, result);
