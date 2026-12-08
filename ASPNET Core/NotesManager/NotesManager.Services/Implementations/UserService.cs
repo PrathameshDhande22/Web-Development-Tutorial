@@ -5,6 +5,7 @@ using NotesManager.Data.Repositories;
 using NotesManager.Domain.DTO.User;
 using NotesManager.Domain.Enums;
 using NotesManager.Domain.Models;
+using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Admin;
 using NotesManager.Services.Interfaces;
 using RoleConstants = NotesManager.Domain.Constants.Roles;
@@ -61,12 +62,31 @@ namespace NotesManager.Services.Implementations
             {
                 Id = user.Id,
                 Email = user.Email!,
-                JoinedAt = user.CreatedAt,
+                JoinedAt = user.CreatedAt.DateTime,
                 LastSignedAt = user.LastLoginAt,
-                Name = user.FullName,
-                Role = user.UserRoles.Select(r => r.Role.Name!).ToList(),
+                FullName = user.FullName,
+                Roles = user.UserRoles.Select(r => r.Role.Name!).ToList(),
                 NotesCount = await noteRepository.GetNotesCountAsync(user.Id),
                 AttachmentCount = await noteRepository.GetAttachmentsCountAsync(user.Id)
+            };
+        }
+
+        public async Task<UserDTO?> GetProfileAsync(int userid)
+        {
+            ApplicationUser? user = await userRepository.GetByIdAsync(userid);
+            if (user == null)
+            {
+                logger.LogInformation("User with ID {UserId} not found.", userid);
+                return null;
+            }
+            return new UserDTO
+            {
+                Id = user.Id,
+                Email = user.Email!,
+                JoinedAt = user.CreatedAt.DateTime,
+                LastSignedAt = user.LastLoginAt,
+                FullName = user.FullName,
+                Roles = user.UserRoles.Select(r => r.Role.Name!).ToList()
             };
         }
 
@@ -112,6 +132,12 @@ namespace NotesManager.Services.Implementations
                 return ServiceResult<bool>.Ok(true, "Role Removed Successfully");
             }
         }
+
+        public Task<ServiceResult<bool>> UpdateAsync(AccountUpdate accountUpdate)
+        {
+            if(accountUpdate.Id)
+        }
+
 
         #region Private Helper Methods
         private string MapToRoleName(Roles role)

@@ -9,5 +9,6 @@ namespace NotesManager.Services.Interfaces
         public Task<PaginatedResponse<UserDTO>> GetUsersAsync(UserSearchQuery searchQuery);
         public Task<UserDTO?> GetUserByIdAsync(int id);
         public Task<ServiceResult<bool>> AssignRoleToUser(int userid, AssignRole roleAssignment);
+        public Task<UserDTO?> GetProfileAsync(int userid);
     }
 }

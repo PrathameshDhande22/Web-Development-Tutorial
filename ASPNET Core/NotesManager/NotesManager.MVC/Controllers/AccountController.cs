@@ -1,27 +1,74 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NotesManager.MVC.Models.Auth;
+using NotesManager.Domain.Models.Account;
+using NotesManager.Services.Interfaces;
+using System.Security.Claims;
 
 namespace NotesManager.MVC.Controllers
 {
+    [Authorize]
     public class AccountController : Controller
     {
-        [Authorize]
-        public IActionResult Index()
+        private readonly ILogger<AccountController> logger;
+        private readonly IUserService userService;
+
+        public AccountController(ILogger<AccountController> logger, IUserService userService)
         {
-            // Defining the model
-            AccountViewModel model = new()
+            this.logger = logger;
+            this.userService = userService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            // Get the current User id 
+            int id = GetCurrentUserId();
+            if (id == 0)
             {
-                Email = "prathamesh@gmail.com",
-                MemberSince = new DateOnly(2026, 10, 20),
-                Name = "prathamesh"
+                logger.LogWarning("User ID not found in claims");
+                return Unauthorized();
+            }
+
+            // Fetch the user details
+            AccountUpdate? user = await userService.GetProfileAsync(id);
+            
+            if (user == null)
+            {
+                logger.LogWarning("User not found");
+                return NotFound();
+            }
+
+            AccountViewModel viewmodel = new AccountViewModel()
+            {
+                AccountUpdate = user,
+                ChangePassword = new ChangePassword()
             };
 
-            // Passing the TempData
-            TempData["Message"] = "Successfully got the message";
-
-            // Passing the model to the view
-            return View(model);
+            return View(user);
         }
+
+        public IActionResult Index(AccountUpdate accountupdate)
+        {
+            // Check model state
+            if (ModelState.IsValid)
+            {
+                // Perform the Update operation
+            }
+
+            return View(accountupdate);
+        }
+
+        #region Private Helper Methods
+        [NonAction] // This attribute indicates that this method is not an action method
+        private int GetCurrentUserId()
+        {
+            string? useridstring = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (int.TryParse(useridstring, out int userid))
+            {
+                return userid;
+            }
+            return 0;
+        }
+        #endregion
     }
 }
