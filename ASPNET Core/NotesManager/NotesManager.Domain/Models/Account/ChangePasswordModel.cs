@@ -4,7 +4,7 @@ namespace NotesManager.Domain.Models.Account
 {
     public class ChangePasswordModel
     {
-        [Required(ErrorMessage = "Currentpassword is required")]
+        [Required(ErrorMessage = "Current password is required")]
         [DataType(DataType.Password)]
         public string CurrentPassword { get; set; } = string.Empty;
 
