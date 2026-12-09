@@ -24,6 +24,7 @@ namespace NotesManager.Services
             services.AddScoped<CategoryRepository>();
             services.AddScoped<NoteRepository>();
             services.AddScoped<UsersRepository>();
+            services.AddScoped<DashboardRepository>();
 
             // register the Unit of work
             services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -40,6 +41,7 @@ namespace NotesManager.Services
             services.AddScoped<IEmailService, EmailService>();
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IDashboardService, DashboardService>();
 
             return services;
         }

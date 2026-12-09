@@ -1,0 +1,38 @@
+﻿@model NotesManager.Domain.DTO.Admin.DashboardCountsDTO
+@using Humanizer
+
+@functions {
+    // Convert the bytes to the readable size
+    public string ConvertToHuman(long value)
+    {
+        return value.Bytes().Humanize("0.#");
+    }
+}
+
+<!--Admin Dashboard Stats-->
+<div class="grid grid-cols-2 divide-gray-200 rounded-lg border border-gray-200 md:grid-cols-4 md:divide-x dark:divide-gray-700 dark:border-gray-700">
+    <!--Users Count-->
+    <div class="p-5">
+        <div class="text-sm text-gray-500">Registered users</div>
+        <span class="mt-1 inline-block text-2xl font-semibold">@Model.Users</span>
+        <div class="mt-1 text-sm text-gray-400">all accounts</div>
+    </div>
+    <!--Notes Count-->
+    <div class="p-5">
+        <div class="text-sm text-gray-500">Notes</div>
+        <span class="mt-1 inline-block text-2xl font-semibold">@Model.Notes</span>
+        <div class="mt-1 text-sm text-gray-400">across all users</div>
+    </div>
+    <!--Categories Count-->
+    <div class="p-5">
+        <div class="text-sm text-gray-500">Categories</div>
+        <span class="mt-1 inline-block text-2xl font-semibold">@Model.Categories</span>
+        <div class="mt-1 text-sm text-gray-400">shared</div>
+    </div>
+    <!--Attachments Count-->
+    <div class="p-5">
+        <div class="text-sm text-gray-500">Attachments</div>
+        <span class="mt-1 inline-block text-2xl font-semibold">@Model.Attachments</span>
+        <div class="mt-1 text-sm text-gray-400">@ConvertToHuman(Model.TotalSize) stored</div>
+    </div>
+</div>

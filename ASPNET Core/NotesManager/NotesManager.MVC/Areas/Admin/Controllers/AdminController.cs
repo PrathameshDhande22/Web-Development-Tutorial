@@ -33,9 +33,16 @@ namespace NotesManager.MVC.Controllers
         }
 
         #region Dashboard 
-        public IActionResult Index()
+        [HttpGet]
+        public async Task<IActionResult> Index()
         {
-            return View();
+            PaginatedResponse<UserDTO> recentUsers = await userService.GetUsersAsync(new()
+            {
+                PageSize = 5,
+                Page = 1
+            });
+
+            return View(recentUsers.Data);
         }
 
         #endregion
@@ -174,7 +181,7 @@ namespace NotesManager.MVC.Controllers
             {
                 return NotFound();
             }
-            // View name is passed because the action name is "User" but the view file is UserDetails.cshtml
+
             return View("UserDetails", user);
         }
 
@@ -186,7 +193,6 @@ namespace NotesManager.MVC.Controllers
                 return ValidationProblem(ModelState);
             }
 
-            // Assign/remove the role for the user sent in the body (not the logged in admin)
             ServiceResult<bool> result = await userService.AssignRoleToUser(assignRole.UserId, assignRole);
             if (result.ErrorOccured)
             {
