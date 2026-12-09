@@ -1,5 +1,6 @@
 ﻿using NotesManager.Domain.DTO.User;
 using NotesManager.Domain.Models;
+using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Admin;
 
 namespace NotesManager.Services.Interfaces
@@ -10,5 +11,6 @@ namespace NotesManager.Services.Interfaces
         public Task<UserDTO?> GetUserByIdAsync(int id);
         public Task<ServiceResult<bool>> AssignRoleToUser(int userid, AssignRole roleAssignment);
         public Task<UserDTO?> GetProfileAsync(int userid);
+        public Task<ServiceResult<bool>?> UpdateAsync(int userid, AccountUpdate accountUpdate);
     }
 }

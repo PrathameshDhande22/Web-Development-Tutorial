@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.Extensions.Logging;
 using NotesManager.Data.Models;
 using NotesManager.Data.Repositories;
@@ -18,6 +19,7 @@ namespace NotesManager.Services.Implementations
         private readonly UsersRepository userRepository;
         private readonly NoteRepository noteRepository;
         private readonly UserManager<ApplicationUser> userManager;
+        private readonly SignInManager<ApplicationUser> signInManager;
         private readonly IAuthService authService;
 
         public UserService(
@@ -133,9 +135,33 @@ namespace NotesManager.Services.Implementations
             }
         }
 
-        public Task<ServiceResult<bool>> UpdateAsync(AccountUpdate accountUpdate)
+        public async Task<ServiceResult<bool>?> UpdateAsync(int userid, AccountUpdate accountUpdate)
         {
-            if(accountUpdate.Id)
+            if (userid != accountUpdate.Id)
+            {
+                logger.LogWarning("Update user id mismatch while updating the user Provided UserId={UpdateUserid} and Authenticated UserId={AuthUserid}", accountUpdate, userid);
+                return ServiceResult<bool>.Fail("User id mismatch while updatign the user");
+            }
+
+            ApplicationUser? user = await userManager.FindByIdAsync(userid.ToString());
+            if (user == null)
+            {
+                return null;
+            }
+
+            // Update the name only
+            user.FullName = accountUpdate.FullName;
+
+            IdentityResult updateResult= await userManager.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+            {
+                logger.LogInformation("Failed to update the user fullname");
+                return ServiceResult<bool>.Fail("Error occured when updating the user");
+            }
+
+            await signInManager.RefreshSignInAsync(user);
+
+            return ServiceResult<bool>.Ok(true, "User data updated successfully");
         }
 
 

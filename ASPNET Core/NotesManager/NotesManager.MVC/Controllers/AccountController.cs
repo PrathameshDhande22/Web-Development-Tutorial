@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NotesManager.Domain.Models.Account;
+using NotesManager.Services;
 using NotesManager.Services.Interfaces;
 using System.Security.Claims;
 
@@ -31,7 +32,7 @@ namespace NotesManager.MVC.Controllers
 
             // Fetch the user details
             AccountUpdate? user = await userService.GetProfileAsync(id);
-            
+
             if (user == null)
             {
                 logger.LogWarning("User not found");
@@ -47,15 +48,31 @@ namespace NotesManager.MVC.Controllers
             return View(user);
         }
 
-        public IActionResult Index(AccountUpdate accountupdate)
+        [HttpPost]
+        public async Task<IActionResult> Index(AccountUpdate accountupdate)
         {
+            int id = GetCurrentUserId();
+
+            AccountViewModel viewmodel = new()
+            {
+                AccountUpdate = accountupdate,
+                ChangePassword = new ChangePassword()
+            };
+
             // Check model state
             if (ModelState.IsValid)
             {
                 // Perform the Update operation
+                ServiceResult<bool>? result = await userService.UpdateAsync(id, accountupdate);
+
+                if (result == null) return NotFound();
+
+                TempData[result.ErrorOccured ? "Error" : "Info"] = result.Message;
+
+                return View(result);
             }
 
-            return View(accountupdate);
+            return View(viewmodel);
         }
 
         #region Private Helper Methods
