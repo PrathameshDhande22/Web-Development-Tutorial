@@ -9,7 +9,7 @@ using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Admin;
 using NotesManager.Services.Interfaces;
-using RoleConstants = NotesManager.Domain.Constants.Roles;
+using RoleConstants = NotesManager.Domain.Constants.RoleNames;
 
 namespace NotesManager.Services.Implementations
 {

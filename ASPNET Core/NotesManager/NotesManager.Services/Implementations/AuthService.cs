@@ -68,7 +68,7 @@ namespace NotesManager.Services.Implementations
             }
 
             // User creation is successful then send the email confirmation and add to the user role
-            IdentityResult roleResult = await userManager.AddToRoleAsync(newUser, Roles.User);
+            IdentityResult roleResult = await userManager.AddToRoleAsync(newUser, RoleNames.User);
             if (!roleResult.Succeeded)
             {
                 logger.LogWarning("User add to role failed for Email={Email} Errors={Errors}", newUser.Email, roleResult.Errors);

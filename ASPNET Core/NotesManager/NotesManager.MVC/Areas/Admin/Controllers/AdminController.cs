@@ -14,7 +14,7 @@ namespace NotesManager.MVC.Controllers
 {
     [Area("Admin")] // Attribute tells that these controller belongs to the Admin Area
     [TypeFilter<NoIndexFilter>()] // Using the typefilter as our filter is not an attribute
-    [Authorize(Roles = Domain.Constants.Roles.Admin)] // Specifying these controller must have Admin Role
+    [Authorize(Roles = Domain.Constants.RoleNames.Admin)] // Specifying these controller must have Admin Role
     public class AdminController : Controller
     {
         private ILogger<AdminController> logger;

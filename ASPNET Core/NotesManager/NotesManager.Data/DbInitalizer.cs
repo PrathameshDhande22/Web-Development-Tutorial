@@ -39,12 +39,12 @@ namespace NotesManager.Data
             {
                 List<ApplicationRole> roles = [
                     new (){
-                        Name=Roles.Admin,
-                        NormalizedName=Roles.Admin.ToUpper()
+                        Name=RoleNames.Admin,
+                        NormalizedName=RoleNames.Admin.ToUpper()
                     },
                     new (){
-                        Name=Roles.User,
-                        NormalizedName=Roles.User.ToUpper()
+                        Name=RoleNames.User,
+                        NormalizedName=RoleNames.User.ToUpper()
                     }
                     ];
 
