@@ -10,6 +10,8 @@ namespace NotesManager.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("DELETE FROM Notes");
+
             migrationBuilder.AddColumn<int>(
                 name: "UserId",
                 table: "Notes",

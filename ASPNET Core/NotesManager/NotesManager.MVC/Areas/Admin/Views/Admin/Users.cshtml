@@ -1,9 +1,123 @@
-﻿@model PaginatedResponse<UserDTO>
+﻿@model UserListViewModel
 
 @{
     ViewData["Title"] = "Users";
+
+    // Short names to keep the markup below easy to read
+    PaginatedResponse<UserDTO> users = Model.Users;
+    UserSearchQuery searchQuery = Model.SearchQuery;
+
+    // Id of the logged in admin, used to show "(you)" next to their name
+    string? currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 }
 
-<div>
+<div class="mx-auto max-w-7xl flex-1 px-4 py-8 md:px-8 md:py-10">
+    <!--Page Header-->
+    <div class="space-y-0.5">
+        <h2 class="text-2xl font-semibold">Users</h2>
+        <span class="text-sm text-stone-400 dark:text-gray-300">@users.TotalItems accounts</span>
+    </div>
 
+    <!--Search Form-->
+    <form asp-action="Users" asp-controller="Admin" method="get" id="users-search-form" class="my-6 flex flex-wrap gap-2">
+        <!--Search box-->
+        <label class="input input-sm min-w-56 flex-1">
+            <svg class="size-4 opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <g stroke-linejoin="round" stroke-linecap="round" stroke-width="2.5" fill="none" stroke="currentColor">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.3-4.3"></path>
+                </g>
+            </svg>
+            @* asp-for fills the value. name="q" is kept because UserSearchQuery reads the search from "q" *@
+            <input asp-for="SearchQuery.Query" name="q" type="search" id="user-search-box" placeholder="Search name or email" />
+        </label>
+        <!--Role Drop down-->
+        <select asp-for="SearchQuery.Roles" asp-items="Html.GetEnumSelectList<NotesManager.Domain.Enums.Roles>()" name="Roles" id="user-role" class="select select-sm w-auto max-sm:flex-1"></select>
+    </form>
+
+    <!--Users Table-->
+    <div class="rounded-box overflow-x-auto border border-gray-200 dark:border-gray-700">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th class="hidden md:table-cell">Email</th>
+                    <th>Roles</th>
+                    <th class="text-right">Notes</th>
+                    <th class="hidden sm:table-cell">Joined</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (users.Data.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="py-10 text-center text-sm text-stone-400 dark:text-gray-300">No users found</td>
+                    </tr>
+                }
+
+                @foreach (UserDTO user in users.Data)
+                {
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-800">
+                        <!--Name-->
+                        <td>
+                            <span class="font-medium">@user.Name</span>
+                            @if (user.Id.ToString() == currentUserId)
+                            {
+                                <span class="ml-1 text-stone-400">(you)</span>
+                            }
+                            <span class="block text-xs text-stone-400 md:hidden">@user.Email</span>
+                        </td>
+                        <!--Email-->
+                        <td class="hidden text-stone-500 md:table-cell dark:text-gray-400">@user.Email</td>
+                        <!--Roles-->
+                        <td>
+                            @foreach (string role in user.Role)
+                            {
+                                <span class="mr-1 inline-block rounded bg-stone-100 px-2 py-0.5 text-xs text-stone-600 dark:bg-gray-800 dark:text-gray-300">@role</span>
+                            }
+                        </td>
+                        <!--Notes Count-->
+                        <td class="text-right">@user.NotesCount</td>
+                        <!--Joined Date-->
+                        <td class="hidden text-stone-400 sm:table-cell">@user.JoinedAt.ToString("d MMM yyyy")</td>
+                        <!--Manage (goes to the user details page: /Admin/User/{id})-->
+                        <td class="text-right">
+                            <a asp-action="User" asp-controller="Admin" asp-route-id="@user.Id" class="btn btn-ghost btn-xs">Manage</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!--Pagination-->
+    @if (users.TotalPages > 1)
+    {
+        <div class="my-6 flex items-center justify-between gap-2">
+            <span class="text-sm text-stone-400 dark:text-gray-300">Page @users.CurrentPage of @users.TotalPages</span>
+            <div class="join">
+                <!--Previous page-->
+                <a asp-action="Users" asp-controller="Admin"
+                   asp-route-q="@searchQuery.Query"
+                   asp-route-Roles="@searchQuery.Roles"
+                   asp-route-Page="@(users.CurrentPage - 1)"
+                   class="join-item btn btn-sm btn-outline text-stone-500 dark:border-gray-700 dark:text-gray-300 @(users.CurrentPage <= 1 ? "btn-disabled" : "")">
+                    Previous
+                </a>
+                <!--Next page-->
+                <a asp-action="Users" asp-controller="Admin"
+                   asp-route-q="@searchQuery.Query"
+                   asp-route-Roles="@searchQuery.Roles"
+                   asp-route-Page="@(users.CurrentPage + 1)"
+                   class="join-item btn btn-sm btn-outline text-stone-500 dark:border-gray-700 dark:text-gray-300 @(users.CurrentPage >= users.TotalPages ? "btn-disabled" : "")">
+                    Next
+                </a>
+            </div>
+        </div>
+    }
 </div>
+
+@section Scripts {
+    <script src="~/js/users.js" asp-append-version="true"></script>
+}

@@ -1,10 +1,14 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
+using NotesManager.Data.Models;
 using NotesManager.Data.Repositories;
 using NotesManager.Domain.DTO.User;
 using NotesManager.Domain.Enums;
 using NotesManager.Domain.Models;
+using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Admin;
 using NotesManager.Services.Interfaces;
+using RoleConstants = NotesManager.Domain.Constants.Roles;
 
 namespace NotesManager.Services.Implementations
 {
@@ -12,20 +16,30 @@ namespace NotesManager.Services.Implementations
     {
         private readonly ILogger<UserService> logger;
         private readonly UsersRepository userRepository;
+        private readonly NoteRepository noteRepository;
+        private readonly UserManager<ApplicationUser> userManager;
+        private readonly IAuthService authService;
 
         public UserService(
             ILogger<UserService> logger,
-            UsersRepository usersRepository
+            UsersRepository usersRepository,
+            NoteRepository noteRepository,
+            UserManager<ApplicationUser> userManager,
+            IAuthService authService
         )
         {
             this.logger = logger;
             this.userRepository = usersRepository;
+            this.noteRepository = noteRepository;
+            this.userManager = userManager;
+            this.authService = authService;
         }
 
         public async Task<PaginatedResponse<UserDTO>> GetUsersAsync(UserSearchQuery searchQuery)
         {
-            // Searched Role
-            string roleSearched = Enum.GetName<UserRoles>(searchQuery.Roles) ?? string.Empty;
+            string roleSearched = searchQuery.Roles == Roles.AnyRole
+                ? string.Empty
+                : Enum.GetName<Roles>(searchQuery.Roles) ?? string.Empty;
             var response = await userRepository.GetAsync(roleSearched, searchQuery.Query, searchQuery.Page);
 
             if (response.Data.Count == 0)
@@ -35,5 +49,106 @@ namespace NotesManager.Services.Implementations
 
             return response;
         }
+
+        public async Task<UserDTO?> GetUserByIdAsync(int id)
+        {
+            ApplicationUser? user = await userRepository.GetByIdAsync(id);
+            if (user == null)
+            {
+                logger.LogInformation("User with ID {UserId} not found.", id);
+                return null;
+            }
+            return new UserDTO
+            {
+                Id = user.Id,
+                Email = user.Email!,
+                JoinedAt = user.CreatedAt.DateTime,
+                LastSignedAt = user.LastLoginAt,
+                FullName = user.FullName,
+                Roles = user.UserRoles.Select(r => r.Role.Name!).ToList(),
+                NotesCount = await noteRepository.GetNotesCountAsync(user.Id),
+                AttachmentCount = await noteRepository.GetAttachmentsCountAsync(user.Id)
+            };
+        }
+
+        public async Task<UserDTO?> GetProfileAsync(int userid)
+        {
+            ApplicationUser? user = await userRepository.GetByIdAsync(userid);
+            if (user == null)
+            {
+                logger.LogInformation("User with ID {UserId} not found.", userid);
+                return null;
+            }
+            return new UserDTO
+            {
+                Id = user.Id,
+                Email = user.Email!,
+                JoinedAt = user.CreatedAt.DateTime,
+                LastSignedAt = user.LastLoginAt,
+                FullName = user.FullName,
+                Roles = user.UserRoles.Select(r => r.Role.Name!).ToList()
+            };
+        }
+
+        public async Task<ServiceResult<bool>> AssignRoleToUser(int userid, AssignRole roleAssignment)
+        {
+            // Get the user
+            ApplicationUser? user = await userManager.FindByIdAsync(userid.ToString());
+            if (user == null)
+            {
+                logger.LogInformation("User with ID {UserId} not found.", userid);
+                return ServiceResult<bool>.Fail("User Not Found");
+            }
+
+            // Check if the Provided role is valid
+            if (!Enum.IsDefined(typeof(Roles), roleAssignment.Role) || roleAssignment.Role == Roles.AnyRole)
+            {
+                logger.LogInformation("Invalid Role Provided: {Role}", roleAssignment.Role);
+                return ServiceResult<bool>.Fail("Invalid Role Provided");
+            }
+
+            // Force signout
+            await authService.ForceSignOutAsync(user.Id);
+
+            // Assign or Remove the Role based on the Flag
+            if (roleAssignment.ToEnable)
+            {
+                IdentityResult result = await userManager.AddToRoleAsync(user, MapToRoleName(roleAssignment.Role));
+                if (!result.Succeeded)
+                {
+                    logger.LogError("Failed to assign role {Role} to user {UserId}. Errors: {Errors}", roleAssignment.Role, userid, string.Join(", ", result.Errors.Select(e => e.Description)));
+                    return ServiceResult<bool>.Error("Failed to assign role");
+                }
+                return ServiceResult<bool>.Ok(true, "Role Assigned Successfully");
+            }
+            else
+            {
+                IdentityResult result = await userManager.RemoveFromRoleAsync(user, MapToRoleName(roleAssignment.Role));
+                if (!result.Succeeded)
+                {
+                    logger.LogError("Failed to remove role {Role} from user {UserId}. Errors: {Errors}", roleAssignment.Role, userid, string.Join(", ", result.Errors.Select(e => e.Description)));
+                    return ServiceResult<bool>.Error("Failed to remove role");
+                }
+                return ServiceResult<bool>.Ok(true, "Role Removed Successfully");
+            }
+        }
+
+        public Task<ServiceResult<bool>> UpdateAsync(AccountUpdate accountUpdate)
+        {
+            if(accountUpdate.Id)
+        }
+
+
+        #region Private Helper Methods
+        private string MapToRoleName(Roles role)
+        {
+            return role switch
+            {
+                Roles.Admin => RoleConstants.Admin,
+                Roles.User => RoleConstants.User,
+                _ => throw new ArgumentOutOfRangeException(nameof(role), $"Not expected role value: {role}"),
+            };
+        }
+        #endregion
     }
 }

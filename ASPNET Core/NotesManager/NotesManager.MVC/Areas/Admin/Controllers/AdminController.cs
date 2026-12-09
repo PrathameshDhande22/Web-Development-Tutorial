@@ -1,7 +1,6 @@
 ﻿using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NotesManager.Domain.Constants;
 using NotesManager.Domain.DTO.Category;
 using NotesManager.Domain.DTO.User;
 using NotesManager.Domain.Models;
@@ -15,7 +14,7 @@ namespace NotesManager.MVC.Controllers
 {
     [Area("Admin")] // Attribute tells that these controller belongs to the Admin Area
     [TypeFilter<NoIndexFilter>()] // Using the typefilter as our filter is not an attribute
-    [Authorize(Roles = Roles.Admin)] // Specifying these controller must have Admin Role
+    [Authorize(Roles = Domain.Constants.Roles.Admin)] // Specifying these controller must have Admin Role
     public class AdminController : Controller
     {
         private ILogger<AdminController> logger;
@@ -157,7 +156,50 @@ namespace NotesManager.MVC.Controllers
         public async Task<IActionResult> Users([FromQuery] UserSearchQuery query)
         {
             PaginatedResponse<UserDTO> users = await userService.GetUsersAsync(query);
-            return View(users);
+
+            UserListViewModel viewModel = new()
+            {
+                Users = users,
+                SearchQuery = query
+            };
+            return View(viewModel);
+        }
+
+        [ActionName("User")] // Specifying the different action name for the route
+        [HttpGet]
+        public async Task<IActionResult> UserDetails(int id)
+        {
+            UserDTO? user = await userService.GetUserByIdAsync(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            // View name is passed because the action name is "User" but the view file is UserDetails.cshtml
+            return View("UserDetails", user);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AssignRoles([FromBody] AssignRole assignRole)
+        {
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
+
+            // Assign/remove the role for the user sent in the body (not the logged in admin)
+            ServiceResult<bool> result = await userService.AssignRoleToUser(assignRole.UserId, assignRole);
+            if (result.ErrorOccured)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, result);
+            }
+            else if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+            else
+            {
+                return Ok(result);
+            }
         }
         #endregion
     }

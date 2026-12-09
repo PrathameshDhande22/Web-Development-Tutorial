@@ -1,0 +1,105 @@
+﻿@model UserDTO
+
+@{
+    ViewData["Title"] = "User Details";
+
+    string initials = string.Concat(Model.Name
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(word => char.ToUpper(word[0])));
+
+    var roles = new[]
+    {
+        (Role: RoleEnum.Admin, Name: "Admin", Description: "Can manage users, roles and the shared category list."),
+        (Role: RoleEnum.User, Name: "User", Description: "Can create and manage their own notes and attachments.")
+    };
+}
+
+<div class="mx-auto max-w-7xl flex-1 px-4 py-8 md:px-8 md:py-10">
+    <div class="max-w-3xl">
+        <!--Back to Users page-->
+        <a asp-action="Users" asp-controller="Admin" class="btn btn-ghost btn-sm -ml-3 gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 12H5m7 7l-7-7l7-7" /></svg>
+            <span>Users</span>
+        </a>
+
+        <!--User Header (Avatar, Name and Email)-->
+        <div class="mt-6 flex items-center gap-4">
+            <div class="flex size-12 shrink-0 items-center justify-center rounded-full bg-gray-200 font-semibold text-gray-600 dark:bg-gray-700 dark:text-gray-200">
+                @initials
+            </div>
+            <div class="min-w-0">
+                <h2 class="truncate text-xl font-semibold">@Model.Name</h2>
+                <p class="truncate text-sm text-stone-500 dark:text-gray-400">@Model.Email</p>
+            </div>
+        </div>
+
+        <!--Details Card-->
+        <div class="mt-8 rounded-lg border border-gray-200 dark:border-gray-700">
+            <!--User Information-->
+            <dl class="grid grid-cols-[8rem_1fr] gap-y-3 p-6 text-sm sm:grid-cols-[10rem_1fr]">
+                <dt class="text-stone-400">Joined</dt>
+                <dd>@Model.JoinedAt.ToLocalTime().ToString("d MMM yyyy, HH:mm")</dd>
+
+                <dt class="text-stone-400">Last sign-in</dt>
+                <dd>@Model.LastSignedAt.ToLocalTime().ToString("d MMM yyyy, HH:mm")</dd>
+
+                <dt class="text-stone-400">Notes</dt>
+                <dd>@Model.NotesCount</dd>
+
+                <dt class="text-stone-400">Attachments</dt>
+                <dd>@Model.AttachmentCount</dd>
+            </dl>
+
+            <!--Roles Section-->
+            <div class="border-t border-gray-200 p-6 dark:border-gray-700">
+                <h3 class="text-sm font-semibold">Roles</h3>
+                <p class="mt-1 text-sm text-stone-400">Role changes sign the user out so the new permissions apply immediately.</p>
+
+                <div class="mt-5 space-y-4">
+                    @foreach (var role in roles)
+                    {
+                        <!--Role Toggle (data attributes are used by userdetails.js)-->
+                        <label class="flex cursor-pointer items-start gap-3">
+                            <input type="checkbox" class="toggle role-toggle mt-0.5"
+                                   checked="@Model.Role.Contains(role.Name)"
+                                   data-role="@((int)role.Role)"
+                                   data-role-name="@role.Name" />
+                            <span>
+                                <span class="block text-sm font-medium">@role.Name</span>
+                                <span class="block text-sm text-stone-400">@role.Description</span>
+                            </span>
+                        </label>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <p class="mt-6 text-sm text-stone-400">Note contents and attachments are private to their owner and are not shown to administrators.</p>
+    </div>
+</div>
+
+<!--Confirm Role Change Dialog (title, message and button are filled by userdetails.js)-->
+<dialog id="role_dialog" class="modal" data-user-id="@Model.Id" data-user-name="@Model.Name" data-url="@Url.Action("AssignRoles", "Admin")">
+    <div class="modal-box">
+        <h3 class="text-lg font-semibold" id="role-dialog-title"></h3>
+        <p class="pt-2 text-sm text-stone-500 dark:text-gray-400" id="role-dialog-message"></p>
+        <div class="modal-action">
+            <form method="dialog">
+                <button class="btn btn-ghost">Cancel</button>
+            </form>
+            <button type="button" id="confirm-role-change" class="btn">
+                <span class="loading loading-spinner loading-sm hidden"></span>
+                <span id="confirm-role-text" class="text-white"></span>
+            </button>
+        </div>
+    </div>
+    <!--Clicking outside the dialog closes it-->
+    <form method="dialog" class="modal-backdrop">
+        <button>close</button>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/userdetails.js" asp-append-version="true"></script>
+}
