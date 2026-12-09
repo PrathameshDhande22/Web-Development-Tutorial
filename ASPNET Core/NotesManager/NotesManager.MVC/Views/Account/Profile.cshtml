@@ -8,16 +8,18 @@
         <p class="text-sm text-stone-400 dark:text-gray-300">Your name is shown in the app and in emails.</p>
     </div>
 
-    <form asp-action="Index" asp-controller="Account" method="post" class="flex flex-col gap-3 md:col-span-2">
+    <form asp-action="Profile" asp-controller="Account" method="post" class="flex flex-col gap-3 md:col-span-2">
         <!--Id is required by the update model-->
         <input asp-for="Id" type="hidden" />
 
+        <!--Hidden Email Input-->
         <div class="form-input">
-            <label class="input-label" asp-for="Email">Email</label>
+            <label class="input-label text-[0.9em]" asp-for="Email">Email</label>
             <input asp-for="Email" class="input w-full" disabled />
         </div>
+        <!--Full Name-->
         <div class="form-input">
-            <label class="input-label" asp-for="FullName">Name</label>
+            <label class="input-label text-[0.9em]" asp-for="FullName">Name</label>
             <input asp-for="FullName" class="input w-full" type="text" />
             <span asp-validation-for="FullName" class="inline-block text-sm text-error"></span>
         </div>

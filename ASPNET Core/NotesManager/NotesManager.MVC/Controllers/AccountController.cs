@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
 using System.Security.Claims;
-using System.Threading.Tasks;
 
 namespace NotesManager.MVC.Controllers
 {
@@ -13,11 +13,13 @@ namespace NotesManager.MVC.Controllers
     {
         private readonly ILogger<AccountController> logger;
         private readonly IUserService userService;
+        private readonly IAuthService authService;
 
-        public AccountController(ILogger<AccountController> logger, IUserService userService)
+        public AccountController(ILogger<AccountController> logger, IUserService userService, IAuthService authService)
         {
             this.logger = logger;
             this.userService = userService;
+            this.authService = authService;
         }
 
         [HttpGet]
@@ -50,7 +52,7 @@ namespace NotesManager.MVC.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Index(AccountUpdate accountupdate)
+        public async Task<IActionResult> Profile(AccountUpdate accountupdate)
         {
             int id = GetCurrentUserId();
 
@@ -78,7 +80,7 @@ namespace NotesManager.MVC.Controllers
                 ChangePassword = new ChangePasswordModel()
             };
 
-            return View(viewmodel);
+            return View("Index", viewmodel);
         }
 
         [HttpPost]
@@ -86,11 +88,22 @@ namespace NotesManager.MVC.Controllers
         {
             int id = GetCurrentUserId();
 
+            // Check Model State
             if (ModelState.IsValid)
             {
-                return RedirectToAction(nameof(Index));
-            }
+                // Perform the Change Password
+                IdentityResult? result = await authService.ChangePasswordAsync(id, changePassword);
+                if (result == null) return NotFound();
 
+                if (result.Succeeded)
+                {
+                    TempData["Info"] = "Password Changed Successfully";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                // Fill ModelState with Errors
+                result.Errors.ToList().ForEach(e => ModelState.AddModelError(e.Code, e.Description));
+            }
             AccountViewModel viewmodel = new()
             {
                 AccountUpdate = await userService.GetProfileAsync(id) ?? new AccountUpdate(),

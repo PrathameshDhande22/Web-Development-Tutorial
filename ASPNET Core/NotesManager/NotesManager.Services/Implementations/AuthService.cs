@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using NotesManager.Data.Models;
 using NotesManager.Domain.Constants;
+using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Auth;
 using NotesManager.Services.Interfaces;
 
@@ -204,5 +205,42 @@ namespace NotesManager.Services.Implementations
             ApplicationUser? user = await userManager.FindByEmailAsync(Email);
             return user == null;
         }
+
+        public async Task<IdentityResult?> ChangePasswordAsync(int userid, ChangePasswordModel changePassword)
+        {
+            logger.LogInformation("User with Id={UserId} is trying to change the password", userid);
+
+            // Check the New Password and Confirm Password are same or not
+            if (changePassword.NewPassword != changePassword.ConfirmPassword)
+            {
+                logger.LogInformation("New password and confirm password do not match for UserId={UserId}", userid);
+                return IdentityResult.Failed(new IdentityError()
+                {
+                    Code = "ConfirmPassword",
+                    Description = "New password and confirm password do not match"
+                });
+            }
+
+            // Current Password and New Password should not be same
+            if (changePassword.CurrentPassword == changePassword.NewPassword)
+            {
+                logger.LogInformation("Current password and new password are same for UserId={UserId}", userid);
+                return IdentityResult.Failed(new IdentityError()
+                {
+                    Code = "NewPassword",
+                    Description = "Current password and new password should not be same"
+                });
+            }
+
+            ApplicationUser? user = await userManager.FindByIdAsync(userid.ToString());
+            if (user == null)
+            {
+                logger.LogInformation("User not found with Id={Id} when trying to change the password", userid);
+                return null;
+            }
+
+            return await userManager.ChangePasswordAsync(user, changePassword.CurrentPassword, changePassword.NewPassword);
+        }
+
     }
 }
