@@ -46,9 +46,9 @@ namespace NotesManager.Data.Repositories
                          {
                              Id = u.Id,
                              Email = u.Email!,
-                             JoinedAt = u.CreatedAt,
-                             Name = u.FullName,
-                             Role = u.UserRoles.Select(r => r.Role.Name!).ToList(),
+                             JoinedAt = u.CreatedAt.DateTime,
+                             FullName = u.FullName,
+                             Roles = u.UserRoles.Select(r => r.Role.Name!).ToList(),
                              NotesCount = dbContext.Notes.Count(n => n.UserId == u.Id)
                          })
                          .ToListAsync()

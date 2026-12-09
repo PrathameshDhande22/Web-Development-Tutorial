@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "User Details";
 
-    string initials = string.Concat(Model.Name
+    string initials = string.Concat(Model.FullName
         .Split(' ', StringSplitOptions.RemoveEmptyEntries)
         .Take(2)
         .Select(word => char.ToUpper(word[0])));
@@ -29,7 +29,7 @@
                 @initials
             </div>
             <div class="min-w-0">
-                <h2 class="truncate text-xl font-semibold">@Model.Name</h2>
+                <h2 class="truncate text-xl font-semibold">@Model.FullName</h2>
                 <p class="truncate text-sm text-stone-500 dark:text-gray-400">@Model.Email</p>
             </div>
         </div>
@@ -62,7 +62,7 @@
                         <!--Role Toggle (data attributes are used by userdetails.js)-->
                         <label class="flex cursor-pointer items-start gap-3">
                             <input type="checkbox" class="toggle role-toggle mt-0.5"
-                                   checked="@Model.Role.Contains(role.Name)"
+                                   checked="@Model.Roles.Contains(role.Name)"
                                    data-role="@((int)role.Role)"
                                    data-role-name="@role.Name" />
                             <span>
@@ -80,7 +80,7 @@
 </div>
 
 <!--Confirm Role Change Dialog (title, message and button are filled by userdetails.js)-->
-<dialog id="role_dialog" class="modal" data-user-id="@Model.Id" data-user-name="@Model.Name" data-url="@Url.Action("AssignRoles", "Admin")">
+<dialog id="role_dialog" class="modal" data-user-id="@Model.Id" data-user-name="@Model.FullName" data-url="@Url.Action("AssignRoles", "Admin")">
     <div class="modal-box">
         <h3 class="text-lg font-semibold" id="role-dialog-title"></h3>
         <p class="pt-2 text-sm text-stone-500 dark:text-gray-400" id="role-dialog-message"></p>

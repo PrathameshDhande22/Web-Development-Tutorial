@@ -61,7 +61,7 @@
                     <tr class="hover:bg-gray-50 dark:hover:bg-gray-800">
                         <!--Name-->
                         <td>
-                            <span class="font-medium">@user.Name</span>
+                            <span class="font-medium">@user.FullName</span>
                             @if (user.Id.ToString() == currentUserId)
                             {
                                 <span class="ml-1 text-stone-400">(you)</span>
@@ -72,7 +72,7 @@
                         <td class="hidden text-stone-500 md:table-cell dark:text-gray-400">@user.Email</td>
                         <!--Roles-->
                         <td>
-                            @foreach (string role in user.Role)
+                            @foreach (string role in user.Roles)
                             {
                                 <span class="mr-1 inline-block rounded bg-stone-100 px-2 py-0.5 text-xs text-stone-600 dark:bg-gray-800 dark:text-gray-300">@role</span>
                             }
