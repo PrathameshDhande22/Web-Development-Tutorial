@@ -45,7 +45,7 @@ namespace NotesManager.MVC.Controllers
                 ChangePassword = new ChangePassword()
             };
 
-            return View(user);
+            return View(viewmodel);
         }
 
         [HttpPost]

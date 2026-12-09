@@ -1,5 +1,5 @@
 ﻿@*Specifing the Strongly typed view using model directive*@
-@model AccountUpdate
+@model AccountViewModel
 
 @{
     ViewData["Title"] = "Account";
@@ -7,9 +7,29 @@
 
 <div class="mx-auto max-w-7xl px-4 py-5 md:px-8 md:py-10">
     <!--Page Header-->
-    <div class="space-y-1">
+    <div class="space-y-0.5">
         <h1 class="text-2xl font-semibold">Account</h1>
         <span class="text-sm text-stone-400 dark:text-gray-300">Manager your profile, password and data</span>
+    </div>
+
+    <!--Account Details Card-->
+    <div class="mt-4 rounded-lg border border-gray-200">
+        <!--Account Update Form-->
+        <div>
+            <form asp-action="Index" asp-controller="Account" method="post" class="p-6">
+                <div class="space-y-0.5">
+                    <h2 class="font-semibold">Profile</h2>
+                    <span class="text-sm text-stone-400 dark:text-gray-300">Your name is shown in the apps and in emails</span>
+                </div>
+                <!--Email-->
+                <div>
+                    <label asp-for="AccountUpdate.Email">Email</label>
+                    <input asp-for="AccountUpdate.Email" class="input" disabled />
+                </div>
+
+
+            </form>
+        </div>
     </div>
 
 </div>
