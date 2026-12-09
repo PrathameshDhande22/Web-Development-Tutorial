@@ -5,31 +5,52 @@
     ViewData["Title"] = "Account";
 }
 
-<div class="mx-auto max-w-7xl px-4 py-5 md:px-8 md:py-10">
+<div class="mx-auto max-w-3xl px-4 py-5 md:px-8 md:py-10">
     <!--Page Header-->
     <div class="space-y-0.5">
         <h1 class="text-2xl font-semibold">Account</h1>
-        <span class="text-sm text-stone-400 dark:text-gray-300">Manager your profile, password and data</span>
+        <span class="text-sm text-stone-400 dark:text-gray-300">Manage your profile, password and data.</span>
     </div>
 
     <!--Account Details Card-->
-    <div class="mt-4 rounded-lg border border-gray-200">
-        <!--Account Update Form-->
-        <div>
-            <form asp-action="Index" asp-controller="Account" method="post" class="p-6">
-                <div class="space-y-0.5">
-                    <h2 class="font-semibold">Profile</h2>
-                    <span class="text-sm text-stone-400 dark:text-gray-300">Your name is shown in the apps and in emails</span>
-                </div>
-                <!--Email-->
-                <div>
-                    <label asp-for="AccountUpdate.Email">Email</label>
-                    <input asp-for="AccountUpdate.Email" class="input" disabled />
-                </div>
+    <div class="mt-6 divide-y divide-base-300 rounded-lg border border-base-300">
+        <!--Profile partial View-->
+        <partial name="Profile" model="Model.AccountUpdate" />
 
+        <!--Change Password partial View-->
+        <partial name="ChangePassword" model="Model.ChangePassword" />
 
-            </form>
+        <!--Appearance Section-->
+        <div class="grid gap-4 p-6 md:grid-cols-3 md:gap-8">
+            <div class="space-y-0.5">
+                <h2 class="font-semibold">Appearance</h2>
+                <p class="text-sm text-stone-400 dark:text-gray-300">Saved on this device.</p>
+            </div>
+            <div class="join md:col-span-2">
+                <button type="button" class="theme-option btn btn-sm join-item shadow-none" data-theme-value="light">Light</button>
+                <button type="button" class="theme-option btn btn-sm join-item shadow-none" data-theme-value="dark">Dark</button>
+            </div>
+        </div>
+
+        <!--Your Data Section-->
+        <div class="grid gap-4 p-6 md:grid-cols-3 md:gap-8">
+            <div class="space-y-0.5">
+                <h2 class="font-semibold">Your data</h2>
+                <p class="text-sm text-stone-400 dark:text-gray-300">Your notes are saved in this browser, on this device.</p>
+            </div>
+            <div class="space-y-3 md:col-span-2">
+                <p class="text-sm text-gray-500 dark:text-gray-400">Save a backup copy of all your notes to your computer.</p>
+                <!--Not wired yet-->
+                <button type="button" class="btn btn-sm shadow-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" /></svg>
+                    <span>Download a backup</span>
+                </button>
+            </div>
         </div>
     </div>
-
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial"></partial>
+    <script src="~/js/account.js" asp-append-version="true"></script>
+}

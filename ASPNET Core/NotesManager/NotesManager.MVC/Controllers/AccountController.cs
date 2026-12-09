@@ -4,6 +4,7 @@ using NotesManager.Domain.Models.Account;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
 using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace NotesManager.MVC.Controllers
 {
@@ -42,7 +43,7 @@ namespace NotesManager.MVC.Controllers
             AccountViewModel viewmodel = new AccountViewModel()
             {
                 AccountUpdate = user,
-                ChangePassword = new ChangePassword()
+                ChangePassword = new ChangePasswordModel()
             };
 
             return View(viewmodel);
@@ -52,12 +53,6 @@ namespace NotesManager.MVC.Controllers
         public async Task<IActionResult> Index(AccountUpdate accountupdate)
         {
             int id = GetCurrentUserId();
-
-            AccountViewModel viewmodel = new()
-            {
-                AccountUpdate = accountupdate,
-                ChangePassword = new ChangePassword()
-            };
 
             // Check model state
             if (ModelState.IsValid)
@@ -69,10 +64,40 @@ namespace NotesManager.MVC.Controllers
 
                 TempData[result.ErrorOccured ? "Error" : "Info"] = result.Message;
 
-                return View(result);
+                return RedirectToAction(nameof(Index));
             }
 
+            // Load Account Profile Again
+            AccountUpdate? profile = await userService.GetProfileAsync(id);
+            if (profile == null) return NotFound();
+            profile.FullName = accountupdate.FullName;
+
+            AccountViewModel viewmodel = new()
+            {
+                AccountUpdate = profile,
+                ChangePassword = new ChangePasswordModel()
+            };
+
             return View(viewmodel);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ChangePassword(ChangePasswordModel changePassword)
+        {
+            int id = GetCurrentUserId();
+
+            if (ModelState.IsValid)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            AccountViewModel viewmodel = new()
+            {
+                AccountUpdate = await userService.GetProfileAsync(id) ?? new AccountUpdate(),
+                ChangePassword = changePassword
+            };
+
+            return View("Index", viewmodel);
         }
 
         #region Private Helper Methods
