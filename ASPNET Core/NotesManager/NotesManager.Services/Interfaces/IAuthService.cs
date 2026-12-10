@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using NotesManager.Data.Models;
+using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Auth;
 
 namespace NotesManager.Services.Interfaces
@@ -14,6 +15,7 @@ namespace NotesManager.Services.Interfaces
         public Task SignOutAsync();
         public Task<bool> IsEmailAvailable(string Email);
         public Task ForceSignOutAsync(int userid);
+        public Task<IdentityResult?> ChangePasswordAsync(int userid, ChangePasswordModel changePassword);
 
     }
 }

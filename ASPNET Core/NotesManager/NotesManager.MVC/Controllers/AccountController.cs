@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Services;
@@ -12,11 +13,13 @@ namespace NotesManager.MVC.Controllers
     {
         private readonly ILogger<AccountController> logger;
         private readonly IUserService userService;
+        private readonly IAuthService authService;
 
-        public AccountController(ILogger<AccountController> logger, IUserService userService)
+        public AccountController(ILogger<AccountController> logger, IUserService userService, IAuthService authService)
         {
             this.logger = logger;
             this.userService = userService;
+            this.authService = authService;
         }
 
         [HttpGet]
@@ -42,22 +45,16 @@ namespace NotesManager.MVC.Controllers
             AccountViewModel viewmodel = new AccountViewModel()
             {
                 AccountUpdate = user,
-                ChangePassword = new ChangePassword()
+                ChangePassword = new ChangePasswordModel()
             };
 
             return View(viewmodel);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Index(AccountUpdate accountupdate)
+        public async Task<IActionResult> Profile(AccountUpdate accountupdate)
         {
             int id = GetCurrentUserId();
-
-            AccountViewModel viewmodel = new()
-            {
-                AccountUpdate = accountupdate,
-                ChangePassword = new ChangePassword()
-            };
 
             // Check model state
             if (ModelState.IsValid)
@@ -69,10 +66,51 @@ namespace NotesManager.MVC.Controllers
 
                 TempData[result.ErrorOccured ? "Error" : "Info"] = result.Message;
 
-                return View(result);
+                return RedirectToAction(nameof(Index));
             }
 
-            return View(viewmodel);
+            // Load Account Profile Again
+            AccountUpdate? profile = await userService.GetProfileAsync(id);
+            if (profile == null) return NotFound();
+            profile.FullName = accountupdate.FullName;
+
+            AccountViewModel viewmodel = new()
+            {
+                AccountUpdate = profile,
+                ChangePassword = new ChangePasswordModel()
+            };
+
+            return View("Index", viewmodel);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ChangePassword(ChangePasswordModel changePassword)
+        {
+            int id = GetCurrentUserId();
+
+            // Check Model State
+            if (ModelState.IsValid)
+            {
+                // Perform the Change Password
+                IdentityResult? result = await authService.ChangePasswordAsync(id, changePassword);
+                if (result == null) return NotFound();
+
+                if (result.Succeeded)
+                {
+                    TempData["Info"] = "Password Changed Successfully";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                // Fill ModelState with Errors
+                result.Errors.ToList().ForEach(e => ModelState.AddModelError(e.Code, e.Description));
+            }
+            AccountViewModel viewmodel = new()
+            {
+                AccountUpdate = await userService.GetProfileAsync(id) ?? new AccountUpdate(),
+                ChangePassword = changePassword
+            };
+
+            return View("Index", viewmodel);
         }
 
         #region Private Helper Methods

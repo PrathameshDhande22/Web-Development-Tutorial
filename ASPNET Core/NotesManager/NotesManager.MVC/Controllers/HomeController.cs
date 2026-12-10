@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NotesManager.Domain.Constants;
 using NotesManager.Domain.StaticData;
 using NotesManager.Services.Interfaces;
 using System.Net.Mime;
@@ -25,10 +26,15 @@ namespace NotesManager.MVC.Controllers
         public ActionResult Index()
         {
             // Checking here only if the user is authenticated or not
-            if (User.Identity.IsAuthenticated)
+            if (User.Identity != null && User.Identity.IsAuthenticated)
             {
+                if (User.IsInRole(RoleNames.Admin))
+                {
+                    return RedirectToAction("Index", "Admin");
+                }
                 return RedirectToAction("Index", "Dashboard");
             }
+
             // Data Passing between Controller and View using View Data
             ViewData["Title"] = "NoteWell";
             ViewData["Features"] = DataConstants.Features; // List of features
@@ -42,6 +48,7 @@ namespace NotesManager.MVC.Controllers
 
         // action method with content results
         [Route("robots.txt")]
+        [AllowAnonymous]
         [HttpGet]
         public ContentResult RobotsTxt()
         {

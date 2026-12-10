@@ -18,7 +18,7 @@ namespace NotesManager.MVC.Controllers
             this.logger = logger;
         }
 
-        [Authorize(Roles = Roles.User)]
+        [Authorize(Roles = RoleNames.User)]
         public async Task<IActionResult> Index()
         {
             // Get Recently updated notes

@@ -1,0 +1,43 @@
+﻿@*Profile Partial View*@
+@model AccountUpdate
+
+<!--Profile Section-->
+<div class="grid gap-4 p-6 md:grid-cols-3 md:gap-8">
+    <div class="space-y-0.5">
+        <h2 class="font-semibold">Profile</h2>
+        <p class="text-sm text-stone-400 dark:text-gray-400">Your name is shown in the app and in emails.</p>
+    </div>
+
+    <form asp-action="Profile" asp-controller="Account" method="post" class="flex flex-col gap-3 md:col-span-2">
+        <!--Id is required by the update model-->
+        <input asp-for="Id" type="hidden" />
+
+        <!--Hidden Email Input-->
+        <div class="form-input">
+            <label class="input-label text-[0.9em]" asp-for="Email">Email</label>
+            <input asp-for="Email" class="input w-full" disabled />
+        </div>
+        <!--Full Name-->
+        <div class="form-input">
+            <label class="input-label text-[0.9em]" asp-for="FullName">Name</label>
+            <input asp-for="FullName" class="input w-full" type="text" />
+            <span asp-validation-for="FullName" class="inline-block text-sm text-error"></span>
+        </div>
+
+        <!--Roles-->
+        <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+            <span>Roles:</span>
+            @foreach (string role in Model.Roles)
+            {
+                <span class="badge badge-sm bg-base-200">@role</span>
+            }
+        </div>
+        <p class="text-sm text-gray-500 dark:text-gray-400">
+            Member since: <span class="text-base-content">@Model.JoinedAt.ToString("dd MMM yyyy")</span>
+        </p>
+
+        <div>
+            <button class="btn btn-primary btn-sm rounded-md shadow-none" type="submit">Save profile</button>
+        </div>
+    </form>
+</div>
