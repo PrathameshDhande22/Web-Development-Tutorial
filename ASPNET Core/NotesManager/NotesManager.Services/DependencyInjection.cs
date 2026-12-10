@@ -1,11 +1,14 @@
 ﻿using Amazon.Extensions.NETCore.Setup;
 using Amazon.S3;
 using FluentValidation;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NotesManager.Data;
 using NotesManager.Data.Interfaces;
+using NotesManager.Data.Models;
 using NotesManager.Data.Repositories;
+using NotesManager.Services.Common;
 using NotesManager.Services.Implementations;
 using NotesManager.Services.Interfaces;
 using NotesManager.Services.Validators;
@@ -67,6 +70,13 @@ namespace NotesManager.Services
             // AWS Services
             services.AddAWSService<IAmazonS3>();
 
+            return services;
+        }
+
+        // Services for adding the custom principal
+        public static IServiceCollection AddPrincipal(this IServiceCollection services)
+        {
+            services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, NotesManagerClaimsPrincipal>();
             return services;
         }
     }

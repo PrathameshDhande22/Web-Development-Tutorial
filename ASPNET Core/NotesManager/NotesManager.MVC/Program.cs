@@ -31,6 +31,9 @@ builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
     // Default token provider  By default the email verification token is valid for 24 hours
     .AddDefaultTokenProviders();
 
+// Adding the custom Principal
+builder.Services.AddPrincipal();
+
 // Configuring the data provider options or any tokens to valid for 5 minutes only
 builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
 {

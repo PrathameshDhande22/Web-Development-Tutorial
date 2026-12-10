@@ -1,6 +1,8 @@
 ﻿@*Specifying the parent layout for these nested layout*@
 @{
     Layout = "_BaseLayout";
+    string userEmail = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
+    string userFullname = User.FindFirstValue(ClaimNameTypes.FullName) ?? string.Empty;
 }
 
 @section Seo {
@@ -105,8 +107,8 @@
                 </div>
                 <div tabindex="0" class="dropdown-content rounded-box z-50 mt-3 w-64 border border-base-300 bg-base-100 p-2 shadow-lg">
                     <div class="px-3 py-2">
-                        <p class="font-semibold">Prathamesh Dhande</p>
-                        <p class="truncate text-sm text-gray-500 dark:text-gray-400">prathamesh@gmail.com</p>
+                        <p class="font-semibold">@userFullname</p>
+                        <p class="truncate text-sm text-gray-500 dark:text-gray-400">@userEmail</p>
                     </div>
                     <ul class="menu w-full p-0">
                         <li>
