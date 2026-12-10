@@ -36,7 +36,7 @@ namespace NotesManager.MVC.Controllers
         }
 
         // using the custom model binder by specifying the ModelBinder attribute
-        public async Task<IActionResult> CustomBinder(
+        public IActionResult CustomBinder(
             [ModelBinder(typeof(CommaSeparatedStatusBinder))] List<NoteStatus> status)
         {
             return Json(status);

@@ -1,0 +1,4 @@
+﻿@{
+    // Rendering the layout conditions wise
+    Layout = User.Identity != null & User.Identity.IsAuthenticated ? "_UserLayout" : "_Layout";
+}
