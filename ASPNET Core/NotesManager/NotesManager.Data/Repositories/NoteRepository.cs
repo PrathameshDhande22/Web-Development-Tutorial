@@ -158,10 +158,10 @@ namespace NotesManager.Data.Repositories
             await dbContext.NoteHistory.AddAsync(history);
         }
 
-        public async Task<List<NoteHistoryDTO>> GetHistoryListAsync(int noteId)
+        public async Task<List<NoteHistoryDTO>> GetHistoryListAsync(int userId, int noteId)
         {
             var query = dbContext.NoteHistory
-               .Where(nh => nh.NoteId == noteId)
+               .Where(nh => nh.NoteId == noteId && nh.Note!.UserId == userId)
                .OrderBy(nh => nh.CreatedAt)
                .Select(nh => new NoteHistory()
                {
@@ -219,13 +219,13 @@ namespace NotesManager.Data.Repositories
                 .ToListAsync();
         }
 
-        public Task<NoteHistory?> GetDetailNoteHistory(int id)
+        public Task<NoteHistory?> GetDetailNoteHistory(int userId, int id)
         {
             return dbContext.NoteHistory
                 .AsNoTracking()
                 .Include(nh => nh.OldCategory)
                 .Include(nh => nh.NewCategory)
-                .SingleOrDefaultAsync(nh => nh.Id == id);
+                .SingleOrDefaultAsync(nh => nh.Id == id && nh.Note!.UserId == userId);
         }
 
         public void AddAttachments(NoteAttachments attachment)
@@ -249,9 +249,9 @@ namespace NotesManager.Data.Repositories
                     .CountAsync();
         }
 
-        public Task<NoteAttachments?> GetAttachmentByIdAsync(int id)
+        public Task<NoteAttachments?> GetAttachmentByIdAsync(int userId, int id)
         {
-            return dbContext.NoteAttachments.AsNoTracking().SingleOrDefaultAsync(a => a.Id == id);
+            return dbContext.NoteAttachments.AsNoTracking().SingleOrDefaultAsync(a => a.Id == id && a.Note.UserId == userId);
         }
 
         public Task<int> DeleteAttachmentAsync(int id)

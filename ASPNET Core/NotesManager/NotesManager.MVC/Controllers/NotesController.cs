@@ -52,13 +52,12 @@ namespace NotesManager.MVC.Controllers
         [Route("Note/{id:int}", Name = "NoteDetails")]
         public async Task<IActionResult> Index([FromRoute(Name = "id")] int? noteId, string? noteView, bool LoadPrevFilter = false, [FromQuery] SearchNoteQuery? searchquery = null)
         {
-            int id = GetCurrentUserId();
             try
             {
                 // When Id specified then show the detail view.
                 if (noteId.HasValue)
                 {
-                    NoteDTO? note = await noteService.GetNoteById(id,noteId.Value);
+                    NoteDTO? note = await noteService.GetNoteById(noteId.Value);
                     if (note == null)
                     {
                         // Returning the Not Found result
