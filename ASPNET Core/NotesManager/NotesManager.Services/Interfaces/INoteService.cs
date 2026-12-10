@@ -6,12 +6,12 @@ using NotesManager.Domain.Models.Note;
 
 namespace NotesManager.Services.Interfaces
 {
-    public record Attachment(string FileName, NoteAttachmentType Extension, Stream stream,string ContentType);
+    public record Attachment(string FileName, NoteAttachmentType Extension, Stream stream, string ContentType);
     public interface INoteService
     {
         public Task<AddNoteDTO> NewNoteAsync(CreateNote createNote);
         public Task<PaginatedResponse<NoteDTO>> GetNotesAsync(SearchNoteQuery query);
-        public Task<NoteDTO?> GetNoteById(int Id);
+        public Task<NoteDTO?> GetNoteById(int userid, int Id);
         public Task<NoteStatusCountsDTO> GetNotesCountsByStatusAsync();
         public Task<ServiceResult<bool>> TogglePinAsync(int noteId);
         public Task<NoteDTO?> UpdateAsync(UpdateNote updateNote);

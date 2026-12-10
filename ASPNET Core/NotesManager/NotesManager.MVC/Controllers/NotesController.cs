@@ -13,11 +13,12 @@ using NotesManager.MVC.Filters;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
 using System.Net.Mime;
+using System.Security.Claims;
 using System.Text.Json;
 
 namespace NotesManager.MVC.Controllers
 {
-    [Authorize(Roles = Domain.Constants.RoleNames.User)] // Applying the attribute completely on the controller
+    [Authorize(Roles = RoleNames.User)] // Applying the attribute completely on the controller
     public class NotesController : Controller
     {
         private NoteDbContext dbContext;
@@ -51,12 +52,13 @@ namespace NotesManager.MVC.Controllers
         [Route("Note/{id:int}", Name = "NoteDetails")]
         public async Task<IActionResult> Index([FromRoute(Name = "id")] int? noteId, string? noteView, bool LoadPrevFilter = false, [FromQuery] SearchNoteQuery? searchquery = null)
         {
+            int id = GetCurrentUserId();
             try
             {
                 // When Id specified then show the detail view.
                 if (noteId.HasValue)
                 {
-                    NoteDTO? note = await noteService.GetNoteById(noteId.Value);
+                    NoteDTO? note = await noteService.GetNoteById(id,noteId.Value);
                     if (note == null)
                     {
                         // Returning the Not Found result
@@ -278,12 +280,14 @@ namespace NotesManager.MVC.Controllers
         [ValidateAntiForgeryToken] // Validate the antiforgery token
         public async Task<IActionResult> New([FromForm] CreateNote createNote)
         {
+            int currentUserId = GetCurrentUserId();
             try
             {
                 // Checking from the ModelBinding is the model state is valid or not
                 if (ModelState.IsValid)
                 {
                     _logger.LogInformation("Saving the Note with Title {Title}", createNote.Title);
+                    createNote.UserId = currentUserId;
                     AddNoteDTO newlycreatedNote = await noteService.NewNoteAsync(createNote);
                     if (newlycreatedNote != null)
                     {
@@ -471,6 +475,19 @@ namespace NotesManager.MVC.Controllers
                 data = result.Data
             });
         }
+
+        #region Private Helper Methods
+        [NonAction] // This attribute indicates that this method is not an action method
+        private int GetCurrentUserId()
+        {
+            string? useridstring = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (int.TryParse(useridstring, out int userid))
+            {
+                return userid;
+            }
+            return 0;
+        }
+        #endregion
 
     }
 }

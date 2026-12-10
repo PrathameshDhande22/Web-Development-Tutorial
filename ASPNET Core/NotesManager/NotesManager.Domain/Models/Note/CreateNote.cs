@@ -1,4 +1,5 @@
-﻿using NotesManager.Domain.Enums;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
+using NotesManager.Domain.Enums;
 using NotesManager.Domain.Validations;
 using System.ComponentModel.DataAnnotations;
 
@@ -20,5 +21,8 @@ namespace NotesManager.Domain.Models.Note
         [Required(ErrorMessage = "Please select appropriate category for your note")]
         [Range(1, 9999, ErrorMessage = "Select the appropriate category")]
         public int CategoryId { get; set; }
+
+        [BindNever]
+        public int UserId { get; set; }
     }
 }

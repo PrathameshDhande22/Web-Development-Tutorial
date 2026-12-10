@@ -29,11 +29,11 @@ namespace NotesManager.Services.Implementations
         }
 
         #region Notes
-        public async Task<NoteDTO?> GetNoteById(int Id)
+        public async Task<NoteDTO?> GetNoteById(int userid, int Id)
         {
             try
             {
-                Note? note = await noteRepository.GetById(Id, new Data.PropertyInclude { IncludeAttachments = true, IncludeCategory = true });
+                Note? note = await noteRepository.GetById(userid, Id, new Data.PropertyInclude { IncludeAttachments = true, IncludeCategory = true });
                 if (note == null)
                 {
                     return null;
@@ -77,7 +77,7 @@ namespace NotesManager.Services.Implementations
             }
         }
 
-        public async Task<PaginatedResponse<NoteDTO>> GetNotesAsync(SearchNoteQuery searchQuery)
+        public async Task<PaginatedResponse<NoteDTO>> GetNotesAsync(int userId, SearchNoteQuery searchQuery)
         {
             try
             {
@@ -86,7 +86,7 @@ namespace NotesManager.Services.Implementations
                     searchQuery.Page = 1;
                 }
 
-                PaginatedResponse<Note> notes = await noteRepository.GetAsync(searchQuery.Page, searchQuery?.CategoryId, searchQuery?.Status, searchQuery?.Search);
+                PaginatedResponse<Note> notes = await noteRepository.GetAsync(userId, searchQuery.Page, searchQuery?.CategoryId, searchQuery?.Status, searchQuery?.Search);
 
                 return new PaginatedResponse<NoteDTO>()
                 {
@@ -159,9 +159,9 @@ namespace NotesManager.Services.Implementations
             }
         }
 
-        public async Task<NoteStatusCountsDTO> GetNotesCountsByStatusAsync()
+        public async Task<NoteStatusCountsDTO> GetNotesCountsByStatusAsync(int userid)
         {
-            return await noteRepository.GetNoteStatusCountsAsync() ?? new NoteStatusCountsDTO()
+            return await noteRepository.GetNoteStatusCountsAsync(userid) ?? new NoteStatusCountsDTO()
             {
                 CompletedCount = 0,
                 DraftCount = 0,
@@ -170,9 +170,9 @@ namespace NotesManager.Services.Implementations
             };
         }
 
-        public async Task<ServiceResult<bool>> TogglePinAsync(int noteid)
+        public async Task<ServiceResult<bool>> TogglePinAsync(int userId, int noteid)
         {
-            Note? note = await noteRepository.GetForUpdateAsync(noteid);
+            Note? note = await noteRepository.GetForUpdateAsync(userId, noteid);
             if (note == null)
             {
                 logger.LogError("Tried to get notes with id={Id} which does not exists", noteid);
@@ -185,9 +185,9 @@ namespace NotesManager.Services.Implementations
             return ServiceResult<bool>.Ok(note.Pinned, note.Pinned ? "note pin successfully" : "note unpin successfully");
         }
 
-        public async Task<NoteDTO?> UpdateAsync(UpdateNote updateNote)
+        public async Task<NoteDTO?> UpdateAsync(int userId, UpdateNote updateNote)
         {
-            Note? note = await noteRepository.GetForUpdateAsync(updateNote.Id);
+            Note? note = await noteRepository.GetForUpdateAsync(userId, updateNote.Id);
             if (note == null)
             {
                 logger.LogError("Note with id={Id} does not exists", updateNote.Id);
@@ -246,9 +246,9 @@ namespace NotesManager.Services.Implementations
             };
         }
 
-        public async Task<List<NoteDTO>> GetPinNotesAsync()
+        public async Task<List<NoteDTO>> GetPinNotesAsync(int userId)
         {
-            List<Note> pinnotes = await noteRepository.GetPinnedNotes();
+            List<Note> pinnotes = await noteRepository.GetPinnedNotes(userId);
             return pinnotes.Select(n => new NoteDTO()
             {
                 Id = n.Id,
@@ -258,9 +258,9 @@ namespace NotesManager.Services.Implementations
             }).ToList();
         }
 
-        public async Task<bool> DeleteNoteAsync(int id)
+        public async Task<bool> DeleteNoteAsync(int userId,int id)
         {
-            Note? note = await noteRepository.GetById(id);
+            Note? note = await noteRepository.GetById(userId,id);
             if (note == null)
             {
                 return false;

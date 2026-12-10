@@ -25,11 +25,12 @@ namespace NotesManager.Data.Repositories
         /// <param name="status">Status of the Note to Search for</param>
         /// <param name="Search">Title and Content to Search</param>
         /// <returns>Returns a paginated list of notes as a <see cref="PaginatedResponse{NoteDTO}"/></returns>
-        public async Task<PaginatedResponse<Note>> GetAsync(int Page = 1, int? CategoryId = null, NoteStatus? status = null, string? Search = null)
+        public async Task<PaginatedResponse<Note>> GetAsync(int userid, int Page = 1, int? CategoryId = null, NoteStatus? status = null, string? Search = null)
         {
             var notes = dbContext.Notes
                          .AsNoTracking()
                          .Include(n => n.Category)
+                         .Where(n => n.UserId == userid)
                          .OrderByDescending(n => n.Pinned)
                          .ThenByDescending(n => n.UpdatedAt.HasValue ? n.UpdatedAt : n.CreatedAt)
                          .AsQueryable();
@@ -76,15 +77,17 @@ namespace NotesManager.Data.Repositories
                 Status = note.Status,
                 Description = note.Description,
                 CreatedAt = DateTime.UtcNow,
+                UserId = note.UserId
             };
             await dbContext.Notes.AddAsync(newnote);
             return newnote;
         }
 
-        public Task<Note?> GetById(int id, PropertyInclude? propertyInclude = null)
+        public Task<Note?> GetById(int userId, int id, PropertyInclude? propertyInclude = null)
         {
             var query = dbContext.Notes
                         .AsNoTracking()
+                        .Where(n => n.UserId == userId)
                         .AsSplitQuery();
 
             if (propertyInclude != null)
@@ -105,23 +108,24 @@ namespace NotesManager.Data.Repositories
             return query.FirstOrDefaultAsync(n => n.Id == id);
         }
 
-        public Task<Note?> GetForUpdateAsync(int id)
+        public Task<Note?> GetForUpdateAsync(int userid, int id)
         {
-            return dbContext.Notes.FirstOrDefaultAsync(n => n.Id == id);
+            return dbContext.Notes.FirstOrDefaultAsync(n => n.Id == id && n.UserId == userid);
         }
 
-        public Task<List<Note>> GetPinnedNotes()
+        public Task<List<Note>> GetPinnedNotes(int userId)
         {
             return dbContext.Notes
                 .AsNoTracking()
-                .Where(n => n.Pinned)
+                .Where(n => n.UserId == userId && n.Pinned)
                 .OrderByDescending(n => n.UpdatedAt.HasValue ? n.UpdatedAt : n.CreatedAt)
                 .ToListAsync();
         }
 
-        public Task<NoteStatusCountsDTO?> GetNoteStatusCountsAsync()
+        public Task<NoteStatusCountsDTO?> GetNoteStatusCountsAsync(int userid)
         {
             var query = from note in dbContext.Notes
+                        where note.UserId == userid
                         group note by 1 into grouped
                         select new NoteStatusCountsDTO()
                         {
