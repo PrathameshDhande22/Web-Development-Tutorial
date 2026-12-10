@@ -3,6 +3,7 @@
     Layout = "_BaseLayout";
     string userEmail = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
     string userFullname = User.FindFirstValue(ClaimNameTypes.FullName) ?? string.Empty;
+    string? Initial = string.Concat(userFullname.Split(new[] { ' ' },2, StringSplitOptions.RemoveEmptyEntries).Select(s => char.ToUpper(s[0])));
 }
 
 @section Seo {
@@ -102,7 +103,7 @@
             <div class="dropdown dropdown-end">
                 <div tabindex="0" role="button" class="avatar avatar-placeholder cursor-pointer" aria-label="Open profile menu">
                     <div class="w-9 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
-                        <span class="text-sm font-semibold">PD</span>
+                        <span class="text-sm font-semibold">@Initial</span>
                     </div>
                 </div>
                 <div tabindex="0" class="dropdown-content rounded-box z-50 mt-3 w-64 border border-base-300 bg-base-100 p-2 shadow-lg">
