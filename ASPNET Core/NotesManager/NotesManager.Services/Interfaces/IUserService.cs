@@ -7,10 +7,35 @@ namespace NotesManager.Services.Interfaces
 {
     public interface IUserService
     {
+        /// <summary>
+        /// Gets one page of users, filtered by role and search text.
+        /// </summary>
+        /// <param name="searchQuery">Role, search text and page.</param>
         public Task<PaginatedResponse<UserDTO>> GetUsersAsync(UserSearchQuery searchQuery);
+        /// <summary>
+        /// Gets a user with their roles and their notes and attachments counts.
+        /// </summary>
+        /// <param name="id">Id of the user.</param>
+        /// <returns>The user, or null if not found.</returns>
         public Task<UserDTO?> GetUserByIdAsync(int id);
+        /// <summary>
+        /// Adds or removes a role for a user. The user is signed out everywhere so the change applies.
+        /// </summary>
+        /// <param name="userid">Id of the user.</param>
+        /// <param name="roleAssignment">The role, and whether to add or remove it.</param>
         public Task<ServiceResult<bool>> AssignRoleToUser(int userid, AssignRole roleAssignment);
+        /// <summary>
+        /// Gets the profile of a user.
+        /// </summary>
+        /// <param name="userid">Id of the user.</param>
+        /// <returns>The profile, or null if not found.</returns>
         public Task<UserDTO?> GetProfileAsync(int userid);
+        /// <summary>
+        /// Updates the user's full name and refreshes their sign-in.
+        /// </summary>
+        /// <param name="userid">Id of the signed-in user.</param>
+        /// <param name="accountUpdate">New account details.</param>
+        /// <returns>The result, or null if the user is not found. It fails if the ids do not match.</returns>
         public Task<ServiceResult<bool>?> UpdateAsync(int userid, AccountUpdate accountUpdate);
     }
 }

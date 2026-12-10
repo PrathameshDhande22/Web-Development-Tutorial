@@ -2,6 +2,7 @@
 
 namespace NotesManager.Services.Implementations
 {
+    /// <summary>Turns note markdown into HTML or plain text.</summary>
     public static class MarkdownRenderer
     {
         private static readonly System.Text.RegularExpressions.Regex DisabledTaskListCheckbox = new(
@@ -9,15 +10,20 @@ namespace NotesManager.Services.Implementations
             System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
 
         /// <summary>
-        /// Converts the markdown string to the plain text string
+        /// Converts markdown to plain text.
         /// </summary>
-        /// <param name="markdown">Markdown string</param>
-        /// <returns>Markdown converted to plain text</returns>
+        /// <param name="markdown">Markdown text.</param>
+        /// <returns>The plain text.</returns>
         public static string ConvertToPlainText(string markdown)
         {
             return Markdown.ToPlainText(markdown);
         }
 
+        /// <summary>
+        /// Converts markdown to HTML. Task list checkboxes stay clickable.
+        /// </summary>
+        /// <param name="markdown">Markdown text.</param>
+        /// <returns>The HTML, or the original text if converting fails.</returns>
         public static string ConvertToHTML(string markdown)
         {
             try

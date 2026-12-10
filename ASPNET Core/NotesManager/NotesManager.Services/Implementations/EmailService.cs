@@ -20,6 +20,7 @@ namespace NotesManager.Services.Implementations
             this.logger = logger;
         }
 
+        /// <inheritdoc/>
         public async Task<bool> SendEmailAsync(string ToEmail, string Subject, string Template, Dictionary<string, string> placeHolders)
         {
             logger.LogInformation("Sending the Email To={ToEmail}, Template={Template}", ToEmail, Template);
@@ -78,6 +79,12 @@ namespace NotesManager.Services.Implementations
             }
         }
 
+        /// <summary>
+        /// Reads a template file from the EmailTemplates folder.
+        /// </summary>
+        /// <param name="Template">Template file name.</param>
+        /// <returns>The template text.</returns>
+        /// <exception cref="FileNotFoundException">When the template file does not exist.</exception>
         private async Task<string> ReadEmailTemplate(string Template)
         {
             logger.LogInformation("Reading the Template={Template} for sending the Email", Template);

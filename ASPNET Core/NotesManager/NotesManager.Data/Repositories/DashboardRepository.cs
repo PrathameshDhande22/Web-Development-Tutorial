@@ -1,8 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using NotesManager.Domain.DTO.Admin;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace NotesManager.Data.Repositories
 {
@@ -15,6 +12,9 @@ namespace NotesManager.Data.Repositories
             this.dbContext = dbContext;
         }
 
+        /// <summary>
+        /// Gets the number of users, categories, notes and attachments, and the total attachment size.
+        /// </summary>
         public async Task<DashboardCountsDTO> GetDashboardCountsAsync()
         {
             var query = await (from attachment in dbContext.NoteAttachments

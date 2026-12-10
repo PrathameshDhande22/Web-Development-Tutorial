@@ -2,19 +2,13 @@
 {
     public class EmailTemplateConstants
     {
-        /// <summary>
-        /// Sent once after a new account is created, introducing the app.
-        /// </summary>
+        /// <summary>Welcome email sent after a new account is created.</summary>
         public const string WelcomeEmailTemplate = "WelcomeEmail.html";
 
-        /// <summary>
-        /// Sent to confirm the email address of a newly registered account.
-        /// </summary>
+        /// <summary>Email with the link to verify a new account.</summary>
         public const string VerifyAccountTemplate = "VerifyAccount.html";
 
-        /// <summary>
-        /// Sent when a password reset is requested, carrying the link to choose a new password.
-        /// </summary>
+        /// <summary>Email with the link to reset the password.</summary>
         public const string ResetPasswordTemplate = "ResetPassword.html";
     }
 }

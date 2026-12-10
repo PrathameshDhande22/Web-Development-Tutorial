@@ -33,6 +33,7 @@ namespace NotesManager.Services.Implementations
             this._AppBaseUrl = configuration.GetValue<string>("App:BaseUrl") ?? string.Empty;
         }
 
+        /// <inheritdoc/>
         public async Task<IdentityResult> RegisterAsync(RegisterUser registerUser)
         {
             // Firstly check if the user with that email already exists or not
@@ -80,6 +81,7 @@ namespace NotesManager.Services.Implementations
             return result;
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<bool>?> ConfirmAccountAsync(int UserId, string Token)
         {
             ApplicationUser? user = await userManager.FindByIdAsync(UserId.ToString());
@@ -107,6 +109,7 @@ namespace NotesManager.Services.Implementations
             return ServiceResult<bool>.Ok(true, "Email verified successfully");
         }
 
+        /// <inheritdoc/>
         public async Task<SignInResult> LoginUserAsync(LoginUser user)
         {
             logger.LogInformation("User is trying to logging to the system with Email={Email}", user.Email);
@@ -143,6 +146,7 @@ namespace NotesManager.Services.Implementations
             return SignInResult.Failed;
         }
 
+        /// <inheritdoc/>
         public async Task<bool> SendEmailVerificationAsync(ApplicationUser user)
         {
             // Email Verification token
@@ -169,6 +173,7 @@ namespace NotesManager.Services.Implementations
             return true;
         }
 
+        /// <inheritdoc/>
         public async Task<bool> SendEmailVerificationAsync(string Email)
         {
             ApplicationUser? user = await userManager.FindByEmailAsync(Email);
@@ -181,11 +186,13 @@ namespace NotesManager.Services.Implementations
             return await SendEmailVerificationAsync(user!);
         }
 
+        /// <inheritdoc/>
         public async Task SignOutAsync()
         {
             await signInManager.SignOutAsync();
         }
 
+        /// <inheritdoc/>
         public async Task ForceSignOutAsync(int userid)
         {
             ApplicationUser? user = await userManager.FindByIdAsync(userid.ToString());
@@ -199,12 +206,14 @@ namespace NotesManager.Services.Implementations
             logger.LogInformation("Security stamp updated for UserId={UserId}, all existing sessions are invalidated", userid);
         }
 
+        /// <inheritdoc/>
         public async Task<bool> IsEmailAvailable(string Email)
         {
             ApplicationUser? user = await userManager.FindByEmailAsync(Email);
             return user == null;
         }
 
+        /// <inheritdoc/>
         public async Task<IdentityResult?> ChangePasswordAsync(int userid, ChangePasswordModel changePassword)
         {
             logger.LogInformation("User with Id={UserId} is trying to change the password", userid);

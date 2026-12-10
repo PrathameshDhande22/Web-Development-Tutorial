@@ -1,15 +1,14 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.Extensions.Logging;
 using NotesManager.Data.Models;
 using NotesManager.Data.Repositories;
+using NotesManager.Domain.Constants;
 using NotesManager.Domain.DTO.User;
 using NotesManager.Domain.Enums;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Admin;
 using NotesManager.Services.Interfaces;
-using RoleConstants = NotesManager.Domain.Constants.RoleNames;
 
 namespace NotesManager.Services.Implementations
 {
@@ -27,6 +26,7 @@ namespace NotesManager.Services.Implementations
             UsersRepository usersRepository,
             NoteRepository noteRepository,
             UserManager<ApplicationUser> userManager,
+            SignInManager<ApplicationUser> signInManager,
             IAuthService authService
         )
         {
@@ -35,8 +35,10 @@ namespace NotesManager.Services.Implementations
             this.noteRepository = noteRepository;
             this.userManager = userManager;
             this.authService = authService;
+            this.signInManager = signInManager;
         }
 
+        /// <inheritdoc/>
         public async Task<PaginatedResponse<UserDTO>> GetUsersAsync(UserSearchQuery searchQuery)
         {
             string roleSearched = searchQuery.Roles == Roles.AnyRole
@@ -52,6 +54,7 @@ namespace NotesManager.Services.Implementations
             return response;
         }
 
+        /// <inheritdoc/>
         public async Task<UserDTO?> GetUserByIdAsync(int id)
         {
             ApplicationUser? user = await userRepository.GetByIdAsync(id);
@@ -69,10 +72,11 @@ namespace NotesManager.Services.Implementations
                 FullName = user.FullName,
                 Roles = user.UserRoles.Select(r => r.Role.Name!).ToList(),
                 NotesCount = await noteRepository.GetNotesCountAsync(user.Id),
-                AttachmentCount = await noteRepository.GetAttachmentsCountAsync(user.Id)
+                AttachmentCount = await noteRepository.GetAttachmentsCountByUserAsync(user.Id)
             };
         }
 
+        /// <inheritdoc/>
         public async Task<UserDTO?> GetProfileAsync(int userid)
         {
             ApplicationUser? user = await userRepository.GetByIdAsync(userid);
@@ -92,6 +96,7 @@ namespace NotesManager.Services.Implementations
             };
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<bool>> AssignRoleToUser(int userid, AssignRole roleAssignment)
         {
             // Get the user
@@ -135,6 +140,7 @@ namespace NotesManager.Services.Implementations
             }
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<bool>?> UpdateAsync(int userid, AccountUpdate accountUpdate)
         {
             if (userid != accountUpdate.Id)
@@ -152,7 +158,7 @@ namespace NotesManager.Services.Implementations
             // Update the name only
             user.FullName = accountUpdate.FullName;
 
-            IdentityResult updateResult= await userManager.UpdateAsync(user);
+            IdentityResult updateResult = await userManager.UpdateAsync(user);
             if (!updateResult.Succeeded)
             {
                 logger.LogInformation("Failed to update the user fullname");
@@ -166,12 +172,17 @@ namespace NotesManager.Services.Implementations
 
 
         #region Private Helper Methods
+        /// <summary>
+        /// Maps a role to its role name.
+        /// </summary>
+        /// <param name="role">Admin or User.</param>
+        /// <exception cref="ArgumentOutOfRangeException">For any other role.</exception>
         private string MapToRoleName(Roles role)
         {
             return role switch
             {
-                Roles.Admin => RoleConstants.Admin,
-                Roles.User => RoleConstants.User,
+                Roles.Admin => RoleNames.Admin,
+                Roles.User => RoleNames.User,
                 _ => throw new ArgumentOutOfRangeException(nameof(role), $"Not expected role value: {role}"),
             };
         }

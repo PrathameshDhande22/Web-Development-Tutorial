@@ -29,11 +29,13 @@ namespace NotesManager.Services.Implementations
             this.UnitOfWork = unitOfWork;
         }
 
+        /// <inheritdoc/>
         public Task<bool> CategoryExists(string name, int? IdToIgnore = null)
         {
             return _categoryRepository.CategoryExists(name, IdToIgnore);
         }
 
+        /// <inheritdoc/>
         public async Task<CategoryDTO> CreateAsync(CreateCategory category)
         {
             // Now instead of calling these categoryexits use the async validator by fluentvalidation
@@ -74,6 +76,7 @@ namespace NotesManager.Services.Implementations
             }
         }
 
+        /// <inheritdoc/>
         public async Task<List<CategoryNotesDTO>> GetCategoriesNotesAsync()
         {
             try
@@ -87,6 +90,7 @@ namespace NotesManager.Services.Implementations
             }
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<bool>> DeleteCategoryAsync(int categoryid)
         {
             // first check if there are any notes with that category
@@ -108,6 +112,7 @@ namespace NotesManager.Services.Implementations
             return ServiceResult<bool>.Error("Failed to delete category");
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<bool>> UpdateCategoryAsync(UpdateCategory category)
         {
             // Check if the Category Exists

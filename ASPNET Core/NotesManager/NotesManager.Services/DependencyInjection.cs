@@ -38,6 +38,7 @@ namespace NotesManager.Services
         // Extension method for injecting the application related services
         public static IServiceCollection AddApplicationServices(this IServiceCollection services)
         {
+            services.AddScoped<ICurrentUserService, CurrentUserService>();
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<INoteService, NoteService>();
             services.AddScoped<IBlobService, BlobService>();

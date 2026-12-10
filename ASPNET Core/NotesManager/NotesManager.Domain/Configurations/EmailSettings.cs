@@ -8,7 +8,7 @@ namespace NotesManager.Domain.Configurations
         public string Server { get; set; } = string.Empty;
 
         [Required]
-        [Range(1,100000)]
+        [Range(1, 100000)]
         public int Port { get; set; }
 
         public string UserName { get; set; } = string.Empty;
