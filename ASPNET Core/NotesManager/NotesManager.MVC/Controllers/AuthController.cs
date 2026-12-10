@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using NotesManager.Domain.Models.Auth;
+using NotesManager.MVC.Filters;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
-using NotesManager.MVC.Filters;
 
 namespace NotesManager.MVC.Controllers
 {

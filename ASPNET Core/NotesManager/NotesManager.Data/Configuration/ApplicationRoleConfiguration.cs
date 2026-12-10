@@ -8,7 +8,7 @@ namespace NotesManager.Data.Configuration
     {
         public void Configure(EntityTypeBuilder<ApplicationRole> builder)
         {
-            builder.ToTable("Roles");                
+            builder.ToTable("Roles");
         }
     }
 }

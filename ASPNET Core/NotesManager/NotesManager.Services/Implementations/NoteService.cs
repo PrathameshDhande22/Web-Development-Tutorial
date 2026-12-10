@@ -10,7 +10,6 @@ using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Note;
 using NotesManager.Services.Interfaces;
 using System.Net.Mime;
-using System.Threading.Tasks;
 
 namespace NotesManager.Services.Implementations
 {

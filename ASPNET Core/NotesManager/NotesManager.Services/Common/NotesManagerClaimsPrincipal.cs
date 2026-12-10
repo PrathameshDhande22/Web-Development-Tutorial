@@ -2,10 +2,7 @@
 using Microsoft.Extensions.Options;
 using NotesManager.Data.Models;
 using NotesManager.Domain.Constants;
-using System;
-using System.Collections.Generic;
 using System.Security.Claims;
-using System.Text;
 
 namespace NotesManager.Services.Common
 {

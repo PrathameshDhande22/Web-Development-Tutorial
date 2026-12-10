@@ -28,7 +28,7 @@ namespace NotesManager.Services.Interfaces
         /// <param name="name">Name to check.</param>
         /// <param name="IdToIgnore">Category id to skip, used when updating.</param>
         /// <returns>true if the name is taken.</returns>
-        public Task<bool> CategoryExists(string name,int? IdToIgnore);
+        public Task<bool> CategoryExists(string name, int? IdToIgnore);
         /// <summary>
         /// Deletes a category. It fails if any note still uses it.
         /// </summary>
