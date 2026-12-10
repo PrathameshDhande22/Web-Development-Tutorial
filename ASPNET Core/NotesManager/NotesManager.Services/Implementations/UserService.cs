@@ -38,6 +38,7 @@ namespace NotesManager.Services.Implementations
             this.signInManager = signInManager;
         }
 
+        /// <inheritdoc/>
         public async Task<PaginatedResponse<UserDTO>> GetUsersAsync(UserSearchQuery searchQuery)
         {
             string roleSearched = searchQuery.Roles == Roles.AnyRole
@@ -53,6 +54,7 @@ namespace NotesManager.Services.Implementations
             return response;
         }
 
+        /// <inheritdoc/>
         public async Task<UserDTO?> GetUserByIdAsync(int id)
         {
             ApplicationUser? user = await userRepository.GetByIdAsync(id);
@@ -74,6 +76,7 @@ namespace NotesManager.Services.Implementations
             };
         }
 
+        /// <inheritdoc/>
         public async Task<UserDTO?> GetProfileAsync(int userid)
         {
             ApplicationUser? user = await userRepository.GetByIdAsync(userid);
@@ -93,6 +96,7 @@ namespace NotesManager.Services.Implementations
             };
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<bool>> AssignRoleToUser(int userid, AssignRole roleAssignment)
         {
             // Get the user
@@ -136,6 +140,7 @@ namespace NotesManager.Services.Implementations
             }
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<bool>?> UpdateAsync(int userid, AccountUpdate accountUpdate)
         {
             if (userid != accountUpdate.Id)
@@ -167,6 +172,11 @@ namespace NotesManager.Services.Implementations
 
 
         #region Private Helper Methods
+        /// <summary>
+        /// Maps a role to its role name.
+        /// </summary>
+        /// <param name="role">Admin or User.</param>
+        /// <exception cref="ArgumentOutOfRangeException">For any other role.</exception>
         private string MapToRoleName(Roles role)
         {
             return role switch

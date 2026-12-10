@@ -15,6 +15,12 @@ namespace NotesManager.Data.Repositories
             this.dbContext = dbContext;
         }
 
+        /// <summary>
+        /// Gets one page of users, newest first, with their roles and notes count.
+        /// </summary>
+        /// <param name="role">Role name to filter by. Empty means all roles.</param>
+        /// <param name="searchQuery">Text to find in the email or full name.</param>
+        /// <param name="Page">Page number, starting from 1.</param>
         public async Task<PaginatedResponse<UserDTO>> GetAsync(string? role, string? searchQuery, int Page = 1)
         {
             var query = dbContext.Users
@@ -57,6 +63,11 @@ namespace NotesManager.Data.Repositories
             return paginatedResponse;
         }
 
+        /// <summary>
+        /// Gets a user by id with their roles.
+        /// </summary>
+        /// <param name="id">Id of the user.</param>
+        /// <returns>The user, or null if not found.</returns>
         public Task<ApplicationUser?> GetByIdAsync(int id)
         {
             return dbContext.Users

@@ -13,6 +13,7 @@ namespace NotesManager.Services.Implementations
             this.httpContextAccessor = httpContextAccessor;
         }
 
+        /// <inheritdoc/>
         public int UserId => int.TryParse(httpContextAccessor?.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier), out int userid) ? userid : 0;
     }
 }

@@ -6,24 +6,102 @@ using NotesManager.Domain.Models.Note;
 
 namespace NotesManager.Services.Interfaces
 {
+    /// <summary>
+    /// An attachment file ready to download.
+    /// </summary>
+    /// <param name="FileName">Name of the file.</param>
+    /// <param name="Extension">Type of the file.</param>
+    /// <param name="stream">File data.</param>
+    /// <param name="ContentType">MIME type of the file.</param>
     public record Attachment(string FileName, NoteAttachmentType Extension, Stream stream, string ContentType);
 
     public interface INoteService
     {
+        /// <summary>
+        /// Creates a note and adds a "Created" history entry.
+        /// </summary>
+        /// <param name="createNote">Data of the new note.</param>
+        /// <returns>The new note.</returns>
         public Task<AddNoteDTO> NewNoteAsync(CreateNote createNote);
+        /// <summary>
+        /// Gets one page of notes using the search filters.
+        /// </summary>
+        /// <param name="query">Page, category, status and search text.</param>
         public Task<PaginatedResponse<NoteDTO>> GetNotesAsync(SearchNoteQuery query);
+        /// <summary>
+        /// Gets a note with its category, attachments and latest history.
+        /// </summary>
+        /// <param name="Id">Id of the note.</param>
+        /// <returns>The note, or null if not found.</returns>
         public Task<NoteDTO?> GetNoteById(int Id);
+        /// <summary>
+        /// Counts notes by status. All counts are 0 when there are no notes.
+        /// </summary>
         public Task<NoteStatusCountsDTO> GetNotesCountsByStatusAsync();
+        /// <summary>
+        /// Pins or unpins a note.
+        /// </summary>
+        /// <param name="noteId">Id of the note.</param>
+        /// <returns>Data is true if the note is now pinned.</returns>
         public Task<ServiceResult<bool>> TogglePinAsync(int noteId);
+        /// <summary>
+        /// Updates a note and adds a history entry. An empty title or description keeps the old value.
+        /// </summary>
+        /// <param name="updateNote">New values of the note.</param>
+        /// <returns>The updated note, or null if not found.</returns>
         public Task<NoteDTO?> UpdateAsync(UpdateNote updateNote);
+        /// <summary>
+        /// Gets the pinned notes.
+        /// </summary>
         public Task<List<NoteDTO>> GetPinNotesAsync();
+        /// <summary>
+        /// Deletes a note.
+        /// </summary>
+        /// <param name="id">Id of the note.</param>
+        /// <returns>true if deleted, false if not found.</returns>
         public Task<bool> DeleteNoteAsync(int id);
+        /// <summary>
+        /// Gets the history of a note, newest first.
+        /// </summary>
+        /// <param name="noteid">Id of the note.</param>
+        /// <returns>The history, or null if there is none.</returns>
         public Task<List<NoteHistoryDTO>?> GetHistoryForNoteAsync(int noteid);
+        /// <summary>
+        /// Gets one history entry with its old and new values.
+        /// </summary>
+        /// <param name="id">Id of the history entry.</param>
+        /// <returns>The entry, or null if not found.</returns>
         public Task<NoteDetailedHistoryDTO?> GetHistoryById(int id);
+        /// <summary>
+        /// Brings a note back to how it was at the given history entry. The restore is added as a new history entry, so it can be undone.
+        /// </summary>
+        /// <param name="noteId">Id of the note.</param>
+        /// <param name="historyId">Id of the history entry to restore.</param>
+        /// <returns>The new history entry. It fails if not found or if nothing would change.</returns>
         public Task<ServiceResult<NoteHistoryDTO>> RestoreNoteFromHistoryAsync(int noteId, int historyId);
+        /// <summary>
+        /// Uploads files and attaches them to a note. A note can have at most <see cref="Domain.Constants.NoteConstants.MaxNoteAttachmentCount"/> files.
+        /// </summary>
+        /// <param name="files">Files to upload.</param>
+        /// <param name="noteId">Id of the note.</param>
+        /// <returns>The added files, plus the failed ones with an error message.</returns>
         public Task<ServiceResult<List<NoteAttachmentDTO>>> AddAttachmentsToNote(List<IFormFile> files, int noteId);
+        /// <summary>
+        /// Downloads an attachment.
+        /// </summary>
+        /// <param name="attachmentId">Id of the attachment.</param>
+        /// <returns>The file, or null if not found.</returns>
         public Task<Attachment?> DownloadAttachmentAsync(int attachmentId);
+        /// <summary>
+        /// Gets the file name and a temporary link to an attachment.
+        /// </summary>
+        /// <param name="attachmentId">Id of the attachment.</param>
+        /// <returns>The name and link, or null if not found.</returns>
         public Task<(string filename, string url)?> GetFileUrlAsync(int attachmentId);
+        /// <summary>
+        /// Deletes an attachment from file storage and the database.
+        /// </summary>
+        /// <param name="attachmentId">Id of the attachment.</param>
         public Task<ServiceResult<bool>> DeleteAttachmentAsync(int attachmentId);
     }
 }

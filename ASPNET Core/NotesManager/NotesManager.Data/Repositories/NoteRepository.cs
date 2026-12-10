@@ -18,13 +18,14 @@ namespace NotesManager.Data.Repositories
         }
 
         /// <summary>
-        /// Get a paginated list of notes based on the provided filters.
+        /// Gets one page of the user's notes. Pinned notes come first, then the latest updated.
         /// </summary>
-        /// <param name="Page">Page Number must start with 1</param>
-        /// <param name="CategoryId">CategoryId of the Note to Search for</param>
-        /// <param name="status">Status of the Note to Search for</param>
-        /// <param name="Search">Title and Content to Search</param>
-        /// <returns>Returns a paginated list of notes as a <see cref="PaginatedResponse{NoteDTO}"/></returns>
+        /// <param name="userid">Owner of the notes.</param>
+        /// <param name="Page">Page number, starting from 1.</param>
+        /// <param name="CategoryId">Filter by category. Null or 0 means all.</param>
+        /// <param name="status">Filter by status. Null means all.</param>
+        /// <param name="Search">Text to find in the title or description.</param>
+        /// <returns>The page of notes with the paging details.</returns>
         public async Task<PaginatedResponse<Note>> GetAsync(int userid, int Page = 1, int? CategoryId = null, NoteStatus? status = null, string? Search = null)
         {
             var notes = dbContext.Notes
@@ -68,6 +69,11 @@ namespace NotesManager.Data.Repositories
             return paginatedResponse;
         }
 
+        /// <summary>
+        /// Adds a new note. It is saved when SaveChangesAsync is called.
+        /// </summary>
+        /// <param name="note">Data of the new note.</param>
+        /// <returns>The new note.</returns>
         public async Task<Note> Add(CreateNote note)
         {
             Note newnote = new()
@@ -83,6 +89,13 @@ namespace NotesManager.Data.Repositories
             return newnote;
         }
 
+        /// <summary>
+        /// Gets a note of the user by id. Read only, changes are not tracked.
+        /// </summary>
+        /// <param name="userId">Owner of the note.</param>
+        /// <param name="id">Id of the note.</param>
+        /// <param name="propertyInclude">Related data to load. Null loads only the note.</param>
+        /// <returns>The note, or null if not found.</returns>
         public Task<Note?> GetById(int userId, int id, PropertyInclude? propertyInclude = null)
         {
             var query = dbContext.Notes
@@ -108,11 +121,21 @@ namespace NotesManager.Data.Repositories
             return query.FirstOrDefaultAsync(n => n.Id == id);
         }
 
+        /// <summary>
+        /// Gets a note of the user with tracking on, so changes to it can be saved.
+        /// </summary>
+        /// <param name="userid">Owner of the note.</param>
+        /// <param name="id">Id of the note.</param>
+        /// <returns>The note, or null if not found.</returns>
         public Task<Note?> GetForUpdateAsync(int userid, int id)
         {
             return dbContext.Notes.FirstOrDefaultAsync(n => n.Id == id && n.UserId == userid);
         }
 
+        /// <summary>
+        /// Gets the user's pinned notes, latest updated first.
+        /// </summary>
+        /// <param name="userId">Owner of the notes.</param>
         public Task<List<Note>> GetPinnedNotes(int userId)
         {
             return dbContext.Notes
@@ -122,6 +145,11 @@ namespace NotesManager.Data.Repositories
                 .ToListAsync();
         }
 
+        /// <summary>
+        /// Counts the user's notes by status.
+        /// </summary>
+        /// <param name="userid">Owner of the notes.</param>
+        /// <returns>The counts, or null if the user has no notes.</returns>
         public Task<NoteStatusCountsDTO?> GetNoteStatusCountsAsync(int userid)
         {
             var query = from note in dbContext.Notes
@@ -137,6 +165,10 @@ namespace NotesManager.Data.Repositories
             return query.FirstOrDefaultAsync();
         }
 
+        /// <summary>
+        /// Counts all notes of the user.
+        /// </summary>
+        /// <param name="userid">Owner of the notes.</param>
         public Task<int> GetNotesCountAsync(int userid)
         {
             return dbContext.Notes
@@ -145,6 +177,11 @@ namespace NotesManager.Data.Repositories
                     .CountAsync();
         }
 
+        /// <summary>
+        /// Deletes a note by id. Saves straight away. It does not check the owner, so check it before calling.
+        /// </summary>
+        /// <param name="id">Id of the note.</param>
+        /// <returns>Number of rows deleted.</returns>
         public Task<int> DeleteAsync(int id)
         {
             return dbContext.Notes
@@ -153,11 +190,20 @@ namespace NotesManager.Data.Repositories
                     .ExecuteDeleteAsync();
         }
 
+        /// <summary>
+        /// Adds a history entry for a note. It is saved when SaveChangesAsync is called.
+        /// </summary>
+        /// <param name="history">The history entry to add.</param>
         public async Task RecordHistoryAsync(NoteHistory history)
         {
             await dbContext.NoteHistory.AddAsync(history);
         }
 
+        /// <summary>
+        /// Gets the history of the user's note, newest first. RowNumber is the version number, where 1 is the first version.
+        /// </summary>
+        /// <param name="userId">Owner of the note.</param>
+        /// <param name="noteId">Id of the note.</param>
         public async Task<List<NoteHistoryDTO>> GetHistoryListAsync(int userId, int noteId)
         {
             var query = dbContext.NoteHistory
@@ -184,10 +230,10 @@ namespace NotesManager.Data.Repositories
         }
 
         /// <summary>
-        /// Gets the latest history of the note. The row number of the latest history is the total number of histories.
+        /// Gets the latest history entry of a note. Its RowNumber is the total number of entries.
         /// </summary>
-        /// <param name="noteId">Id of the note</param>
-        /// <returns>The latest history with the row number, or null when the note has no history</returns>
+        /// <param name="noteId">Id of the note.</param>
+        /// <returns>The latest entry, or null if the note has no history.</returns>
         public Task<NoteHistoryDTO?> GetLatestHistoryAsync(int noteId)
         {
             return dbContext.NoteHistory
@@ -205,10 +251,9 @@ namespace NotesManager.Data.Repositories
         }
 
         /// <summary>
-        /// Gets all the histories of the note from the first one till the provided history, oldest first.
+        /// Gets all history entries of the note up to and including the given one, oldest first.
         /// </summary>
-        /// <param name="history">History till which the histories are needed</param>
-        /// <returns>List of histories ordered from oldest to newest</returns>
+        /// <param name="history">The last entry to include.</param>
         public Task<List<NoteHistory>> GetHistoriesTillAsync(NoteHistory history)
         {
             return dbContext.NoteHistory
@@ -219,6 +264,12 @@ namespace NotesManager.Data.Repositories
                 .ToListAsync();
         }
 
+        /// <summary>
+        /// Gets one history entry of the user's note, with its old and new category.
+        /// </summary>
+        /// <param name="userId">Owner of the note.</param>
+        /// <param name="id">Id of the history entry.</param>
+        /// <returns>The entry, or null if not found.</returns>
         public Task<NoteHistory?> GetDetailNoteHistory(int userId, int id)
         {
             return dbContext.NoteHistory
@@ -228,11 +279,19 @@ namespace NotesManager.Data.Repositories
                 .SingleOrDefaultAsync(nh => nh.Id == id && nh.Note!.UserId == userId);
         }
 
+        /// <summary>
+        /// Adds an attachment record. It is saved when SaveChangesAsync is called.
+        /// </summary>
+        /// <param name="attachment">The attachment to add.</param>
         public void AddAttachments(NoteAttachments attachment)
         {
             dbContext.NoteAttachments.Add(attachment);
         }
 
+        /// <summary>
+        /// Counts the attachments of a note.
+        /// </summary>
+        /// <param name="noteid">Id of the note.</param>
         public Task<int> GetAttachmentsCountAsync(int noteid)
         {
             return dbContext.NoteAttachments
@@ -241,6 +300,10 @@ namespace NotesManager.Data.Repositories
                     .CountAsync();
         }
 
+        /// <summary>
+        /// Counts the attachments across all of the user's notes.
+        /// </summary>
+        /// <param name="userid">Owner of the notes.</param>
         public Task<int> GetAttachmentsCountByUserAsync(int userid)
         {
             return dbContext.NoteAttachments
@@ -249,11 +312,22 @@ namespace NotesManager.Data.Repositories
                     .CountAsync();
         }
 
+        /// <summary>
+        /// Gets an attachment by id, only if it belongs to the user's note.
+        /// </summary>
+        /// <param name="userId">Owner of the note.</param>
+        /// <param name="id">Id of the attachment.</param>
+        /// <returns>The attachment, or null if not found.</returns>
         public Task<NoteAttachments?> GetAttachmentByIdAsync(int userId, int id)
         {
             return dbContext.NoteAttachments.AsNoTracking().SingleOrDefaultAsync(a => a.Id == id && a.Note.UserId == userId);
         }
 
+        /// <summary>
+        /// Deletes an attachment record by id. Saves straight away. The file in storage is not deleted.
+        /// </summary>
+        /// <param name="id">Id of the attachment.</param>
+        /// <returns>Number of rows deleted.</returns>
         public Task<int> DeleteAttachmentAsync(int id)
         {
             return dbContext.NoteAttachments

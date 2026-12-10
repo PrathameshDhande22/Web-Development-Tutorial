@@ -16,6 +16,7 @@ namespace NotesManager.Services.Implementations
             this.dashboardRepository = dashboardRepository;
         }
 
+        /// <inheritdoc/>
         public Task<DashboardCountsDTO> GetAdminDashboardCountsAsync()
         {
             return dashboardRepository.GetDashboardCountsAsync();

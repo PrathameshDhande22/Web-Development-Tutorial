@@ -12,6 +12,7 @@ namespace NotesManager.Data
         }
 
         // One common method to use
+        /// <inheritdoc/>
         public Task<int> SaveChangesAsync()
         {
             return dbContext.SaveChangesAsync();

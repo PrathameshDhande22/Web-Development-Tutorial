@@ -28,6 +28,7 @@ namespace NotesManager.Services.Implementations
             BucketName = configuration.GetValue<string>("AWS_BucketName") ?? string.Empty;
         }
 
+        /// <inheritdoc/>
         public async Task<bool> UploadAsync(Stream stream, string key, string ContentType)
         {
             PutObjectRequest putobjectRequest = new()
@@ -64,12 +65,14 @@ namespace NotesManager.Services.Implementations
             }
         }
 
+        /// <inheritdoc/>
         public async Task<bool> UploadAsync(IFormFile file, string key, string ContentType)
         {
             using var stream = file.OpenReadStream();
             return await UploadAsync(stream, key, ContentType);
         }
 
+        /// <inheritdoc/>
         public Task<string> GetFileUrlAsync(string key)
         {
             GetPreSignedUrlRequest request = new()
@@ -82,6 +85,7 @@ namespace NotesManager.Services.Implementations
             return s3.GetPreSignedURLAsync(request);
         }
 
+        /// <inheritdoc/>
         public async Task<Stream?> DownloadFileAsync(string Key)
         {
             GetObjectRequest request = new()
@@ -111,6 +115,7 @@ namespace NotesManager.Services.Implementations
             }
         }
 
+        /// <inheritdoc/>
         public async Task<bool> DeleteAsync(string Key)
         {
             DeleteObjectRequest request = new()

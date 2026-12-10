@@ -4,9 +4,7 @@ namespace NotesManager.Domain.Constants
 {
     public static class CategoryConstants
     {
-        /// <summary>
-        /// Status mapping to get its equivalent label and color. 
-        /// </summary>
+        /// <summary>Label and badge color for each note status.</summary>
         public static readonly Dictionary<NoteStatus, (string label, string color)> StatusMapping = new()
         {
             {NoteStatus.Draft,("Draft","bg-gray-400")},
@@ -14,9 +12,7 @@ namespace NotesManager.Domain.Constants
             {NoteStatus.Completed,("Completed","bg-green-400") }
         };
 
-        /// <summary>
-        /// Colors list for the category. This list contains the available colors that can be assigned to categories in the application.
-        /// </summary>
+        /// <summary>Colors that can be picked for a category.</summary>
         public static readonly List<string> Colors = [
             "gray",
             "amber",

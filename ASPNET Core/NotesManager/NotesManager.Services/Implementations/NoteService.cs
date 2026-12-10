@@ -31,6 +31,7 @@ namespace NotesManager.Services.Implementations
         }
 
         #region Notes
+        /// <inheritdoc/>
         public async Task<NoteDTO?> GetNoteById(int Id)
         {
             try
@@ -79,6 +80,7 @@ namespace NotesManager.Services.Implementations
             }
         }
 
+        /// <inheritdoc/>
         public async Task<PaginatedResponse<NoteDTO>> GetNotesAsync(SearchNoteQuery searchQuery)
         {
             try
@@ -121,6 +123,7 @@ namespace NotesManager.Services.Implementations
             }
         }
 
+        /// <inheritdoc/>
         public async Task<AddNoteDTO> NewNoteAsync(CreateNote createNote)
         {
             try
@@ -161,6 +164,7 @@ namespace NotesManager.Services.Implementations
             }
         }
 
+        /// <inheritdoc/>
         public async Task<NoteStatusCountsDTO> GetNotesCountsByStatusAsync()
         {
             return await noteRepository.GetNoteStatusCountsAsync(currentUserService.UserId) ?? new NoteStatusCountsDTO()
@@ -172,6 +176,7 @@ namespace NotesManager.Services.Implementations
             };
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<bool>> TogglePinAsync(int noteid)
         {
             Note? note = await noteRepository.GetForUpdateAsync(currentUserService.UserId, noteid);
@@ -187,6 +192,7 @@ namespace NotesManager.Services.Implementations
             return ServiceResult<bool>.Ok(note.Pinned, note.Pinned ? "note pin successfully" : "note unpin successfully");
         }
 
+        /// <inheritdoc/>
         public async Task<NoteDTO?> UpdateAsync(UpdateNote updateNote)
         {
             Note? note = await noteRepository.GetForUpdateAsync(currentUserService.UserId, updateNote.Id);
@@ -248,6 +254,7 @@ namespace NotesManager.Services.Implementations
             };
         }
 
+        /// <inheritdoc/>
         public async Task<List<NoteDTO>> GetPinNotesAsync()
         {
             List<Note> pinnotes = await noteRepository.GetPinnedNotes(currentUserService.UserId);
@@ -260,6 +267,7 @@ namespace NotesManager.Services.Implementations
             }).ToList();
         }
 
+        /// <inheritdoc/>
         public async Task<bool> DeleteNoteAsync(int id)
         {
             Note? note = await noteRepository.GetById(currentUserService.UserId, id);
@@ -274,6 +282,7 @@ namespace NotesManager.Services.Implementations
         #endregion
 
         #region NoteHistory
+        /// <inheritdoc/>
         public async Task<List<NoteHistoryDTO>?> GetHistoryForNoteAsync(int noteid)
         {
             List<NoteHistoryDTO> history = await noteRepository.GetHistoryListAsync(currentUserService.UserId, noteid);
@@ -285,6 +294,7 @@ namespace NotesManager.Services.Implementations
             return history;
         }
 
+        /// <inheritdoc/>
         public async Task<NoteDetailedHistoryDTO?> GetHistoryById(int id)
         {
             NoteHistory? history = await noteRepository.GetDetailNoteHistory(currentUserService.UserId, id);
@@ -312,6 +322,7 @@ namespace NotesManager.Services.Implementations
             };
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<NoteHistoryDTO>> RestoreNoteFromHistoryAsync(int noteId, int historyId)
         {
             NoteHistory? noteHistory = await noteRepository.GetDetailNoteHistory(currentUserService.UserId, historyId);
@@ -389,6 +400,7 @@ namespace NotesManager.Services.Implementations
         #endregion
 
         #region Attachments
+        /// <inheritdoc/>
         public async Task<ServiceResult<List<NoteAttachmentDTO>>> AddAttachmentsToNote(List<IFormFile> files, int noteId)
         {
             Note? note = await noteRepository.GetById(currentUserService.UserId, noteId);
@@ -466,6 +478,7 @@ namespace NotesManager.Services.Implementations
             return ServiceResult<List<NoteAttachmentDTO>>.Ok(result, "Files attached successfully");
         }
 
+        /// <inheritdoc/>
         public async Task<(string filename, string url)?> GetFileUrlAsync(int attachmentId)
         {
             NoteAttachments? attachment = await noteRepository.GetAttachmentByIdAsync(currentUserService.UserId, attachmentId);
@@ -477,6 +490,7 @@ namespace NotesManager.Services.Implementations
             return (attachment.Name, url);
         }
 
+        /// <inheritdoc/>
         public async Task<Attachment?> DownloadAttachmentAsync(int attachmentId)
         {
             NoteAttachments? attachments = await noteRepository.GetAttachmentByIdAsync(currentUserService.UserId, attachmentId);
@@ -494,6 +508,7 @@ namespace NotesManager.Services.Implementations
             return new Attachment(attachments.Name, attachments.Extension, attachmentStream, GetContentTypeFromAttachmentType(attachments.Extension));
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<bool>> DeleteAttachmentAsync(int attachmentId)
         {
             NoteAttachments? attachments = await noteRepository.GetAttachmentByIdAsync(currentUserService.UserId,attachmentId);
@@ -525,6 +540,9 @@ namespace NotesManager.Services.Implementations
         #endregion
 
         #region Helper Methods
+        /// <summary>
+        /// Picks the history action name: "Status -> X" when only the status changed, otherwise "Edited".
+        /// </summary>
         private string GetUpdateAction(bool titleChanged, bool descriptionChanged, bool statusChanged, bool categoryChanged, NoteStatus newStatus)
         {
             if (!titleChanged && !descriptionChanged && !categoryChanged && statusChanged)
@@ -532,6 +550,10 @@ namespace NotesManager.Services.Implementations
             return "Edited";
         }
 
+        /// <summary>
+        /// Maps a MIME type to an attachment type. Unknown types become PNG.
+        /// </summary>
+        /// <param name="Extension">MIME type of the file.</param>
         private NoteAttachmentType GetNoteAttachmentType(string Extension)
         {
             return Extension switch
@@ -543,6 +565,10 @@ namespace NotesManager.Services.Implementations
             };
         }
 
+        /// <summary>
+        /// Maps an attachment type to its MIME type.
+        /// </summary>
+        /// <param name="attachmentType">Type of the attachment.</param>
         private string GetContentTypeFromAttachmentType(NoteAttachmentType attachmentType)
         {
             return attachmentType switch
