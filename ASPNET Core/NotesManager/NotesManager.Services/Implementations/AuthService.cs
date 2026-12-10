@@ -196,7 +196,6 @@ namespace NotesManager.Services.Implementations
             }
             // Update the SecurityStamp to invalidate all existing sessions
             await userManager.UpdateSecurityStampAsync(user);
-            await signInManager.SignOutAsync();
             logger.LogInformation("Security stamp updated for UserId={UserId}, all existing sessions are invalidated", userid);
         }
 

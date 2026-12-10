@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using NotesManager.Domain.Models.Auth;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
+using NotesManager.MVC.Filters;
 
 namespace NotesManager.MVC.Controllers
 {
@@ -30,6 +31,7 @@ namespace NotesManager.MVC.Controllers
 
         #region Login
         [HttpGet]
+        [RedirectAuthenticatedUser] // using the custom Authorization filter
         public IActionResult Login()
         {
             return View(new LoginUser());
@@ -37,6 +39,7 @@ namespace NotesManager.MVC.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RedirectAuthenticatedUser]
         public async Task<IActionResult> Login(LoginUser loginUser)
         {
             if (ModelState.IsValid)
@@ -75,6 +78,7 @@ namespace NotesManager.MVC.Controllers
 
         #region Register User
         [HttpGet]
+        [RedirectAuthenticatedUser]
         public IActionResult Register()
         {
             return View(new RegisterUser());
@@ -83,6 +87,7 @@ namespace NotesManager.MVC.Controllers
         // Action method with Fluent Validation
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RedirectAuthenticatedUser]
         public async Task<IActionResult> Register(RegisterUser registeruser)
         {
             // using the Validator by injected
@@ -114,6 +119,7 @@ namespace NotesManager.MVC.Controllers
 
         #region Verify Account
         [HttpGet]
+        [RedirectAuthenticatedUser]
         public async Task<IActionResult> VerifyAccount([FromQuery] VerifyAccount verifyAcc)
         {
             _logger.LogInformation("Verifying the Account for the UserId={Id}", verifyAcc.Id);
