@@ -15,6 +15,7 @@ using NotesManager.Services.Interfaces;
 using System.Net.Mime;
 using System.Security.Claims;
 using System.Text.Json;
+using System.Threading.Tasks;
 
 namespace NotesManager.MVC.Controllers
 {
@@ -190,23 +191,12 @@ namespace NotesManager.MVC.Controllers
         }
 
         // Returning the File
-        public FileResult Export(int Id)
+        [HttpGet]
+        public async Task<ActionResult> Export(int Id)
         {
-            Note? note = dbContext.Notes.AsNoTracking().FirstOrDefault(note => note.Id == Id);
-            string content = $"""
-                # {note.Title}
-
-                {note.Description}
-                """;
-
-            var memoryStream = new MemoryStream();
-            using var streamWriter = new StreamWriter(memoryStream, leaveOpen: true);
-            streamWriter.Write(content);
-            streamWriter.Flush();
-
-            memoryStream.Position = 0;
-
-            return File(memoryStream, MediaTypeNames.Text.Markdown, $"{note.Title.ToLower()}.md");
+            Attachment? attachment = await noteService.ExportNoteToMarkdown(Id);
+            if (attachment == null) return NotFound();
+            return File(attachment.stream, attachment.ContentType, attachment.FileName);
         }
 
         // Action method for using the Html Helpers

@@ -334,5 +334,19 @@ namespace NotesManager.Data.Repositories
                     .Where(a => a.Id == id)
                     .ExecuteDeleteAsync();
         }
+
+        /// <summary>
+        /// Gets all attachments of the user's note.
+        /// </summary>
+        /// <param name="userId">Owner of the note.</param>
+        /// <param name="noteId">Id of the note.</param>
+        /// <returns>The attachments, or an empty list if there are none.</returns>
+        public Task<List<NoteAttachments>> GetAttachmentsAsync(int userId, int noteId)
+        {
+            return dbContext.NoteAttachments
+                   .AsNoTracking()
+                   .Where(nh => nh.Noteid == noteId && nh.Note.UserId == userId)
+                   .ToListAsync();
+        }
     }
 }

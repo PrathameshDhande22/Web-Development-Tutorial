@@ -34,6 +34,14 @@ namespace NotesManager.Services.Interfaces
         /// <param name="Id">Id of the note.</param>
         /// <returns>The note, or null if not found.</returns>
         public Task<NoteDTO?> GetNoteById(int Id);
+
+        /// <summary>
+        /// Exports a note as a Markdown (.md) file with its title and description.
+        /// </summary>
+        /// <param name="noteid">Id of the note.</param>
+        /// <returns>The file ready to download, or null if the note is not found.</returns>
+        public Task<Attachment?> ExportNoteToMarkdown(int noteid);
+
         /// <summary>
         /// Counts notes by status. All counts are 0 when there are no notes.
         /// </summary>
@@ -103,5 +111,12 @@ namespace NotesManager.Services.Interfaces
         /// </summary>
         /// <param name="attachmentId">Id of the attachment.</param>
         public Task<ServiceResult<bool>> DeleteAttachmentAsync(int attachmentId);
+
+        /// <summary>
+        /// Deletes all attachment files of a note from file storage. The database records are not deleted.
+        /// </summary>
+        /// <param name="noteId">Id of the note.</param>
+        /// <returns>Succeeds even if some files could not be deleted; the message tells which case it was.</returns>
+        public Task<ServiceResult<bool>> DeleteAttachmentsAsync(int noteId);
     }
 }

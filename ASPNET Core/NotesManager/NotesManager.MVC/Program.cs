@@ -71,6 +71,9 @@ builder.Services.AddLogging(config =>
 
 builder.Logging.AddConsole();
 
+// Adds the HttpContextAccessor
+builder.Services.AddHttpContextAccessor();
+
 // Add the memory cache
 builder.Services.AddMemoryCache();
 

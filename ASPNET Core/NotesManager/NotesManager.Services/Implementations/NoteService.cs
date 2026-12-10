@@ -9,6 +9,8 @@ using NotesManager.Domain.Enums;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Note;
 using NotesManager.Services.Interfaces;
+using System.Net.Mime;
+using System.Threading.Tasks;
 
 namespace NotesManager.Services.Implementations
 {
@@ -275,9 +277,40 @@ namespace NotesManager.Services.Implementations
             {
                 return false;
             }
+
+            // Before deleting delete from the attachments
+            logger.LogInformation("Deleting all the attachments related to NoteId={NoteId} for Userid={UserId}", note.Id, currentUserService.UserId);
+            await DeleteAttachmentsAsync(note.Id);
+
             int noofrow = await noteRepository.DeleteAsync(id);
             logger.LogInformation("Deleted a Note with Id={Id} which affected Rows={Rows}", id, noofrow);
             return noofrow > 0;
+        }
+
+        /// <inheritdoc/>
+        public async Task<Attachment?> ExportNoteToMarkdown(int noteid)
+        {
+            Note? note = await noteRepository.GetById(currentUserService.UserId, noteid);
+            if (note == null)
+            {
+                logger.LogInformation("Note with Id={NoteId} not found for Userid={userid}", noteid, currentUserService.UserId);
+                return null;
+            }
+
+            string content = $"""
+                # {note.Title}
+
+                {note.Description}
+                """;
+
+            var memoryStream = new MemoryStream();
+            using var streamWriter = new StreamWriter(memoryStream, leaveOpen: true);
+            streamWriter.Write(content);
+            streamWriter.Flush();
+
+            memoryStream.Position = 0;
+
+            return new Attachment($"{note.Title.ToLower()}.md", NoteAttachmentType.MD, memoryStream, MediaTypeNames.Text.Markdown);
         }
         #endregion
 
@@ -511,7 +544,7 @@ namespace NotesManager.Services.Implementations
         /// <inheritdoc/>
         public async Task<ServiceResult<bool>> DeleteAttachmentAsync(int attachmentId)
         {
-            NoteAttachments? attachments = await noteRepository.GetAttachmentByIdAsync(currentUserService.UserId,attachmentId);
+            NoteAttachments? attachments = await noteRepository.GetAttachmentByIdAsync(currentUserService.UserId, attachmentId);
             if (attachments == null)
             {
                 logger.LogError("No Attachments found for Attachment Id={Id}", attachmentId);
@@ -537,6 +570,26 @@ namespace NotesManager.Services.Implementations
             return ServiceResult<bool>.Fail("Failed to delete the attachment");
         }
 
+        /// <inheritdoc/>
+        public async Task<ServiceResult<bool>> DeleteAttachmentsAsync(int noteId)
+        {
+            // Get all the attachments which are related to notes
+            List<NoteAttachments> attachments = await noteRepository.GetAttachmentsAsync(currentUserService.UserId, noteId);
+            if (attachments.Count == 0)
+            {
+                logger.LogInformation("No attachments found for NoteId={Noteid}", noteId);
+                return ServiceResult<bool>.Ok(true, "There was no attachments");
+            }
+
+            bool[] tasks = await Task.WhenAll(attachments.Select(files => fileUploadService.DeleteAsync(files.FilePath)));
+
+            if (tasks.Length == 0)
+            {
+                logger.LogWarning("Something weird happened when deleting the blob investigate for the attachments of NoteId={NoteId}", noteId);
+                return ServiceResult<bool>.Fail("Error Occured deleting the attachments");
+            }
+            return tasks.All(t => t == true) ? ServiceResult<bool>.Ok(true, "All blobs deleted successfully") : ServiceResult<bool>.Ok(true, "Some blobs not able to delete");
+        }
         #endregion
 
         #region Helper Methods

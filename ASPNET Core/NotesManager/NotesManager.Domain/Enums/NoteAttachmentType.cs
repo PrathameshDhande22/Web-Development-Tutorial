@@ -7,6 +7,8 @@
         /// <summary>JPG or JPEG image.</summary>
         JPG = 2,
         /// <summary>PNG image.</summary>
-        PNG = 3
+        PNG = 3,
+        /// <summary>Markdown document</summary>
+        MD = 4
     }
 }

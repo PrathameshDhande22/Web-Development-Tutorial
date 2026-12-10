@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using NotesManager.Services.Interfaces;
-using System.Net;
 
 namespace NotesManager.Services.Implementations
 {
