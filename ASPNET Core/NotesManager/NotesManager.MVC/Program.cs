@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using NotesManager.Data;
 using NotesManager.Data.Models;
 using NotesManager.Domain.Configurations;
+using NotesManager.Domain.Constants;
 using NotesManager.MVC.Filters;
 using NotesManager.MVC.ModelBinders;
 using NotesManager.MVC.RouteConstraints;
@@ -60,6 +61,18 @@ builder.Services.ConfigureApplicationCookie(options =>
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         return Task.CompletedTask;
     };
+});
+
+// Configuring the authorization policy
+builder.Services.AddAuthorization(configure =>
+{
+    // Add the new policy
+    configure.AddPolicy(PolicyNames.Export, policy =>
+    {
+        // Policy requires these claim with user role
+        policy.RequireClaim(ClaimNameTypes.Permission, ClaimValues.ExportNotes);
+        policy.RequireRole(RoleNames.User);
+    });
 });
 
 

@@ -247,7 +247,7 @@ namespace NotesManager.MVC.Controllers
         public async Task<IActionResult> New()
         {
             // Checking by Claim if user have the access to these claim
-            if (User.HasClaim(ClaimNameTypes.Permission, "CreateNote"))
+            if (User.HasClaim(ClaimNameTypes.Permission, ClaimValues.CreateNote))
             {
                 try
                 {
@@ -271,7 +271,7 @@ namespace NotesManager.MVC.Controllers
         public async Task<IActionResult> New([FromForm] CreateNote createNote)
         {
             // Checking the claim here also
-            if (!User.HasClaim(ClaimNameTypes.Permission, "CreateNote"))
+            if (!User.HasClaim(ClaimNameTypes.Permission, ClaimValues.CreateNote))
             {
                 // return forbid action result
                 return Forbid();

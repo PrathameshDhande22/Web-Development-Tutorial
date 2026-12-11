@@ -14,6 +14,7 @@ namespace NotesManager.Services.Interfaces
     /// <param name="stream">File data.</param>
     /// <param name="ContentType">MIME type of the file.</param>
     public record Attachment(string FileName, NoteAttachmentType Extension, Stream stream, string ContentType);
+    public record FileAttachment(string filename,string extension,Stream stream, string ContentType);
 
     public interface INoteService
     {

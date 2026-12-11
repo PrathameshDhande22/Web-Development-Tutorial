@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using NotesManager.Domain.Constants;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
@@ -111,6 +112,14 @@ namespace NotesManager.MVC.Controllers
             };
 
             return View("Index", viewmodel);
+        }
+
+        [HttpGet]
+        [Authorize(Policy = PolicyNames.Export)] // Specifying the policy name 
+        public IActionResult Export()
+        {
+            // TODO: Work on these to send the file via queue or accept and process later in the background
+            return Ok();
         }
 
         #region Private Helper Methods
