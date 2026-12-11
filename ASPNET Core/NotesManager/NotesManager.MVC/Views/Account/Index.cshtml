@@ -1,8 +1,13 @@
 ﻿@*Specifing the Strongly typed view using model directive*@
 @model AccountViewModel
 
+@*Injecting the services in the views only*@
+@inject IAuthorizationService authorizeService
+
 @{
     ViewData["Title"] = "Account";
+    // Adding the Authorization policy checking
+    bool canExport = (await authorizeService.AuthorizeAsync(User, PolicyNames.Export)).Succeeded;
 }
 
 <div class="mx-auto max-w-7xl flex-1 px-4 py-5 md:px-8 md:py-10">
@@ -34,25 +39,27 @@
             </div>
 
             <!--Your Data Section-->
-            <div class="grid gap-4 p-6 md:grid-cols-3 md:gap-8">
-                <div class="space-y-0.5">
-                    <h2 class="font-semibold">Your data</h2>
-                    <p class="text-sm text-stone-400 dark:text-gray-400">Your notes are saved in this browser, on this device.</p>
+            @if (canExport)
+            {
+                <div class="grid gap-4 p-6 md:grid-cols-3 md:gap-8">
+                    <div class="space-y-0.5">
+                        <h2 class="font-semibold">Your data</h2>
+                    </div>
+                    <div class="space-y-3 md:col-span-2">
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Save a backup copy of all your notes to your computer.</p>
+                        <button type="button" class="btn btn-sm shadow-none" id="download-data">
+                            <span class="loading loading-spinner loading-sm hidden"></span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" /></svg>
+                            <span>Download a backup</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="space-y-3 md:col-span-2">
-                    <p class="text-sm text-gray-500 dark:text-gray-400">Save a backup copy of all your notes to your computer.</p>
-                    <!--Not wired yet-->
-                    <button type="button" class="btn btn-sm shadow-none">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" /></svg>
-                        <span>Download a backup</span>
-                    </button>
-                </div>
-            </div>
+            }
         </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial"></partial>
-    <script src="~/js/account.js" asp-append-version="true"></script>
-}
+        <script src="~/js/account.js" asp-append-version="true"></script>
+    }
