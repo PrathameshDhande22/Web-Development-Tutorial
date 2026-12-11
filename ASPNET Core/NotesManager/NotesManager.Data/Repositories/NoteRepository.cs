@@ -26,7 +26,7 @@ namespace NotesManager.Data.Repositories
         /// <param name="status">Filter by status. Null means all.</param>
         /// <param name="Search">Text to find in the title or description.</param>
         /// <returns>The page of notes with the paging details.</returns>
-        public async Task<PaginatedResponse<Note>> GetAsync(int userid, int Page = 1, int? CategoryId = null, NoteStatus? status = null, string? Search = null)
+        public async Task<PaginatedResponse<Note>> GetAsync(int userid, int Page = 1, int? CategoryId = null, NoteStatus? status = null, string? Search = null, int PageSize = NoteConstants.PageSize)
         {
             var notes = dbContext.Notes
                          .AsNoTracking()
@@ -62,7 +62,7 @@ namespace NotesManager.Data.Repositories
             };
 
             // Apply pagination
-            notes = notes.Skip((Page - 1) * NoteConstants.PageSize).Take(NoteConstants.PageSize);
+            notes = notes.Skip((Page - 1) * PageSize).Take(PageSize);
 
             paginatedResponse.Data = await notes.ToListAsync();
 

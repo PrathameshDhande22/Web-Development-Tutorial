@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using CsvHelper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using NotesManager.Data.Interfaces;
 using NotesManager.Data.Models;
@@ -589,6 +590,30 @@ namespace NotesManager.Services.Implementations
             }
             return tasks.All(t => t == true) ? ServiceResult<bool>.Ok(true, "All blobs deleted successfully") : ServiceResult<bool>.Ok(true, "Some blobs not able to delete");
         }
+        #endregion
+
+        #region Exports 
+        public async Task<ServiceResult<FileAttachment>> ExportUserNotesAsync()
+        {
+            // Get all the notes which belongs to the user
+            PaginatedResponse<Note> response = await noteRepository.GetAsync(currentUserService.UserId, 1, PageSize: int.MaxValue);
+
+            if (response.TotalItems == 0)
+            {
+                logger.LogInformation("There are no notes which are need to be exported skipping the export for UserId={Userid}", currentUserService.UserId);
+                return ServiceResult<FileAttachment>.Fail("There are no Notes present for these user");
+            }
+
+            using MemoryStream stream = new MemoryStream();
+            using var csvWriter = CsvWriter.Create(stream, leaveOpen: true);
+            foreach(Note note in response.Data)
+            {
+                csvWriter.Write
+            }
+
+
+        }
+
         #endregion
 
         #region Helper Methods
