@@ -606,10 +606,20 @@ namespace NotesManager.Services.Implementations
 
             using MemoryStream stream = new MemoryStream();
             using var csvWriter = CsvWriter.Create(stream, leaveOpen: true);
-            foreach(Note note in response.Data)
+
+            var notes = response.Data.Select(n => new
             {
-                csvWriter.Write
-            }
+                Id = n.Id,
+                Title = n.Title,
+                Description = n.Description,
+                Category = n.Category.Name,
+                Status = Enum.GetName<NoteStatus>(n.Status),
+                CreatedAt = n.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss tt"),
+                Pinned = n.Pinned
+            }).ToAsyncEnumerable();
+
+            await csvWriter.WriteRecordsAsync(notes);
+
 
 
         }
