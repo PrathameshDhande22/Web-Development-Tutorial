@@ -90,9 +90,12 @@
             <p class="text-sm text-stone-500 dark:text-gray-300">
                 Make a shopping list, plan a trip or jot down an idea. Every change is saved.
             </p>
-            <a class="btn btn-sm btn-primary mt-2" asp-action="New" asp-controller="Notes">
-                Create a note
-            </a>
+            @if (User.HasClaim(ClaimNameTypes.Permission, "CreateNote"))
+            {
+                <a class="btn btn-sm btn-primary mt-2" asp-action="New" asp-controller="Notes">
+                    Create a note
+                </a>
+            }
         </div>
     }
     else

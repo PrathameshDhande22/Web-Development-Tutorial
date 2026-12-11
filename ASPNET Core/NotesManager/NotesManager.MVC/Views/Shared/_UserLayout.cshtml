@@ -3,7 +3,7 @@
     Layout = "_BaseLayout";
     string userEmail = User.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
     string userFullname = User.FindFirstValue(ClaimNameTypes.FullName) ?? string.Empty;
-    string? Initial = string.Concat(userFullname.Split(new[] { ' ' },2, StringSplitOptions.RemoveEmptyEntries).Select(s => char.ToUpper(s[0])));
+    string? Initial = string.Concat(userFullname.Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries).Select(s => char.ToUpper(s[0])));
 }
 
 @section Seo {
@@ -82,10 +82,14 @@
             <!--New note button-->
             @if (User.IsInRole(RoleNames.User))
             {
-                <a asp-action="New" asp-controller="Notes" class="btn btn-primary btn-sm mr-2 hidden rounded-md shadow-none md:inline-flex">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
-                    <span>New note</span>
-                </a>
+                <!--Checking the Claims-->
+                @if(User.HasClaim(ClaimNameTypes.Permission, "CreateNote"))
+                {
+                    <a asp-action="New" asp-controller="Notes" class="btn btn-primary btn-sm mr-2 hidden rounded-md shadow-none md:inline-flex">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+                        <span>New note</span>
+                    </a>
+                }
             }
             <!--Dark theme toggle-->
             <button id="theme-toggle" class="btn btn-ghost btn-sm btn-square text-sm text-black dark:text-gray-300" aria-label="Toggle theme">
@@ -152,12 +156,16 @@
                             <span>Notes</span>
                         </a>
                     </li>
-                    <li>
-                        <a asp-action="New" asp-controller="Notes" class="header-link text-base" active-controller="Notes" active-class="header-link-active" active-actions="New">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
-                            <span>New note</span>
-                        </a>
-                    </li>
+                    <!--Checking the Claims in the View-->
+                    @if (User.HasClaim(ClaimNameTypes.Permission, "CreateNote"))
+                    {
+                        <li>
+                            <a asp-action="New" asp-controller="Notes" class="header-link text-base" active-controller="Notes" active-class="header-link-active" active-actions="New">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+                                <span>New note</span>
+                            </a>
+                        </li>
+                    }
                 }
                 <!--Admin Role Menu-->
                 @if (User.IsInRole(RoleNames.Admin))
