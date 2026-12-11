@@ -246,18 +246,23 @@ namespace NotesManager.MVC.Controllers
         [HttpGet]
         public async Task<IActionResult> New()
         {
-            try
+            // Checking by Claim if user have the access to these claim
+            if (User.HasClaim(ClaimNameTypes.Permission, "CreateNote"))
             {
-                // Calling the service layer interface over here
-                ViewBag.Categories = await categoryService.GetCategoriesAsync();
+                try
+                {
+                    // Calling the service layer interface over here
+                    ViewBag.Categories = await categoryService.GetCategoriesAsync();
 
-                return View(new CreateNote());
+                    return View(new CreateNote());
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error Occurred");
+                    return RedirectToAction("Error", "Home");
+                }
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error Occurred");
-                return RedirectToAction("Error", "Home");
-            }
+            return Forbid();
         }
 
         // Action method with post only for FromForm attribute
@@ -265,6 +270,13 @@ namespace NotesManager.MVC.Controllers
         [ValidateAntiForgeryToken] // Validate the antiforgery token
         public async Task<IActionResult> New([FromForm] CreateNote createNote)
         {
+            // Checking the claim here also
+            if (!User.HasClaim(ClaimNameTypes.Permission, "CreateNote"))
+            {
+                // return forbid action result
+                return Forbid();
+            }
+
             int currentUserId = GetCurrentUserId();
             try
             {

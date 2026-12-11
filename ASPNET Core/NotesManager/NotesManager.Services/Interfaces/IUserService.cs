@@ -1,4 +1,5 @@
-﻿using NotesManager.Domain.DTO.User;
+﻿using Microsoft.AspNetCore.Identity;
+using NotesManager.Domain.DTO.User;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Admin;
@@ -17,7 +18,7 @@ namespace NotesManager.Services.Interfaces
         /// </summary>
         /// <param name="id">Id of the user.</param>
         /// <returns>The user, or null if not found.</returns>
-        public Task<UserDTO?> GetUserByIdAsync(int id);
+        public Task<UserClaimsDTO?> GetUserByIdAsync(int id);
         /// <summary>
         /// Adds or removes a role for a user. The user is signed out everywhere so the change applies.
         /// </summary>
@@ -37,5 +38,7 @@ namespace NotesManager.Services.Interfaces
         /// <param name="accountUpdate">New account details.</param>
         /// <returns>The result, or null if the user is not found. It fails if the ids do not match.</returns>
         public Task<ServiceResult<bool>?> UpdateAsync(int userid, AccountUpdate accountUpdate);
+
+        public Task<IdentityResult> ToggleClaimAsync(int userId, string ClaimType, string claimValue);
     }
 }

@@ -1,4 +1,4 @@
-﻿@model UserDTO
+﻿@model UserClaimsDTO
 
 @{
     ViewData["Title"] = "User Details";
@@ -13,6 +13,10 @@
         (Role: RoleEnum.Admin, Name: "Admin", Description: "Can manage users, roles and the shared category list."),
         (Role: RoleEnum.User, Name: "User", Description: "Can create and manage their own notes and attachments.")
     };
+
+    var claims = ViewBag.Claims;
+
+    bool hasClaim(string type, string value) => Model.Claims.Any(c => c.Type == type && c.Value == value);
 }
 
 <div class="mx-auto max-w-7xl flex-1 px-4 py-8 md:px-8 md:py-10">
@@ -59,7 +63,7 @@
                 <div class="mt-5 space-y-4">
                     @foreach (var role in roles)
                     {
-                        <!--Role Toggle (data attributes are used by userdetails.js)-->
+                        <!--Role Toggle-->
                         <label class="flex cursor-pointer items-start gap-3">
                             <input type="checkbox" class="toggle role-toggle mt-0.5"
                                    checked="@Model.Roles.Contains(role.Name)"
@@ -73,11 +77,56 @@
                     }
                 </div>
             </div>
+
+            <!--Claims Section-->
+            <div class="border-t border-gray-200 p-6 dark:border-gray-700">
+                <h3 class="text-sm font-semibold">Claims</h3>
+                <p class="mt-1 text-sm text-stone-400">Claim changes sign the user out so the new permissions apply immediately.</p>
+
+                <div class="mt-5 space-y-4">
+                    @foreach (var claim in claims)
+                    {
+                        <!--Claim Toggle-->
+                        <label class="flex cursor-pointer items-start gap-3">
+                            <input type="checkbox" class="toggle claim-toggle mt-0.5"
+                                   checked="@hasClaim(claim.Type, claim.Value)"
+                                   data-claim-type="@claim.Type"
+                                   data-claim-value="@claim.Value"
+                                   data-claim-name="@claim.Name" />
+                            <span>
+                                <span class="block text-sm font-medium">@claim.Name</span>
+                                <span class="block text-sm text-stone-400">@claim.Description</span>
+                            </span>
+                        </label>
+                    }
+                </div>
+            </div>
         </div>
 
         <p class="mt-6 text-sm text-stone-400">Note contents and attachments are private to their owner and are not shown to administrators.</p>
     </div>
 </div>
+
+<!--Confirm Claim Change Dialog-->
+<dialog id="claim_dialog" class="modal" data-user-id="@Model.Id" data-user-name="@Model.FullName" data-url="@Url.Action("ToggleClaim", "Admin")">
+    <div class="modal-box">
+        <h3 class="text-lg font-semibold" id="claim-dialog-title"></h3>
+        <p class="pt-2 text-sm text-stone-500 dark:text-gray-400" id="claim-dialog-message"></p>
+        <div class="modal-action">
+            <form method="dialog">
+                <button class="btn btn-ghost">Cancel</button>
+            </form>
+            <button type="button" id="confirm-claim-change" class="btn">
+                <span class="loading loading-spinner loading-sm hidden"></span>
+                <span id="confirm-claim-text" class="text-white"></span>
+            </button>
+        </div>
+    </div>
+    <!--Clicking outside the dialog closes it-->
+    <form method="dialog" class="modal-backdrop">
+        <button>close</button>
+    </form>
+</dialog>
 
 <!--Confirm Role Change Dialog-->
 <dialog id="role_dialog" class="modal" data-user-id="@Model.Id" data-user-name="@Model.FullName" data-url="@Url.Action("AssignRoles", "Admin")">

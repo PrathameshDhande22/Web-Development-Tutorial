@@ -6,6 +6,7 @@ using NotesManager.Domain.Constants;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Auth;
 using NotesManager.Services.Interfaces;
+using System.Security.Claims;
 
 namespace NotesManager.Services.Implementations
 {
@@ -76,8 +77,16 @@ namespace NotesManager.Services.Implementations
                 return roleResult;
             }
 
-            await SendEmailVerificationAsync(newUser);
+            // Assign the claim to the user role
+            Claim createNoteClaim = new Claim(ClaimNameTypes.Permission, "CreateNote");
+            IdentityResult claimAddResult = await userManager.AddClaimAsync(newUser, createNoteClaim);
+            if (!claimAddResult.Succeeded)
+            {
+                logger.LogInformation("Failed to add the CreateNote claim to the User={UserId} Errors={Errors}", user.Id, claimAddResult.Errors);
+                return claimAddResult;
+            }
 
+            await SendEmailVerificationAsync(newUser);
             return result;
         }
 

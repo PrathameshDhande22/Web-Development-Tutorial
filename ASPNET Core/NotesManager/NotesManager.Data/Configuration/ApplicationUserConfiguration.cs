@@ -20,6 +20,10 @@ namespace NotesManager.Data.Configuration
                     .WithOne()
                     .HasForeignKey(n => n.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasMany(u => u.Claims)
+                .WithOne()
+                .HasForeignKey(c => c.UserId);
         }
     }
 }

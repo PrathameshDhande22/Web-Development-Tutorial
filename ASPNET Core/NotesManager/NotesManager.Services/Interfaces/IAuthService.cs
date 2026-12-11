@@ -58,6 +58,5 @@ namespace NotesManager.Services.Interfaces
         /// <param name="changePassword">Current, new and confirm passwords.</param>
         /// <returns>The result, or null if the user is not found.</returns>
         public Task<IdentityResult?> ChangePasswordAsync(int userid, ChangePasswordModel changePassword);
-
     }
 }

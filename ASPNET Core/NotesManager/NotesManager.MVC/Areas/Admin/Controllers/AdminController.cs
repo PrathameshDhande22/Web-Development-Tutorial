@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using NotesManager.Domain.DTO.Category;
 using NotesManager.Domain.DTO.User;
@@ -176,11 +177,17 @@ namespace NotesManager.MVC.Controllers
         [HttpGet]
         public async Task<IActionResult> UserDetails(int id)
         {
-            UserDTO? user = await userService.GetUserByIdAsync(id);
+            UserClaimsDTO? user = await userService.GetUserByIdAsync(id);
             if (user == null)
             {
                 return NotFound();
             }
+
+            // Claims that can be toggled for the user
+            ViewBag.Claims = new[]
+            {
+                new { Type = "Permission", Value = "CreateNote", Name = "Create Note", Description = "Can create new notes." }
+            };
 
             return View("UserDetails", user);
         }
@@ -206,6 +213,28 @@ namespace NotesManager.MVC.Controllers
             {
                 return Ok(result);
             }
+        }
+
+        [HttpPost]
+        [ServiceFilter<ApiExceptionFilter>]
+        public async Task<IActionResult> ToggleClaim([FromBody] UserClaimAssign userClaimAssign)
+        {
+            if (!ModelState.IsValid)
+            {
+                return ValidationProblem(ModelState);
+            }
+
+            IdentityResult claimResult = await userService.ToggleClaimAsync(userClaimAssign.Id, userClaimAssign.ClaimType, userClaimAssign.ClaimValue);
+
+            if (claimResult.Succeeded)
+            {
+                return Ok(new
+                {
+                    message = "Claim toggle sucessfully",
+                    status = true
+                });
+            }
+            return BadRequest(claimResult.Errors);
         }
         #endregion
     }

@@ -68,13 +68,19 @@ namespace NotesManager.Data.Repositories
         /// </summary>
         /// <param name="id">Id of the user.</param>
         /// <returns>The user, or null if not found.</returns>
-        public Task<ApplicationUser?> GetByIdAsync(int id)
+        public Task<ApplicationUser?> GetByIdAsync(int id, bool includeClaims = false)
         {
-            return dbContext.Users
-                .AsNoTracking()
-                .Include(u => u.UserRoles)
+            var query = dbContext.Users
+                .AsNoTracking();
+
+            if (includeClaims)
+            {
+                query = query.Include(u => u.Claims);
+            }
+
+            return query.Include(u => u.UserRoles)
                     .ThenInclude(ur => ur.Role)
-                .FirstOrDefaultAsync(u => u.Id == id);
+                    .SingleOrDefaultAsync(u => u.Id == id);
         }
     }
 }

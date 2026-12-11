@@ -9,6 +9,7 @@ using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Admin;
 using NotesManager.Services.Interfaces;
+using System.Security.Claims;
 
 namespace NotesManager.Services.Implementations
 {
@@ -55,15 +56,15 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<UserDTO?> GetUserByIdAsync(int id)
+        public async Task<UserClaimsDTO?> GetUserByIdAsync(int id)
         {
-            ApplicationUser? user = await userRepository.GetByIdAsync(id);
+            ApplicationUser? user = await userRepository.GetByIdAsync(id, true);
             if (user == null)
             {
                 logger.LogInformation("User with ID {UserId} not found.", id);
                 return null;
             }
-            return new UserDTO
+            return new UserClaimsDTO
             {
                 Id = user.Id,
                 Email = user.Email!,
@@ -72,7 +73,8 @@ namespace NotesManager.Services.Implementations
                 FullName = user.FullName,
                 Roles = user.UserRoles.Select(r => r.Role.Name!).ToList(),
                 NotesCount = await noteRepository.GetNotesCountAsync(user.Id),
-                AttachmentCount = await noteRepository.GetAttachmentsCountByUserAsync(user.Id)
+                AttachmentCount = await noteRepository.GetAttachmentsCountByUserAsync(user.Id),
+                Claims = user.Claims.Select(c => c.ToClaim()).ToList()
             };
         }
 
@@ -138,6 +140,53 @@ namespace NotesManager.Services.Implementations
                 }
                 return ServiceResult<bool>.Ok(true, "Role Removed Successfully");
             }
+        }
+
+        /// <inheritdoc/>
+        public async Task<IdentityResult> ToggleClaimAsync(int userId, string ClaimType, string claimValue)
+        {
+            // Check the Claims must be from the Provided only
+            string[] validClaimType = [ClaimType];
+            string[] validClaimValue = ["CreateNote"];
+            if (validClaimType.Contains(ClaimType) && validClaimValue.Contains(claimValue))
+            {
+                logger.LogInformation("Valid ClaimType={Type} and ClaimValue={Value} Provided", ClaimType, claimValue);
+
+                ApplicationUser? user = await userManager.FindByIdAsync(userId.ToString());
+                if (user == null)
+                {
+                    logger.LogInformation("User with UserId={userId} not found when toggling the claim", userId);
+                    return IdentityResult.Failed(new IdentityError() { Description = "No User found with these Id" });
+                }
+
+                // Get all the claims
+                IList<Claim> claims = await userManager.GetClaimsAsync(user);
+
+                bool claimExists = (claims.Any(c => c.Type == ClaimType && c.Value == claimValue));
+
+                if (claimExists)
+                {
+
+                    logger.LogInformation("The ClaimType={ClaimType} with ClaimValue={ClaimValue} already exists so need to remove these claim", ClaimType, claimValue);
+                }
+                else
+                {
+                    logger.LogInformation("Claims adding for the UserId={UserId}, ClaimType={ClaimType} and for Claim={ClaimValue}", user.Id, ClaimType, claimValue);
+                }
+
+                Claim claim = new Claim(ClaimType, claimValue);
+
+                IdentityResult claimResult = claimExists ? await userManager.RemoveClaimAsync(user, claim) : await userManager.AddClaimAsync(user, claim);
+
+                await userManager.UpdateSecurityStampAsync(user);
+                return claimResult;
+            }
+
+            return IdentityResult.Failed(new IdentityError()
+            {
+                Code = "ClaimMismatch",
+                Description = "Provided Claims are not valid with application"
+            });
         }
 
         /// <inheritdoc/>
