@@ -63,6 +63,12 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// Configuring the Security stamp options
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.FromMinutes(5);
+});
+
 // Configuring the authorization policy
 builder.Services.AddAuthorization(configure =>
 {
