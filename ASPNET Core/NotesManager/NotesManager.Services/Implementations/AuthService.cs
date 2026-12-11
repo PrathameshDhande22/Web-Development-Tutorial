@@ -79,10 +79,11 @@ namespace NotesManager.Services.Implementations
 
             // Assign the claim to the user role
             Claim createNoteClaim = new Claim(ClaimNameTypes.Permission, ClaimValues.CreateNote);
-            IdentityResult claimAddResult = await userManager.AddClaimAsync(newUser, createNoteClaim);
+            Claim exportNoteClaim = new Claim(ClaimNameTypes.Permission, ClaimValues.ExportNotes);
+            IdentityResult claimAddResult = await userManager.AddClaimsAsync(newUser, [createNoteClaim, exportNoteClaim]);
             if (!claimAddResult.Succeeded)
             {
-                logger.LogInformation("Failed to add the CreateNote claim to the User={UserId} Errors={Errors}", user.Id, claimAddResult.Errors);
+                logger.LogInformation("Failed to add the CreateNote claim to the User={UserId} Errors={Errors}", newUser.Id, claimAddResult.Errors);
                 return claimAddResult;
             }
 

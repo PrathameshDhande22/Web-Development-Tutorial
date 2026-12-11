@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.Models.Account;
+using NotesManager.MVC.Filters;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
 using System.Security.Claims;
@@ -15,12 +16,14 @@ namespace NotesManager.MVC.Controllers
         private readonly ILogger<AccountController> logger;
         private readonly IUserService userService;
         private readonly IAuthService authService;
+        private readonly INoteService noteService;
 
-        public AccountController(ILogger<AccountController> logger, IUserService userService, IAuthService authService)
+        public AccountController(ILogger<AccountController> logger, IUserService userService, IAuthService authService, INoteService noteService)
         {
             this.logger = logger;
             this.userService = userService;
             this.authService = authService;
+            this.noteService = noteService;
         }
 
         [HttpGet]
@@ -115,11 +118,30 @@ namespace NotesManager.MVC.Controllers
         }
 
         [HttpGet]
+        [TypeFilter<ApiExceptionFilter>]
         [Authorize(Policy = PolicyNames.Export)] // Specifying the policy name 
-        public IActionResult Export()
+        public async Task<IActionResult> Export()
         {
             // TODO: Work on these to send the file via queue or accept and process later in the background
-            return Ok();
+            ServiceResult<FileAttachment> fileresult = await noteService.ExportUserNotesAsync();
+            if (fileresult.ErrorOccured)
+            {
+                return BadRequest(new
+                {
+                    message = fileresult.Message,
+                    status = false
+                });
+            }
+            else if (fileresult.Success)
+            {
+                fileresult.Data.stream.Position = 0;
+                return File(fileresult.Data!.stream, fileresult.Data!.ContentType, fileresult.Data.filename);
+            }
+            return BadRequest(new
+            {
+                message = fileresult.Message,
+                status = false
+            });
         }
 
         #region Private Helper Methods

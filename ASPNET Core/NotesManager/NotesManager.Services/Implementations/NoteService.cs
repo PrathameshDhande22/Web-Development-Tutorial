@@ -604,24 +604,24 @@ namespace NotesManager.Services.Implementations
                 return ServiceResult<FileAttachment>.Fail("There are no Notes present for these user");
             }
 
-            using MemoryStream stream = new MemoryStream();
+            MemoryStream stream = new MemoryStream();
             using var csvWriter = CsvWriter.Create(stream, leaveOpen: true);
 
-            var notes = response.Data.Select(n => new
+            csvWriter.WriteHeader("Id", "Title", "Description", "Category", "Status", "CreatedAt", "Pinned");
+
+            foreach (Note note in response.Data)
             {
-                Id = n.Id,
-                Title = n.Title,
-                Description = n.Description,
-                Category = n.Category.Name,
-                Status = Enum.GetName<NoteStatus>(n.Status),
-                CreatedAt = n.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss tt"),
-                Pinned = n.Pinned
-            }).ToAsyncEnumerable();
+                csvWriter.WriteField(note.Id);
+                csvWriter.WriteField(note.Title);
+                csvWriter.WriteField(note.Description);
+                csvWriter.WriteField(note.Category.Name);
+                csvWriter.WriteField(Enum.GetName<NoteStatus>(note.Status));
+                csvWriter.WriteField(note.CreatedAt);
+                csvWriter.WriteField(note.Pinned);
+                csvWriter.EndRecord();
+            }
 
-            await csvWriter.WriteRecordsAsync(notes);
-
-
-
+            return ServiceResult<FileAttachment>.Ok(new FileAttachment("notes.csv", ".csv", stream, MediaTypeNames.Text.Csv), "File generated successfully");
         }
 
         #endregion

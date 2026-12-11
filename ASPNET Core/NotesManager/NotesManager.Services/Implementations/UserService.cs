@@ -146,8 +146,8 @@ namespace NotesManager.Services.Implementations
         public async Task<IdentityResult> ToggleClaimAsync(int userId, string ClaimType, string claimValue)
         {
             // Check the Claims must be from the Provided only
-            string[] validClaimType = [ClaimType];
-            string[] validClaimValue = ["CreateNote"];
+            string[] validClaimType = [ClaimNameTypes.Permission];
+            string[] validClaimValue = [ClaimValues.CreateNote, ClaimValues.ExportNotes];
             if (validClaimType.Contains(ClaimType) && validClaimValue.Contains(claimValue))
             {
                 logger.LogInformation("Valid ClaimType={Type} and ClaimValue={Value} Provided", ClaimType, claimValue);
@@ -182,6 +182,7 @@ namespace NotesManager.Services.Implementations
                 return claimResult;
             }
 
+            logger.LogInformation("Incorrect Claims provided");
             return IdentityResult.Failed(new IdentityError()
             {
                 Code = "ClaimMismatch",

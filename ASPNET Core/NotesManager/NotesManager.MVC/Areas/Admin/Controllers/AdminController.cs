@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using NotesManager.Domain.Constants;
 using NotesManager.Domain.DTO.Category;
 using NotesManager.Domain.DTO.User;
 using NotesManager.Domain.Models;
@@ -186,7 +187,8 @@ namespace NotesManager.MVC.Controllers
             // Claims that can be toggled for the user
             ViewBag.Claims = new[]
             {
-                new { Type = "Permission", Value = "CreateNote", Name = "Create Note", Description = "Can create new notes." }
+                new { Type = "Permission", Value = "CreateNote", Name = "Create Note", Description = "Can create new notes." },
+                new {Type="Permission",Value=ClaimValues.ExportNotes,Name="Export notes",Description="Able to export notes to csv"}
             };
 
             return View("UserDetails", user);

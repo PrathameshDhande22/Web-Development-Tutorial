@@ -43,6 +43,8 @@ namespace NotesManager.Services.Interfaces
         /// <returns>The file ready to download, or null if the note is not found.</returns>
         public Task<Attachment?> ExportNoteToMarkdown(int noteid);
 
+        public Task<ServiceResult<FileAttachment>> ExportUserNotesAsync();
+
         /// <summary>
         /// Counts notes by status. All counts are 0 when there are no notes.
         /// </summary>
