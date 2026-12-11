@@ -78,7 +78,7 @@ namespace NotesManager.Services.Implementations
             }
 
             // Assign the claim to the user role
-            Claim createNoteClaim = new Claim(ClaimNameTypes.Permission, "CreateNote");
+            Claim createNoteClaim = new Claim(ClaimNameTypes.Permission, ClaimValues.CreateNote);
             IdentityResult claimAddResult = await userManager.AddClaimAsync(newUser, createNoteClaim);
             if (!claimAddResult.Succeeded)
             {

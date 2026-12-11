@@ -47,7 +47,7 @@
                 <div class="mt-6 rounded-lg border border-gray-200 p-10 text-center text-sm text-gray-400">
                     <p>
                         No notes yet.
-                        @if (User.HasClaim(ClaimNameTypes.Permission, "CreateNote"))
+                        @if (User.HasClaim(ClaimNameTypes.Permission, ClaimValues.CreateNote))
                         {
                             <a class="link link-hover underline" asp-action="New" asp-controller="Notes">Write your first note</a>
                         }
