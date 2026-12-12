@@ -89,6 +89,7 @@ namespace NotesManager.MVC.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [RedirectAuthenticatedUser]
+        [ValidateReCaptchaToken]
         public async Task<IActionResult> Register(RegisterUser registeruser)
         {
             // using the Validator by injected

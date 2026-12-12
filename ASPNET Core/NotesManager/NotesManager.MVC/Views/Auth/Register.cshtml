@@ -14,6 +14,7 @@
     <meta property="og:title" content="Create a free account - NoteWell" />
     <meta property="og:description" content="Sign up for free and keep your notes, checklists and documents in one tidy place." />
     <meta property="og:url" content="@pageUrl" />
+    <link rel="preconnect" href="https://challenges.cloudflare.com" />
 }
 
 <div class="grid w-full flex-1 place-items-center px-4 py-16 md:px-8">
@@ -70,8 +71,10 @@
                     <input asp-for="ConfirmPassword" type="password" class="input w-full" />
                     <span asp-validation-for="ConfirmPassword" class="inline-block text-sm text-error"></span>
                 </div>
+                <!--ReCaptcha-->
+                <recaptcha action="Register" on-callback="OnChallengeCallback" />
                 <!--Submit Form Button-->
-                <button class="btn btn-primary btn-block mb-0 w-full" type="submit">
+                <button class="btn btn-primary btn-block mb-0 w-full" disabled type="submit" id="register-btn">
                     Create account
                 </button>
             </form>
@@ -85,6 +88,9 @@
 </div>
 
 @section Scripts {
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+            async
+            defer></script>
     <partial name="_ValidationScriptsPartial"></partial>
         <script src="~/js/password-hints.js" asp-append-version="true"></script>
         <script src="~/js/register.js" asp-append-version="true"></script>

@@ -1,4 +1,8 @@
-﻿$(function () {
+﻿function OnChallengeCallback(token) {
+    $("#register-btn").attr("disabled", false);
+}
+
+$(function () {
     const $form = $("#register-form");
     const $fullName = $("#FullName");
     const $email = $("#Email");
