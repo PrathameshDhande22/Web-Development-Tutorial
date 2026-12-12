@@ -40,6 +40,7 @@ namespace NotesManager.MVC.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [RedirectAuthenticatedUser]
+        [ValidateReCaptchaToken] // Custom Async Filter
         public async Task<IActionResult> Login(LoginUser loginUser)
         {
             if (ModelState.IsValid)

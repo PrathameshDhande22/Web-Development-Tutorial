@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using NotesManager.Data.Models;
+using NotesManager.Domain.Configurations;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Auth;
@@ -259,6 +261,5 @@ namespace NotesManager.Services.Implementations
 
             return await userManager.ChangePasswordAsync(user, changePassword.CurrentPassword, changePassword.NewPassword);
         }
-
     }
 }
