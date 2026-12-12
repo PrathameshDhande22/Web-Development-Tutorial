@@ -80,6 +80,9 @@ builder.Services.AddAuthentication()
 
         // Customize the Callback Path
         options.CallbackPath = new PathString("/auth/google-callback");
+
+        // Save the Access tokens and Referesh tokens
+        options.SaveTokens = true;
     });
 
 // Configuring the authorization policy

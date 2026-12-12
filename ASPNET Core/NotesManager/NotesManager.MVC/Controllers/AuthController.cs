@@ -196,7 +196,7 @@ namespace NotesManager.MVC.Controllers
             string? redirectUrl = Url.Action("ExternalLoginCallback", nameof(AuthController), new { ReturnUrl = returnUrl });
 
             var properties = _authService.ConfigureExternalLogin(provider, returnUrl ?? string.Empty);
-            return Challenge(properties);
+            return Challenge(properties, provider);
         }
 
         [HttpGet]
