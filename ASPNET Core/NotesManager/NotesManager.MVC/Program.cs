@@ -70,6 +70,18 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.FromMinutes(5);
 });
 
+// Configuring the External Login Provider works as the Oauth Client
+builder.Services.AddAuthentication()
+    .AddGoogle(options =>
+    {
+        // Providing the Google client id and client secret
+        options.ClientId = builder.Configuration["Google:ClientId"] ?? string.Empty;
+        options.ClientSecret = builder.Configuration["Google:ClientSecret"] ?? string.Empty;
+
+        // Customize the Callback Path
+        options.CallbackPath = new PathString("/auth/google-callback");
+    });
+
 // Configuring the authorization policy
 builder.Services.AddAuthorization(configure =>
 {

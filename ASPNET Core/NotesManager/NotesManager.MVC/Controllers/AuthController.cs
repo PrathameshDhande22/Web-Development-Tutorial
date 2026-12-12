@@ -188,5 +188,25 @@ namespace NotesManager.MVC.Controllers
             return RedirectToAction("Index", "Home");
         }
         #endregion
+
+        #region External Login
+        [HttpPost]
+        public IActionResult ExternalLogin(string provider, string? returnUrl = null)
+        {
+            string? redirectUrl = Url.Action("ExternalLoginCallback", nameof(AuthController), new { ReturnUrl = returnUrl });
+
+            var properties = _authService.ConfigureExternalLogin(provider, returnUrl ?? string.Empty);
+            return Challenge(properties);
+        }
+
+        [HttpGet]
+        public IActionResult ExternalLoginCallback(string returnUrl = "/", string? remoteError = null)
+        {
+
+        }
+
+
+
+        #endregion
     }
 }
