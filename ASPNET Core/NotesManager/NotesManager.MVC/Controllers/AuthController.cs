@@ -40,6 +40,7 @@ namespace NotesManager.MVC.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [RedirectAuthenticatedUser]
+        [ValidateReCaptchaToken] // Custom Async Filter
         public async Task<IActionResult> Login(LoginUser loginUser)
         {
             if (ModelState.IsValid)
@@ -88,6 +89,7 @@ namespace NotesManager.MVC.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [RedirectAuthenticatedUser]
+        [ValidateReCaptchaToken]
         public async Task<IActionResult> Register(RegisterUser registeruser)
         {
             // using the Validator by injected
@@ -185,6 +187,26 @@ namespace NotesManager.MVC.Controllers
             await _authService.SignOutAsync();
             return RedirectToAction("Index", "Home");
         }
+        #endregion
+
+        #region External Login
+        [HttpPost]
+        public IActionResult ExternalLogin(string provider, string? returnUrl = null)
+        {
+            string? redirectUrl = Url.Action("ExternalLoginCallback", nameof(AuthController), new { ReturnUrl = returnUrl });
+
+            var properties = _authService.ConfigureExternalLogin(provider, returnUrl ?? string.Empty);
+            return Challenge(properties);
+        }
+
+        [HttpGet]
+        public IActionResult ExternalLoginCallback(string returnUrl = "/", string? remoteError = null)
+        {
+
+        }
+
+
+
         #endregion
     }
 }

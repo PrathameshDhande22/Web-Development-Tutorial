@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
 using NotesManager.Data.Models;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Auth;
@@ -58,5 +59,7 @@ namespace NotesManager.Services.Interfaces
         /// <param name="changePassword">Current, new and confirm passwords.</param>
         /// <returns>The result, or null if the user is not found.</returns>
         public Task<IdentityResult?> ChangePasswordAsync(int userid, ChangePasswordModel changePassword);
+
+        public AuthenticationProperties ConfigureExternalLogin(string Provider, string ReturnUrl);
     }
 }

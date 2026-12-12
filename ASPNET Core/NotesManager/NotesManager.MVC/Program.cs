@@ -7,6 +7,7 @@ using NotesManager.MVC.Filters;
 using NotesManager.MVC.ModelBinders;
 using NotesManager.MVC.RouteConstraints;
 using NotesManager.Services;
+using NotesManager.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -69,6 +70,18 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.FromMinutes(5);
 });
 
+// Configuring the External Login Provider works as the Oauth Client
+builder.Services.AddAuthentication()
+    .AddGoogle(options =>
+    {
+        // Providing the Google client id and client secret
+        options.ClientId = builder.Configuration["Google:ClientId"] ?? string.Empty;
+        options.ClientSecret = builder.Configuration["Google:ClientSecret"] ?? string.Empty;
+
+        // Customize the Callback Path
+        options.CallbackPath = new PathString("/auth/google-callback");
+    });
+
 // Configuring the authorization policy
 builder.Services.AddAuthorization(configure =>
 {
@@ -80,7 +93,6 @@ builder.Services.AddAuthorization(configure =>
         policy.RequireRole(RoleNames.User);
     });
 });
-
 
 // Adds the Logging services
 builder.Services.AddLogging(config =>
@@ -125,9 +137,12 @@ builder.Services.AddRouting(options =>
 
 // Injecting the Setting and Configuration classes to map
 builder.Services.AddOptions<EmailSettings>()
-    .BindConfiguration("Email")
+    .BindConfiguration(EmailSettings.Section)
     .ValidateDataAnnotations() // Validate the data annotations on the EmailSettings class
     .ValidateOnStart(); // Validate the configuration on application startup
+
+// Options validating for the ReCaptcha
+builder.Services.Configure<ReCaptchaSettings>(builder.Configuration.GetSection(ReCaptchaSettings.Section));
 
 // http logging services
 builder.Services.AddHttpLogging();
