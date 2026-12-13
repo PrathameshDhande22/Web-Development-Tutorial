@@ -53,7 +53,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.Name = "NotesManager.Auth";
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
-    options.Cookie.SameSite = SameSiteMode.Strict;
+    // Lax (not Strict) so the auth cookie is sent on the top-level redirect
+    // returning from an external provider (Google) callback
+    options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
     // setting the access denied by tracking the events
