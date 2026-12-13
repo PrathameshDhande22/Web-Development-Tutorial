@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using AspNetCoreGeneratedDocument;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +12,7 @@ using NotesManager.Services.Interfaces;
 namespace NotesManager.MVC.Controllers
 {
     [Route("[action]")] // Specifies that the route for this controller will be based on the action name
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)] // Auth pages depend on auth state; never cache them
     public class AuthController : Controller
     {
         // injected using the validator
@@ -193,20 +195,36 @@ namespace NotesManager.MVC.Controllers
         [HttpPost]
         public IActionResult ExternalLogin(string provider, string? returnUrl = null)
         {
-            string? redirectUrl = Url.Action("ExternalLoginCallback", nameof(AuthController), new { ReturnUrl = returnUrl });
+            // Redirect the user to the provided callback
+            string? redirectUrl = Url.Action(nameof(ExternalLoginCallback), "Auth", new { returnUrl = returnUrl ?? "/Dashboard" });
 
-            var properties = _authService.ConfigureExternalLogin(provider, returnUrl ?? string.Empty);
+            var properties = _authService.ConfigureExternalLogin(provider, redirectUrl ?? string.Empty);
+
+            // Sending the Challenge
             return Challenge(properties, provider);
         }
 
         [HttpGet]
-        public IActionResult ExternalLoginCallback(string returnUrl = "/", string? remoteError = null)
+        [AllowAnonymous]
+        public async Task<IActionResult> ExternalLoginCallback(string returnUrl = "/Dashboard", string? remoteError = null)
         {
+            // Check if there are any remote error
+            if (!string.IsNullOrWhiteSpace(remoteError))
+            {
+                _logger.LogError("Error occured when login callback with Message={RemoteError}", remoteError);
+                TempData["Error"] = remoteError;
+                return RedirectToAction(nameof(Login));
+            }
 
+            ServiceResult<bool> result = await _authService.ExternalLoginUserAsync();
+            if (result.ErrorOccured || !result.Success)
+            {
+                TempData["Error"] = result.Message;
+                return RedirectToAction(nameof(Login));
+            }
+
+            return LocalRedirect(returnUrl);
         }
-
-
-
         #endregion
     }
 }
