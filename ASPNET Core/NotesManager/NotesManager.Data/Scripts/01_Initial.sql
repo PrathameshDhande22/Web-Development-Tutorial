@@ -26,6 +26,8 @@ SELECT * FROM Roles;
 SELECT * FROM Users;
 SELECT * FROM UserClaims;
 SELECT * FROM RoleClaims;
+SELECT * FROM UserLogins;
+SELECT * FROM UserRoles;
 
 -- Get Category by notes count
 SELECT c.Name,c.Id,c.Color,c.CreatedAt,COUNT(n.Id) FROM Category c
