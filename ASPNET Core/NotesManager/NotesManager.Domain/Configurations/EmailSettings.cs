@@ -4,6 +4,8 @@ namespace NotesManager.Domain.Configurations
 {
     public class EmailSettings
     {
+        public const string Section = "Email";
+
         [Required]
         public string Server { get; set; } = string.Empty;
 

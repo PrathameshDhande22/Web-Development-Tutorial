@@ -1,7 +1,11 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using NotesManager.Data.Models;
+using NotesManager.Domain.Configurations;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Auth;
@@ -260,5 +264,13 @@ namespace NotesManager.Services.Implementations
             return await userManager.ChangePasswordAsync(user, changePassword.CurrentPassword, changePassword.NewPassword);
         }
 
+        #region External Providers
+        public AuthenticationProperties ConfigureExternalLogin(string Provider, string ReturnUrl)
+        {
+            return signInManager.ConfigureExternalAuthenticationProperties(Provider, ReturnUrl);
+        }
+
+
+        #endregion
     }
 }

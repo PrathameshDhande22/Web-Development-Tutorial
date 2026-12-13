@@ -38,6 +38,14 @@ namespace NotesManager.Services
         // Extension method for injecting the application related services
         public static IServiceCollection AddApplicationServices(this IServiceCollection services)
         {
+            // Registering the HttpClient
+            services.AddHttpClient<IReCaptchaService, ReCaptchaService>(configure =>
+            {
+                // Configure the base url of the external api client
+                configure.BaseAddress = new Uri("https://challenges.cloudflare.com/turnstile/");
+                configure.Timeout = TimeSpan.FromMinutes(2);
+            }).AddDefaultLogger();
+
             services.AddScoped<ICurrentUserService, CurrentUserService>();
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<INoteService, NoteService>();

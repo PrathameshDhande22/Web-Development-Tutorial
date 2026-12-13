@@ -14,6 +14,7 @@
     <meta property="og:title" content="Create a free account - NoteWell" />
     <meta property="og:description" content="Sign up for free and keep your notes, checklists and documents in one tidy place." />
     <meta property="og:url" content="@pageUrl" />
+    <link rel="preconnect" href="https://challenges.cloudflare.com" />
 }
 
 <div class="grid w-full flex-1 place-items-center px-4 py-16 md:px-8">
@@ -70,9 +71,26 @@
                     <input asp-for="ConfirmPassword" type="password" class="input w-full" />
                     <span asp-validation-for="ConfirmPassword" class="inline-block text-sm text-error"></span>
                 </div>
+                <!--ReCaptcha-->
+                <recaptcha action="Register" on-callback="OnChallengeCallback" />
                 <!--Submit Form Button-->
-                <button class="btn btn-primary btn-block mb-0 w-full" type="submit">
+                <button class="btn btn-primary btn-block mb-0 w-full" disabled type="submit" id="register-btn">
                     Create account
+                </button>
+            </form>
+            <!--Divider between the email form and the external login-->
+            <div class="divider my-4 text-sm text-gray-400">or</div>
+            <!--Sign up with Google-->
+            <form action="#" method="post" asp-antiforgery="true" id="google-login-form">
+                <input type="hidden" name="provider" value="Google" />
+                <button type="submit" class="btn btn-outline btn-block w-full gap-2" id="google-login-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C12.955 4 4 12.955 4 24s8.955 20 20 20s20-8.955 20-20c0-1.341-.138-2.65-.389-3.917" />
+                    <path fill="#FF3D00" d="m6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4C16.318 4 9.656 8.337 6.306 14.691" />
+                    <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.9 11.9 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44" />
+                    <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917" />
+                </svg>
+                <span>Sign up with Google</span>
                 </button>
             </form>
         </div>
@@ -85,6 +103,9 @@
 </div>
 
 @section Scripts {
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+            async
+            defer></script>
     <partial name="_ValidationScriptsPartial"></partial>
         <script src="~/js/password-hints.js" asp-append-version="true"></script>
         <script src="~/js/register.js" asp-append-version="true"></script>
