@@ -84,6 +84,8 @@
             <form asp-action="ExternalLogin" asp-controller="Auth" method="post" asp-antiforgery="true" id="google-login-form">
                 <!--Provider Key Hidden-->
                 <input type="hidden" name="provider" value="Google" />
+                <!--Preserve the ReturnUrl across the external provider round-trip-->
+                <input type="hidden" name="returnUrl" value="@Context.Request.Query["ReturnUrl"]" />
                 <!--Submit button-->
                 <button type="submit" class="btn btn-outline btn-block w-full gap-2" id="google-login-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 48 48" aria-hidden="true">
