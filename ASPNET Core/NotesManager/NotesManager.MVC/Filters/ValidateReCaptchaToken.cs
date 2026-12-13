@@ -34,12 +34,12 @@ namespace NotesManager.MVC.Filters
                 _logger.LogInformation("Verifying the ReCaptcha Token");
                 string token = ExtractTokenFromForm(context);
 
-                string remoteIp = context.HttpContext.Connection.RemoteIpAddress.ToString();
+                string remoteIp = context.HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
 
                 if (string.IsNullOrWhiteSpace(token))
                 {
                     _logger.LogInformation("while validating the ReCaptcha token found that the token was empty");
-                    // return the badrequest
+                    // fill the errors in the Model state
                     context.ModelState.AddModelError(FieldName, "No ReCaptcha token found");
                 }
                 else
@@ -106,7 +106,5 @@ namespace NotesManager.MVC.Filters
                 };
             }
         }
-
-
     }
 }

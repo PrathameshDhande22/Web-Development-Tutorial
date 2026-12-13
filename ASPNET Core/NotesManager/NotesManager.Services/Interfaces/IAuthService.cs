@@ -61,5 +61,6 @@ namespace NotesManager.Services.Interfaces
         public Task<IdentityResult?> ChangePasswordAsync(int userid, ChangePasswordModel changePassword);
 
         public AuthenticationProperties ConfigureExternalLogin(string Provider, string ReturnUrl);
+        public Task<ServiceResult<bool>> ExternalLoginUserAsync();
     }
 }

@@ -1,11 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using NotesManager.Data.Models;
-using NotesManager.Domain.Configurations;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Auth;
@@ -270,7 +267,133 @@ namespace NotesManager.Services.Implementations
             return signInManager.ConfigureExternalAuthenticationProperties(Provider, ReturnUrl);
         }
 
+        private async Task<(IdentityResult, ApplicationUser?)> CreateExternalUserAsync(ExternalLoginInfo externalLoginInfo)
+        {
+            // Extract the email
+            logger.LogInformation("Creating the external user");
+            string? email = externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Email);
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                logger.LogInformation("Email not found when creating the external login user");
+                return (IdentityResult.Failed(new IdentityError()
+                {
+                    Description = "Email not recieved from external provider"
+                }), null);
+            }
 
+            // Check if the user exists if found then link
+            ApplicationUser? user = await userManager.FindByEmailAsync(email);
+            if (user != null)
+            {
+                logger.LogInformation("User with these Email={Email} is already present logging the user", user.Email);
+
+                IdentityResult loginresult = await userManager.AddLoginAsync(user, externalLoginInfo);
+
+                if (loginresult.Succeeded)
+                {
+                    user.LastLoginAt = DateTime.UtcNow;
+                    await userManager.UpdateAsync(user);
+                }
+
+                // Signin the existing user
+                await signInManager.SignInAsync(user, true);
+
+                logger.LogInformation("Email={Email} sign in the user", user.Email);
+
+                return (loginresult, user);
+            }
+
+            // Create the user
+            logger.LogInformation("User with Email={Email} not found, creating the new user", email);
+
+            string firstname = externalLoginInfo.Principal.FindFirstValue(ClaimTypes.GivenName) ?? string.Empty;
+            string lastname = externalLoginInfo.Principal.FindFirstValue(ClaimTypes.Surname) ?? string.Empty;
+
+            ApplicationUser newuser = new ApplicationUser()
+            {
+                Email = email,
+                UserName = email,
+                FullName = string.Concat(firstname, " ", lastname),
+                EmailConfirmed = true,
+                CreatedAt = DateTimeOffset.UtcNow,
+            };
+
+            IdentityResult newUserResult = await userManager.CreateAsync(newuser);
+            if (newUserResult.Succeeded)
+            {
+                logger.LogInformation("User with Email={Email} created", newuser.Email);
+
+                // Map the External login with the newly created user
+                IdentityResult loginResult = await userManager.AddLoginAsync(newuser, externalLoginInfo);
+
+                if (loginResult.Succeeded)
+                {
+                    logger.LogInformation("User with email={Email} added to login with the External Login Provider for {Provider} with ProviderKey={ProviderKey}", newuser.Email, externalLoginInfo.LoginProvider, externalLoginInfo.ProviderKey);
+
+                    logger.LogInformation("Adding the {Email} user to the Roles and Claims", newuser.Email);
+
+                    // Assigning the roles to the newly created user
+                    IdentityResult roleAssignResult = await userManager.AddToRoleAsync(newuser, RoleNames.User);
+                    if (!roleAssignResult.Succeeded)
+                    {
+                        logger.LogInformation("Failed to Assign the Role User to the User={Email}", newuser.Email);
+                        return (roleAssignResult, newuser);
+                    }
+
+                    // Assign the claim to the user role
+                    Claim createNoteClaim = new Claim(ClaimNameTypes.Permission, ClaimValues.CreateNote);
+                    Claim exportNoteClaim = new Claim(ClaimNameTypes.Permission, ClaimValues.ExportNotes);
+                    IdentityResult claimAddResult = await userManager.AddClaimsAsync(newuser, [createNoteClaim, exportNoteClaim]);
+                    if (!claimAddResult.Succeeded)
+                    {
+                        logger.LogInformation("Failed to add the CreateNote claim to the User={UserId} Errors={Errors}", newuser.Id, claimAddResult.Errors);
+                        return (claimAddResult, newuser);
+                    }
+                }
+                else
+                {
+                    return (loginResult, newuser);
+                }
+            }
+            return (newUserResult, newuser);
+        }
+
+        public async Task<ServiceResult<bool>> ExternalLoginUserAsync()
+        {
+            logger.LogInformation("Logging the user externally");
+            // Get the External login info from the user authenticated
+            ExternalLoginInfo? logininfo = await signInManager.GetExternalLoginInfoAsync();
+
+            if (logininfo == null)
+            {
+                logger.LogError("No external login info found, try again");
+                return ServiceResult<bool>.Error("Error occured when loading the external login");
+            }
+
+            logger.LogInformation("External login info found for Provider={Provider}", logininfo.LoginProvider);
+
+            // Sign in the user externally
+            SignInResult externalLoginSign = await signInManager.ExternalLoginSignInAsync(logininfo.LoginProvider, logininfo.ProviderKey, true);
+            logger.LogInformation("Signing the user externally for the ProviderKey={ProviderKey} with Provider={Provider}", logininfo.ProviderKey, logininfo.LoginProvider);
+
+            if (externalLoginSign.Succeeded)
+            {
+                return ServiceResult<bool>.Ok(true, "User LoggedIn Successfully");
+            }
+
+            // not succeeded then the user is not present
+            (IdentityResult newUserCreateResult, ApplicationUser? newUser) = await CreateExternalUserAsync(logininfo);
+            if (!newUserCreateResult.Succeeded || newUser == null)
+            {
+                logger.LogInformation("Failed to create the external login");
+                return ServiceResult<bool>.Error("Failed to create the external login");
+            }
+
+            logger.LogInformation("Signing the User {Email} for using the application", newUser.Email);
+            // Signin the newly created user
+            await signInManager.SignInAsync(newUser, true);
+            return ServiceResult<bool>.Ok(true, "User Created and LoggedIn Successfully");
+        }
         #endregion
     }
 }

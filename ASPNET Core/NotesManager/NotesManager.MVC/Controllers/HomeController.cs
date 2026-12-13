@@ -7,7 +7,7 @@ using System.Net.Mime;
 
 namespace NotesManager.MVC.Controllers
 {
-    // The page content depends on auth state, so it must never be cached by the browser/proxies
+    // Settings the Response cache
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [AllowAnonymous]
     public class HomeController : Controller
