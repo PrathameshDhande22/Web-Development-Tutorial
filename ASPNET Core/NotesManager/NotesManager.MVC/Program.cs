@@ -7,7 +7,6 @@ using NotesManager.MVC.Filters;
 using NotesManager.MVC.ModelBinders;
 using NotesManager.MVC.RouteConstraints;
 using NotesManager.Services;
-using NotesManager.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
