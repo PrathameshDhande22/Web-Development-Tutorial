@@ -7,6 +7,7 @@ using NotesManager.Domain.Models.Auth;
 using NotesManager.MVC.Filters;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
+using System.Threading.Tasks;
 
 namespace NotesManager.MVC.Controllers
 {
@@ -147,8 +148,22 @@ namespace NotesManager.MVC.Controllers
         }
 
         [HttpPost]
-        public IActionResult ForgotPassword(ForgotPasswordViewModel model)
+        [ValidateAntiForgeryToken]
+        [ValidateReCaptchaToken]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
         {
+            if (ModelState.IsValid)
+            {
+                ServiceResult<bool> result = await _authService.ResetPasswordAsync(model.Email);
+                if (result.Success)
+                {
+                    model.ResetLinkSent = true;
+                }
+                else
+                {
+                    TempData["Error"] = result.Message;
+                }
+            }
             return View(model);
         }
         #endregion

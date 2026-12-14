@@ -205,6 +205,22 @@ namespace NotesManager.Services.Implementations
             };
             return emailService.SendEmailAsync(user.Email!, "Welcome to Notes Manager", EmailTemplateConstants.WelcomeEmailTemplate, emailPlaceholders);
         }
+
+        private Task<bool> SendPasswordResetEmailAsync(ApplicationUser user, string token)
+        {
+            Dictionary<string, string> emailPlaceholders = new()
+            {
+                {"FirstName",user.FullName },
+                {"Email",user.Email??string.Empty },
+                {"ResetLink",string.Concat(_AppBaseUrl,$"/ResetPassword?token={Uri.EscapeDataString(token)}&UserId={user.Id}") },
+                {"Expiry",DateTimeOffset.UtcNow.ToString("dd/MM/yyyy HH:mm:ss tt") },
+                {"AppUrl",_AppBaseUrl },
+                {"SupportEmail","support@notesmanager.com" },
+                {"CurrentYear",DateTime.UtcNow.Year.ToString() },
+                {"LogoUrl",$"{_AppBaseUrl}/images/logo.png" }
+            };
+            return emailService.SendEmailAsync(user.Email!, "Reset Password", EmailTemplateConstants.ResetPasswordTemplate, emailPlaceholders);
+        }
         #endregion
 
         /// <inheritdoc/>
@@ -269,6 +285,32 @@ namespace NotesManager.Services.Implementations
             }
 
             return await userManager.ChangePasswordAsync(user, changePassword.CurrentPassword, changePassword.NewPassword);
+        }
+
+        public async Task<ServiceResult<bool>> ResetPasswordAsync(string email)
+        {
+            logger.LogInformation("Resetting the Password for the User={email}", email);
+            ApplicationUser? user = await userManager.FindByEmailAsync(email);
+            if (user == null)
+            {
+                logger.LogInformation("User ={email} not found", email);
+                return ServiceResult<bool>.Fail("User with these email not exists");
+            }
+
+            logger.LogInformation("Generating the password reset tokens for the User with Id={id} and Email={Email}", user.Id, user.Email);
+            // Generate the password reset token
+            string token = await userManager.GeneratePasswordResetTokenAsync(user);
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                logger.LogWarning("Token not generated for the UserId={Id}", user.Id);
+                return ServiceResult<bool>.Fail("Failed to generate the Password reset token try after sometime");
+            }
+
+            // Send the Email
+            logger.LogInformation("Sending the email for reset Password to UserId={UserId} and Email={Email}", user.Id, user.Email!);
+            await SendPasswordResetEmailAsync(user, token);
+            return ServiceResult<bool>.Ok(true, "Reset Password email sent");
         }
 
         #region External Providers
