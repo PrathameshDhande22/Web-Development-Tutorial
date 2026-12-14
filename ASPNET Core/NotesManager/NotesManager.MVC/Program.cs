@@ -150,7 +150,7 @@ builder.Services.Configure<ReCaptchaSettings>(builder.Configuration.GetSection(R
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-})
+});
 
 // http logging services
 builder.Services.AddHttpLogging();

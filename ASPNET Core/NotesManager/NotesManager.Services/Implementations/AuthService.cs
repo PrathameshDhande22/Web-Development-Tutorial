@@ -145,6 +145,9 @@ namespace NotesManager.Services.Implementations
                 // Check whether email is confirmed or not
                 if (!await userManager.IsEmailConfirmedAsync(applicationUser))
                 {
+                    // Send the email verification
+                    await SendEmailVerificationAsync(applicationUser);
+
                     logger.LogInformation("Email is not confirmed for the user={UserId}", applicationUser.Id);
                     return SignInResult.NotAllowed;
                 }

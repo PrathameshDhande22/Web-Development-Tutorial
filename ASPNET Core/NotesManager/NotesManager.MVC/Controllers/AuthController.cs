@@ -51,19 +51,7 @@ namespace NotesManager.MVC.Controllers
                 // User is signed Correctly but need to verify the email
                 if (result.IsNotAllowed)
                 {
-                    // send the Verification link and Let it verify
-                    bool sent = await _authService.SendEmailVerificationAsync(loginUser.Email);
-                    if (sent)
-                    {
-                        _logger.LogInformation("Email Verification link sent for Email={Email}", loginUser.Email);
-
-                        TempData["Info"] = "Email verification link sent";
-                    }
-                    else
-                    {
-                        TempData["Error"] = "Email Verification link failed to sent. Try again after sometime";
-                    }
-
+                    TempData["Info"] = "Email verification link sent";
                     return View(new LoginUser());
                 }
                 else if (result.Succeeded)
@@ -71,8 +59,7 @@ namespace NotesManager.MVC.Controllers
                     return RedirectToAction("Index", "Notes");
                 }
 
-                ModelState.AddModelError<LoginUser>(model => model.Email, "Incorrect Email or Password");
-                ModelState.AddModelError<LoginUser>(model => model.Password, "Incorrect Email or Password");
+                ModelState.AddModelError(string.Empty, "Incorrect Email or Password");
             }
             return View(new LoginUser());
         }
