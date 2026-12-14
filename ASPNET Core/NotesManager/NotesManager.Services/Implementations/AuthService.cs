@@ -117,6 +117,9 @@ namespace NotesManager.Services.Implementations
                 return ServiceResult<bool>.Fail("Email confirmation Failed");
             }
 
+            // Send the welcome email
+            await SendWelcomeEmailAsync(user);
+
             return ServiceResult<bool>.Ok(true, "Email verified successfully");
         }
 
@@ -157,8 +160,9 @@ namespace NotesManager.Services.Implementations
             return SignInResult.Failed;
         }
 
+        #region Email 
         /// <inheritdoc/>
-        public async Task<bool> SendEmailVerificationAsync(ApplicationUser user)
+        private async Task<bool> SendEmailVerificationAsync(ApplicationUser user)
         {
             // Email Verification token
             string token = await userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -184,18 +188,21 @@ namespace NotesManager.Services.Implementations
             return true;
         }
 
-        /// <inheritdoc/>
-        public async Task<bool> SendEmailVerificationAsync(string Email)
+        private Task<bool> SendWelcomeEmailAsync(ApplicationUser user)
         {
-            ApplicationUser? user = await userManager.FindByEmailAsync(Email);
-            if (user == null)
+            Dictionary<string, string> emailPlaceholders = new()
             {
-                logger.LogInformation("User not found with Email={Id} when sending the Verification Email", Email);
-                return false;
-            }
-
-            return await SendEmailVerificationAsync(user!);
+                {"FirstName",user.FullName },
+                {"Email",user.Email??string.Empty },
+                {"DashboardUrl",string.Concat(_AppBaseUrl,"/Dashboard") },
+                {"AppUrl",_AppBaseUrl },
+                {"SupportEmail","support@notesmanager.com" },
+                {"CurrentYear",DateTime.UtcNow.Year.ToString() },
+                {"LogoUrl",$"{_AppBaseUrl}/images/logo.png" }
+            };
+            return emailService.SendEmailAsync(user.Email!, "Welcome to Notes Manager", EmailTemplateConstants.WelcomeEmailTemplate, emailPlaceholders);
         }
+        #endregion
 
         /// <inheritdoc/>
         public async Task SignOutAsync()
@@ -349,6 +356,9 @@ namespace NotesManager.Services.Implementations
                         logger.LogInformation("Failed to add the CreateNote claim to the User={UserId} Errors={Errors}", newuser.Id, claimAddResult.Errors);
                         return (claimAddResult, newuser);
                     }
+
+                    // send the welcome email
+                    await SendWelcomeEmailAsync(newuser);
                 }
                 else
                 {
