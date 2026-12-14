@@ -15,5 +15,12 @@ namespace NotesManager.Domain.Models.Auth
         [DataType(DataType.Password)]
         [Compare(nameof(Password), ErrorMessage = "Confirm password must be same as password.")]
         public string ConfirmPassword { get; set; } = string.Empty;
+
+        [Required]
+        [Range(1,int.MaxValue)]
+        public int UserId { get; set; }
+
+        [Required]
+        public string Token { get; set; } = string.Empty;
     }
 }

@@ -2,12 +2,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 using NotesManager.Domain.Models.Auth;
 using NotesManager.MVC.Filters;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
-using System.Threading.Tasks;
 
 namespace NotesManager.MVC.Controllers
 {
@@ -173,15 +171,32 @@ namespace NotesManager.MVC.Controllers
         #region Reset Password
         [HttpGet]
         [RedirectAuthenticatedUser]
-        public IActionResult ResetPassword(UserResetPassword resetPassword)
+        public async Task<IActionResult> ResetPassword(UserResetPassword resetPassword)
         {
+            ServiceResult<bool> result = await _authService.VerifyResetPasswordTokenAsync(resetPassword.UserId, resetPassword.Token);
+
+            if (!result.Success)
+            {
+                ViewData["Message"] = result.Message;
+            }
+
             return View(new ResetPasswordViewModel());
         }
 
         [HttpPost]
         [RedirectAuthenticatedUser]
-        public IActionResult ResetPassword(ResetPasswordViewModel model)
+        [ValidateAntiForgeryToken]
+        [ValidateReCaptchaToken]
+        public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
         {
+            ServiceResult<bool> result = await _authService.ResetPasswordAsync(model);
+            if (result.Success)
+            {
+                TempData["Success"] = result.Message;
+                return RedirectToAction(nameof(Login));
+            }
+
+            TempData["Error"] = result.Message;
             return View(model);
         }
         #endregion

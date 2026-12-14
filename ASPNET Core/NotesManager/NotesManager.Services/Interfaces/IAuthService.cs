@@ -48,6 +48,8 @@ namespace NotesManager.Services.Interfaces
         /// <returns>The result, or null if the user is not found.</returns>
         public Task<IdentityResult?> ChangePasswordAsync(int userid, ChangePasswordModel changePassword);
         public Task<ServiceResult<bool>> ResetPasswordAsync(string email);
+        public Task<ServiceResult<bool>> VerifyResetPasswordTokenAsync(int userId, string token);
+        public Task<ServiceResult<bool>> ResetPasswordAsync(ResetPasswordViewModel resetPassword);
 
         public AuthenticationProperties ConfigureExternalLogin(string Provider, string ReturnUrl);
         public Task<ServiceResult<bool>> ExternalLoginUserAsync();

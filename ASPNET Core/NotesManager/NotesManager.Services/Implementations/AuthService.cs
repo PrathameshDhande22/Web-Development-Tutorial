@@ -313,16 +313,57 @@ namespace NotesManager.Services.Implementations
             return ServiceResult<bool>.Ok(true, "Reset Password email sent");
         }
 
-        public async Task<ServiceResult<bool>> VerifyResetPasswordAsync(int userId,string token)
+        public async Task<ServiceResult<bool>> VerifyResetPasswordTokenAsync(int userId, string token)
         {
             logger.LogInformation("Verifying the Reset Password token for UserId={Userid}", userId);
             ApplicationUser? user = await userManager.FindByIdAsync(userId.ToString());
             if (user == null)
             {
                 logger.LogInformation("While verifying the reset password for UserId={UserId} does not exists", userId);
-                return ServiceResult<bool>.Error("User not found");
+                return ServiceResult<bool>.Fail("User not found");
             }
 
+            // Verify the provided token
+            bool isValid = await userManager.VerifyUserTokenAsync(user, userManager.Options.Tokens.PasswordResetTokenProvider, "ResetPassword", token);
+
+            logger.LogInformation("Verified the Token for resetting the password for UserId={Userid}", user.Id);
+
+            return isValid ? ServiceResult<bool>.Ok(true, "Reset Password Verified") : ServiceResult<bool>.Fail("Invalid Token");
+        }
+
+        public async Task<ServiceResult<bool>> ResetPasswordAsync(ResetPasswordViewModel resetPassword)
+        {
+            // Checking the Password
+            if (!resetPassword.Password.Equals(resetPassword.ConfirmPassword))
+            {
+                logger.LogInformation("Password and ConfirmPassword Mismatch for the UserId={UserId}", resetPassword.UserId);
+                return ServiceResult<bool>.Fail("Password and Confirm Password must be same");
+            }
+
+            logger.LogInformation("Verifying the Reset Password token for UserId={Userid}", resetPassword.UserId);
+            ApplicationUser? user = await userManager.FindByIdAsync(resetPassword.UserId.ToString());
+            if (user == null)
+            {
+                logger.LogInformation("While verifying the reset password for UserId={UserId} does not exists", resetPassword.UserId);
+                return ServiceResult<bool>.Fail("User not found");
+            }
+
+            // Reset the Password 
+            logger.LogInformation("Resetting the userId={UserId},email={Email}", user.Id, user.Email);
+
+            IdentityResult result = await userManager.ResetPasswordAsync(user, resetPassword.Token, resetPassword.Password);
+
+            if (result.Succeeded)
+            {
+                // Logout from all the sessions
+                await userManager.UpdateSecurityStampAsync(user);
+
+                logger.LogInformation("Successfully resetted the password For UserId={Userid}", user.Id);
+                return ServiceResult<bool>.Ok(true, "Password resetted successfully");
+            }
+            logger.LogInformation("Failed to reset the password for the UserId={Userid}", user.Id);
+
+            return ServiceResult<bool>.Fail(result.Errors.FirstOrDefault()?.Description ?? "Failed to reset the password");
         }
 
         #region External Providers
