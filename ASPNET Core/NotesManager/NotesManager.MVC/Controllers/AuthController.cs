@@ -7,6 +7,7 @@ using NotesManager.Domain.Models.Auth;
 using NotesManager.MVC.Filters;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
+using System.Threading.Tasks;
 
 namespace NotesManager.MVC.Controllers
 {
@@ -51,19 +52,7 @@ namespace NotesManager.MVC.Controllers
                 // User is signed Correctly but need to verify the email
                 if (result.IsNotAllowed)
                 {
-                    // send the Verification link and Let it verify
-                    bool sent = await _authService.SendEmailVerificationAsync(loginUser.Email);
-                    if (sent)
-                    {
-                        _logger.LogInformation("Email Verification link sent for Email={Email}", loginUser.Email);
-
-                        TempData["Info"] = "Email verification link sent";
-                    }
-                    else
-                    {
-                        TempData["Error"] = "Email Verification link failed to sent. Try again after sometime";
-                    }
-
+                    TempData["Info"] = "Email verification link sent";
                     return View(new LoginUser());
                 }
                 else if (result.Succeeded)
@@ -71,8 +60,7 @@ namespace NotesManager.MVC.Controllers
                     return RedirectToAction("Index", "Notes");
                 }
 
-                ModelState.AddModelError<LoginUser>(model => model.Email, "Incorrect Email or Password");
-                ModelState.AddModelError<LoginUser>(model => model.Password, "Incorrect Email or Password");
+                ModelState.AddModelError(string.Empty, "Incorrect Email or Password");
             }
             return View(new LoginUser());
         }
@@ -154,26 +142,44 @@ namespace NotesManager.MVC.Controllers
 
         #region Forgot Password
         [HttpGet]
+        [RedirectAuthenticatedUser]
         public IActionResult ForgotPassword()
         {
             return View(new ForgotPasswordViewModel());
         }
 
         [HttpPost]
-        public IActionResult ForgotPassword(ForgotPasswordViewModel model)
+        [ValidateAntiForgeryToken]
+        [RedirectAuthenticatedUser]
+        [ValidateReCaptchaToken]
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
         {
+            if (ModelState.IsValid)
+            {
+                ServiceResult<bool> result = await _authService.ResetPasswordAsync(model.Email);
+                if (result.Success)
+                {
+                    model.ResetLinkSent = true;
+                }
+                else
+                {
+                    TempData["Error"] = result.Message;
+                }
+            }
             return View(model);
         }
         #endregion
 
         #region Reset Password
         [HttpGet]
-        public IActionResult ResetPassword()
+        [RedirectAuthenticatedUser]
+        public IActionResult ResetPassword(UserResetPassword resetPassword)
         {
             return View(new ResetPasswordViewModel());
         }
 
         [HttpPost]
+        [RedirectAuthenticatedUser]
         public IActionResult ResetPassword(ResetPasswordViewModel model)
         {
             return View(model);

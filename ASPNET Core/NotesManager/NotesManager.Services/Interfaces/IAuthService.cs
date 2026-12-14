@@ -27,18 +27,6 @@ namespace NotesManager.Services.Interfaces
         /// <param name="user">Email and password.</param>
         /// <returns>Success, Failed for a wrong email or password, or NotAllowed if the email is not verified.</returns>
         public Task<SignInResult> LoginUserAsync(LoginUser user);
-        /// <summary>
-        /// Sends the email verification link to the user.
-        /// </summary>
-        /// <param name="user">User to send the link to.</param>
-        /// <returns>Always true.</returns>
-        public Task<bool> SendEmailVerificationAsync(ApplicationUser user);
-        /// <summary>
-        /// Finds the user by email and sends the verification link.
-        /// </summary>
-        /// <param name="Email">Email of the user.</param>
-        /// <returns>false if no user has this email, otherwise true.</returns>
-        public Task<bool> SendEmailVerificationAsync(string Email);
         /// <summary>Signs the current user out.</summary>
         public Task SignOutAsync();
         /// <summary>
@@ -59,6 +47,7 @@ namespace NotesManager.Services.Interfaces
         /// <param name="changePassword">Current, new and confirm passwords.</param>
         /// <returns>The result, or null if the user is not found.</returns>
         public Task<IdentityResult?> ChangePasswordAsync(int userid, ChangePasswordModel changePassword);
+        public Task<ServiceResult<bool>> ResetPasswordAsync(string email);
 
         public AuthenticationProperties ConfigureExternalLogin(string Provider, string ReturnUrl);
         public Task<ServiceResult<bool>> ExternalLoginUserAsync();

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using NotesManager.Data;
 using NotesManager.Data.Models;
@@ -145,8 +146,17 @@ builder.Services.AddOptions<EmailSettings>()
 // Options validating for the ReCaptcha
 builder.Services.Configure<ReCaptchaSettings>(builder.Configuration.GetSection(ReCaptchaSettings.Section));
 
+// Configure the Forwarded Header Options
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+});
+
 // http logging services
 builder.Services.AddHttpLogging();
+
+// health checks
+builder.Services.AddHealthChecks();
 
 // Configure the Antiforgery token
 builder.Services.AddAntiforgery(setup =>
@@ -171,6 +181,9 @@ var app = builder.Build();
 // Seeding the admin 
 await app.SeedIdentity();
 
+// Http Forwarding headers
+app.UseForwardedHeaders();
+
 // Middleware component to log the http 
 app.UseHttpLogging();
 
@@ -184,6 +197,9 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+
+// configure the Health checks
+app.UseHealthChecks(new PathString("/healthy"));
 
 // Adds the Status code pages middleware 
 //app.UseStatusCodePagesWithRedirects("/Error"); // here redirect will be happen to the client side

@@ -117,6 +117,9 @@ namespace NotesManager.Services.Implementations
                 return ServiceResult<bool>.Fail("Email confirmation Failed");
             }
 
+            // Send the welcome email
+            await SendWelcomeEmailAsync(user);
+
             return ServiceResult<bool>.Ok(true, "Email verified successfully");
         }
 
@@ -142,6 +145,9 @@ namespace NotesManager.Services.Implementations
                 // Check whether email is confirmed or not
                 if (!await userManager.IsEmailConfirmedAsync(applicationUser))
                 {
+                    // Send the email verification
+                    await SendEmailVerificationAsync(applicationUser);
+
                     logger.LogInformation("Email is not confirmed for the user={UserId}", applicationUser.Id);
                     return SignInResult.NotAllowed;
                 }
@@ -157,8 +163,9 @@ namespace NotesManager.Services.Implementations
             return SignInResult.Failed;
         }
 
+        #region Email 
         /// <inheritdoc/>
-        public async Task<bool> SendEmailVerificationAsync(ApplicationUser user)
+        private async Task<bool> SendEmailVerificationAsync(ApplicationUser user)
         {
             // Email Verification token
             string token = await userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -184,18 +191,37 @@ namespace NotesManager.Services.Implementations
             return true;
         }
 
-        /// <inheritdoc/>
-        public async Task<bool> SendEmailVerificationAsync(string Email)
+        private Task<bool> SendWelcomeEmailAsync(ApplicationUser user)
         {
-            ApplicationUser? user = await userManager.FindByEmailAsync(Email);
-            if (user == null)
+            Dictionary<string, string> emailPlaceholders = new()
             {
-                logger.LogInformation("User not found with Email={Id} when sending the Verification Email", Email);
-                return false;
-            }
-
-            return await SendEmailVerificationAsync(user!);
+                {"FirstName",user.FullName },
+                {"Email",user.Email??string.Empty },
+                {"DashboardUrl",string.Concat(_AppBaseUrl,"/Dashboard") },
+                {"AppUrl",_AppBaseUrl },
+                {"SupportEmail","support@notesmanager.com" },
+                {"CurrentYear",DateTime.UtcNow.Year.ToString() },
+                {"LogoUrl",$"{_AppBaseUrl}/images/logo.png" }
+            };
+            return emailService.SendEmailAsync(user.Email!, "Welcome to Notes Manager", EmailTemplateConstants.WelcomeEmailTemplate, emailPlaceholders);
         }
+
+        private Task<bool> SendPasswordResetEmailAsync(ApplicationUser user, string token)
+        {
+            Dictionary<string, string> emailPlaceholders = new()
+            {
+                {"FirstName",user.FullName },
+                {"Email",user.Email??string.Empty },
+                {"ResetLink",string.Concat(_AppBaseUrl,$"/ResetPassword?token={Uri.EscapeDataString(token)}&UserId={user.Id}") },
+                {"Expiry",DateTimeOffset.UtcNow.ToString("dd/MM/yyyy HH:mm:ss tt") },
+                {"AppUrl",_AppBaseUrl },
+                {"SupportEmail","support@notesmanager.com" },
+                {"CurrentYear",DateTime.UtcNow.Year.ToString() },
+                {"LogoUrl",$"{_AppBaseUrl}/images/logo.png" }
+            };
+            return emailService.SendEmailAsync(user.Email!, "Reset Password", EmailTemplateConstants.ResetPasswordTemplate, emailPlaceholders);
+        }
+        #endregion
 
         /// <inheritdoc/>
         public async Task SignOutAsync()
@@ -259,6 +285,44 @@ namespace NotesManager.Services.Implementations
             }
 
             return await userManager.ChangePasswordAsync(user, changePassword.CurrentPassword, changePassword.NewPassword);
+        }
+
+        public async Task<ServiceResult<bool>> ResetPasswordAsync(string email)
+        {
+            logger.LogInformation("Resetting the Password for the User={email}", email);
+            ApplicationUser? user = await userManager.FindByEmailAsync(email);
+            if (user == null)
+            {
+                logger.LogInformation("User ={email} not found", email);
+                return ServiceResult<bool>.Fail("User with these email not exists");
+            }
+
+            logger.LogInformation("Generating the password reset tokens for the User with Id={id} and Email={Email}", user.Id, user.Email);
+            // Generate the password reset token
+            string token = await userManager.GeneratePasswordResetTokenAsync(user);
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                logger.LogWarning("Token not generated for the UserId={Id}", user.Id);
+                return ServiceResult<bool>.Fail("Failed to generate the Password reset token try after sometime");
+            }
+
+            // Send the Email
+            logger.LogInformation("Sending the email for reset Password to UserId={UserId} and Email={Email}", user.Id, user.Email!);
+            await SendPasswordResetEmailAsync(user, token);
+            return ServiceResult<bool>.Ok(true, "Reset Password email sent");
+        }
+
+        public async Task<ServiceResult<bool>> VerifyResetPasswordAsync(int userId,string token)
+        {
+            logger.LogInformation("Verifying the Reset Password token for UserId={Userid}", userId);
+            ApplicationUser? user = await userManager.FindByIdAsync(userId.ToString());
+            if (user == null)
+            {
+                logger.LogInformation("While verifying the reset password for UserId={UserId} does not exists", userId);
+                return ServiceResult<bool>.Error("User not found");
+            }
+
         }
 
         #region External Providers
@@ -349,6 +413,9 @@ namespace NotesManager.Services.Implementations
                         logger.LogInformation("Failed to add the CreateNote claim to the User={UserId} Errors={Errors}", newuser.Id, claimAddResult.Errors);
                         return (claimAddResult, newuser);
                     }
+
+                    // send the welcome email
+                    await SendWelcomeEmailAsync(newuser);
                 }
                 else
                 {
