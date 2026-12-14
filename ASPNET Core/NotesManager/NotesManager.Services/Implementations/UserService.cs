@@ -94,7 +94,8 @@ namespace NotesManager.Services.Implementations
                 JoinedAt = user.CreatedAt.DateTime,
                 LastSignedAt = user.LastLoginAt,
                 FullName = user.FullName,
-                Roles = user.UserRoles.Select(r => r.Role.Name!).ToList()
+                Roles = user.UserRoles.Select(r => r.Role.Name!).ToList(),
+                HasPassword = await userManager.HasPasswordAsync(user)
             };
         }
 
@@ -219,7 +220,6 @@ namespace NotesManager.Services.Implementations
 
             return ServiceResult<bool>.Ok(true, "User data updated successfully");
         }
-
 
         #region Private Helper Methods
         /// <summary>

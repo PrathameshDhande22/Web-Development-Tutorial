@@ -53,5 +53,6 @@ namespace NotesManager.Services.Interfaces
 
         public AuthenticationProperties ConfigureExternalLogin(string Provider, string ReturnUrl);
         public Task<ServiceResult<bool>> ExternalLoginUserAsync();
+        public Task<bool> UserHasPasswordAsync(int userId);
     }
 }

@@ -23,5 +23,8 @@ namespace NotesManager.Domain.Models.Account
 
         [BindNever]
         public List<string> Roles { get; set; } = new List<string>();
+
+        [BindNever]
+        public bool HasPassword { get; set; }
     }
 }

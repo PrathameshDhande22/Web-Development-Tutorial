@@ -284,7 +284,9 @@ namespace NotesManager.Services.Implementations
                 return null;
             }
 
-            return await userManager.ChangePasswordAsync(user, changePassword.CurrentPassword, changePassword.NewPassword);
+            bool hasPassword = await userManager.HasPasswordAsync(user);
+
+            return !hasPassword? await userManager.AddPasswordAsync(user,changePassword.NewPassword): await userManager.ChangePasswordAsync(user, changePassword.CurrentPassword, changePassword.NewPassword);
         }
 
         public async Task<ServiceResult<bool>> ResetPasswordAsync(string email)
@@ -311,6 +313,17 @@ namespace NotesManager.Services.Implementations
             logger.LogInformation("Sending the email for reset Password to UserId={UserId} and Email={Email}", user.Id, user.Email!);
             await SendPasswordResetEmailAsync(user, token);
             return ServiceResult<bool>.Ok(true, "Reset Password email sent");
+        }
+
+        public async Task<bool> UserHasPasswordAsync(int userId)
+        {
+            ApplicationUser? user = await userManager.FindByIdAsync(userId.ToString());
+            if (user == null)
+            {
+                logger.LogWarning("User not found with Id={Id}", userId);
+                return false;
+            }
+            return await userManager.HasPasswordAsync(user);
         }
 
         public async Task<ServiceResult<bool>> VerifyResetPasswordTokenAsync(int userId, string token)

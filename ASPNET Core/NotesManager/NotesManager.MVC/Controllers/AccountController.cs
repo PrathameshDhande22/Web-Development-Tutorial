@@ -49,7 +49,7 @@ namespace NotesManager.MVC.Controllers
             AccountViewModel viewmodel = new AccountViewModel()
             {
                 AccountUpdate = user,
-                ChangePassword = new ChangePasswordModel()
+                ChangePassword = new ChangePasswordModel() { HasPassword = user.HasPassword }
             };
 
             return View(viewmodel);
@@ -83,6 +83,9 @@ namespace NotesManager.MVC.Controllers
             {
                 AccountUpdate = profile,
                 ChangePassword = new ChangePasswordModel()
+                {
+                    HasPassword = profile.HasPassword
+                }
             };
 
             return View("Index", viewmodel);
@@ -93,6 +96,20 @@ namespace NotesManager.MVC.Controllers
         public async Task<IActionResult> ChangePassword(ChangePasswordModel changePassword)
         {
             int id = GetCurrentUserId();
+
+            // Remove the Error from the Model State
+            if (string.IsNullOrWhiteSpace(changePassword.CurrentPassword))
+            {
+                bool HasPassword = await authService.UserHasPasswordAsync(id);
+                if (!HasPassword)
+                {
+                    ModelState.Remove(nameof(changePassword.CurrentPassword));
+                }
+                else
+                {
+                    logger.LogWarning("User contains the Password but still not provided For UserId={UserId}", id);
+                }
+            }
 
             // Check Model State
             if (ModelState.IsValid)
@@ -110,9 +127,13 @@ namespace NotesManager.MVC.Controllers
                 // Fill ModelState with Errors
                 result.Errors.ToList().ForEach(e => ModelState.AddModelError(e.Code, e.Description));
             }
+
+            AccountUpdate userProfile = await userService.GetProfileAsync(id) ?? new AccountUpdate();
+            changePassword.HasPassword = true;
+
             AccountViewModel viewmodel = new()
             {
-                AccountUpdate = await userService.GetProfileAsync(id) ?? new AccountUpdate(),
+                AccountUpdate = userProfile,
                 ChangePassword = changePassword
             };
 

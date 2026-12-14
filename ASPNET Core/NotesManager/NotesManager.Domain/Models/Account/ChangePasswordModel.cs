@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using System.ComponentModel.DataAnnotations;
 
 namespace NotesManager.Domain.Models.Account
 {
@@ -19,5 +21,9 @@ namespace NotesManager.Domain.Models.Account
         [DataType(DataType.Password)]
         [Compare(nameof(NewPassword), ErrorMessage = "Confirm password must be same as password.")]
         public string ConfirmPassword { get; set; } = string.Empty;
+
+        [BindNever]
+        [ValidateNever] // Avoiding for getting the validating these field
+        public bool HasPassword { get; set; }
     }
 }
