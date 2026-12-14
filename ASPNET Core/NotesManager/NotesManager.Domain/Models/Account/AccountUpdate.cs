@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 
 namespace NotesManager.Domain.Models.Account
@@ -14,7 +15,7 @@ namespace NotesManager.Domain.Models.Account
         public string FullName { get; set; } = string.Empty;
 
         [BindNever]
-        [EmailAddress]
+        [ValidateNever]
         public string Email { get; set; } = string.Empty;
 
         [BindNever]

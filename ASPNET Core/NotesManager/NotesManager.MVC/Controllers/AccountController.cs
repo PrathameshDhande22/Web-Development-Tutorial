@@ -56,6 +56,7 @@ namespace NotesManager.MVC.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Profile(AccountUpdate accountupdate)
         {
             int id = GetCurrentUserId();
@@ -88,6 +89,7 @@ namespace NotesManager.MVC.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePassword(ChangePasswordModel changePassword)
         {
             int id = GetCurrentUserId();
