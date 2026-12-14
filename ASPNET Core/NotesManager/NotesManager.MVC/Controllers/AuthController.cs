@@ -142,6 +142,7 @@ namespace NotesManager.MVC.Controllers
 
         #region Forgot Password
         [HttpGet]
+        [RedirectAuthenticatedUser]
         public IActionResult ForgotPassword()
         {
             return View(new ForgotPasswordViewModel());
@@ -149,6 +150,7 @@ namespace NotesManager.MVC.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RedirectAuthenticatedUser]
         [ValidateReCaptchaToken]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
         {
@@ -170,12 +172,14 @@ namespace NotesManager.MVC.Controllers
 
         #region Reset Password
         [HttpGet]
-        public IActionResult ResetPassword()
+        [RedirectAuthenticatedUser]
+        public IActionResult ResetPassword(UserResetPassword resetPassword)
         {
             return View(new ResetPasswordViewModel());
         }
 
         [HttpPost]
+        [RedirectAuthenticatedUser]
         public IActionResult ResetPassword(ResetPasswordViewModel model)
         {
             return View(model);

@@ -313,6 +313,18 @@ namespace NotesManager.Services.Implementations
             return ServiceResult<bool>.Ok(true, "Reset Password email sent");
         }
 
+        public async Task<ServiceResult<bool>> VerifyResetPasswordAsync(int userId,string token)
+        {
+            logger.LogInformation("Verifying the Reset Password token for UserId={Userid}", userId);
+            ApplicationUser? user = await userManager.FindByIdAsync(userId.ToString());
+            if (user == null)
+            {
+                logger.LogInformation("While verifying the reset password for UserId={UserId} does not exists", userId);
+                return ServiceResult<bool>.Error("User not found");
+            }
+
+        }
+
         #region External Providers
         public AuthenticationProperties ConfigureExternalLogin(string Provider, string ReturnUrl)
         {
