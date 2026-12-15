@@ -9,12 +9,12 @@ namespace NotesManager.Domain.Models.BackgroundTask
         public string Payload { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
 
-        public static BackgroundMessage Create<T>(string Type,T Payload)
+        public static BackgroundMessage Create<T>(string Type, T Payload)
         {
             return new BackgroundMessage()
             {
                 Type = Type,
-                CreatedAt = DateTime.Now,
+                CreatedAt = DateTime.UtcNow,
                 Id = Guid.NewGuid(),
                 Payload = JsonSerializer.Serialize(Payload)
             };
