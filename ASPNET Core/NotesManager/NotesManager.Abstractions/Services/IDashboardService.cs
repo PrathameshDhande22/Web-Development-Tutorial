@@ -1,6 +1,6 @@
 ﻿using NotesManager.Domain.DTO.Admin;
 
-namespace NotesManager.Services.Interfaces
+namespace NotesManager.Abstractions.Services
 {
     public interface IDashboardService
     {

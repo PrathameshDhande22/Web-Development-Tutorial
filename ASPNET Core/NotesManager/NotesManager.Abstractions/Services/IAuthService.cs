@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Auth;
 
-namespace NotesManager.Services.Interfaces
+namespace NotesManager.Abstractions.Services
 {
     public interface IAuthService
     {

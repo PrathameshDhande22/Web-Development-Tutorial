@@ -4,7 +4,7 @@ using NotesManager.Domain.Enums;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Note;
 
-namespace NotesManager.Services.Interfaces
+namespace NotesManager.Abstractions.Services
 {
     /// <summary>
     /// An attachment file ready to download.

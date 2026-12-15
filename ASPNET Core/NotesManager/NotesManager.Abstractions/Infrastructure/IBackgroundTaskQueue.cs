@@ -1,6 +1,6 @@
 ﻿using NotesManager.Domain.Models.BackgroundTask;
 
-namespace NotesManager.Infrastructure.Abstractions.BackgroundTasks
+namespace NotesManager.Abstractions.BackgroundTasks
 {
     public interface IBackgroundTaskQueue
     {

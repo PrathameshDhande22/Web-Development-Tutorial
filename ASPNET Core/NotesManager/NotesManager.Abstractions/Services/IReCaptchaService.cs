@@ -1,6 +1,6 @@
 ﻿using NotesManager.Domain.Models.Auth;
 
-namespace NotesManager.Services.Interfaces
+namespace NotesManager.Abstractions.Services
 {
     public interface IReCaptchaService
     {

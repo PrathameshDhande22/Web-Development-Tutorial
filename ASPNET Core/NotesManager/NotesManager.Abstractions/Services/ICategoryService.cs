@@ -1,7 +1,7 @@
 ﻿using NotesManager.Domain.DTO.Category;
 using NotesManager.Domain.Models.Category;
 
-namespace NotesManager.Services.Interfaces
+namespace NotesManager.Abstractions.Services
 {
     public interface ICategoryService
     {

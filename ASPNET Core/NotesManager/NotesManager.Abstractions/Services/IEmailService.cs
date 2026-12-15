@@ -1,4 +1,4 @@
-﻿namespace NotesManager.Services.Interfaces
+﻿namespace NotesManager.Abstractions.Services
 {
     public interface IEmailService
     {
