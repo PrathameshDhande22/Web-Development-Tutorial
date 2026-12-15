@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\NotesManager.Services\NotesManager.Services.csproj" />
+    <ProjectReference Include="..\NotesManager.Abstractions\NotesManager.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>

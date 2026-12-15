@@ -24,11 +24,13 @@ namespace NotesManager.Infrastructure.BackgroundTasks
 
         public async Task QueueMessage(BackgroundMessage message)
         {
+            // Writing the message to the queue
             await _channel.Writer.WriteAsync(message);
         }
 
         public ValueTask<BackgroundMessage> DequeueMessage()
         {
+            // Provides the reading the message from the queue
             return _channel.Reader.ReadAsync();
         }
     }

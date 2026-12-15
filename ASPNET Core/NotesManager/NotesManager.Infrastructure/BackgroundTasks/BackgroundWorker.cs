@@ -5,9 +5,6 @@ using NotesManager.Domain.Constants;
 using NotesManager.Domain.Models.BackgroundTask;
 using NotesManager.Infrastructure.Abstractions.BackgroundTasks;
 using NotesManager.Services.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Text.Json;
 
 namespace NotesManager.Infrastructure.BackgroundTasks
@@ -30,22 +27,38 @@ namespace NotesManager.Infrastructure.BackgroundTasks
         // Implementing these method for execution
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            logger.LogInformation("Picking the new message from the queue");
-            // Getting the Message from the task queue
-            BackgroundMessage messagePicked = await queue.DequeueMessage();
-            logger.LogInformation("Picked the Message from the Queue with Type as {Type}", messagePicked.Type);
-            logger.LogInformation("Picked at {DateTime}, Queued the Message at {QueueDateTime}", DateTime.UtcNow, messagePicked.CreatedAt);
+            logger.LogInformation("Starting the Execution of the Background Worker");
+            try
+            {
+                while (!stoppingToken.IsCancellationRequested)
+                {
+                    logger.LogInformation("Picking the new message from the queue");
+                    // Getting the Message from the task queue
+                    BackgroundMessage messagePicked = await queue.DequeueMessage();
+                    logger.LogInformation("Picked the Message from the Queue with Type as {Type}", messagePicked.Type);
+                    logger.LogInformation("Picked at {DateTime}, Queued the Message at {QueueDateTime}", DateTime.UtcNow, messagePicked.CreatedAt);
 
-            await ProcessAsync(messagePicked, stoppingToken);
+                    await ProcessAsync(messagePicked, stoppingToken);
+                }
+            }
+            catch (TaskCanceledException tex)
+            {
+                logger.LogError(tex, "Operation Cancelled Error occured while processing the request");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error occured when processing the request");
+            }
         }
 
         private async Task ProcessAsync(BackgroundMessage message, CancellationToken cancellation = default)
         {
             try
             {
-
                 logger.LogInformation("Processing the Message {Type} with ID={ID}", message.Type, message.Id);
+                // Create the Scope
                 await using var scope = serviceScopeFactory.CreateAsyncScope();
+
                 switch (message.Type)
                 {
                     case QueueMessage.Email:
