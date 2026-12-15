@@ -2,21 +2,21 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using NotesManager.Abstractions.Services;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.DTO.Category;
 using NotesManager.Domain.DTO.User;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Admin;
 using NotesManager.Domain.Models.Category;
+using NotesManager.Domain.Response;
 using NotesManager.MVC.Filters;
-using NotesManager.Services;
-using NotesManager.Services.Interfaces;
 
 namespace NotesManager.MVC.Controllers
 {
     [Area("Admin")] // Attribute tells that these controller belongs to the Admin Area
     [TypeFilter<NoIndexFilter>()] // Using the typefilter as our filter is not an attribute
-    [Authorize(Roles = Domain.Constants.RoleNames.Admin)] // Specifying these controller must have Admin Role
+    [Authorize(Roles = RoleNames.Admin)] // Specifying these controller must have Admin Role
     public class AdminController : Controller
     {
         private ILogger<AdminController> logger;
