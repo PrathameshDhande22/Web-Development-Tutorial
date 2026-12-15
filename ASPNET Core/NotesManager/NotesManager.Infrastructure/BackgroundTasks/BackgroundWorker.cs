@@ -83,6 +83,7 @@ namespace NotesManager.Infrastructure.BackgroundTasks
                         else
                         {
                             logger.LogWarning("Failed to sent the email to {Email} for {Template}", payload.Email, payload.Template);
+                            await queue.QueueMessage(message);
                         }
                         break;
 
