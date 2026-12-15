@@ -1,8 +1,8 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using NotesManager.Abstractions.Services;
 using NotesManager.Domain.Configurations;
 using NotesManager.Domain.Models.Auth;
-using NotesManager.Services.Interfaces;
 using System.Net.Http.Json;
 
 namespace NotesManager.Services.Implementations

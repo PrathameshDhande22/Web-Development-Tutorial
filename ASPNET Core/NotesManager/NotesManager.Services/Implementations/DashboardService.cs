@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
+using NotesManager.Abstractions.Services;
 using NotesManager.Data.Repositories;
 using NotesManager.Domain.DTO.Admin;
-using NotesManager.Services.Interfaces;
 
 namespace NotesManager.Services.Implementations
 {

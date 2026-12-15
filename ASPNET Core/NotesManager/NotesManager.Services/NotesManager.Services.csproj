@@ -23,8 +23,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\NotesManager.Abstractions\NotesManager.Abstractions.csproj" />
     <ProjectReference Include="..\NotesManager.Data\NotesManager.Data.csproj" />
-    <ProjectReference Include="..\NotesManager.Domain\NotesManager.Domain.csproj" />
   </ItemGroup>
 
 </Project>

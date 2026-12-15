@@ -1,6 +1,7 @@
 ﻿using CsvHelper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using NotesManager.Abstractions.Services;
 using NotesManager.Data.Interfaces;
 using NotesManager.Data.Models;
 using NotesManager.Data.Repositories;
@@ -9,7 +10,7 @@ using NotesManager.Domain.DTO.Note;
 using NotesManager.Domain.Enums;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Note;
-using NotesManager.Services.Interfaces;
+using NotesManager.Domain.Response;
 using System.Net.Mime;
 
 namespace NotesManager.Services.Implementations

@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
-using NotesManager.Services.Interfaces;
+using NotesManager.Abstractions.Services;
 using System.Security.Claims;
 
 namespace NotesManager.Services.Implementations

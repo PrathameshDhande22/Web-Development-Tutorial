@@ -3,8 +3,8 @@ using MailKit.Net.Smtp;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
+using NotesManager.Abstractions.Services;
 using NotesManager.Domain.Configurations;
-using NotesManager.Services.Interfaces;
 
 namespace NotesManager.Services.Implementations
 {
@@ -77,6 +77,11 @@ namespace NotesManager.Services.Implementations
                 logger.LogError(ex, "An unexpected error occurred while sending email.");
                 return false;
             }
+        }
+
+        public Task QueueEmailAsync(string ToEmail, string Subject, string Template, Dictionary<string, string> placeHolders)
+        {
+
         }
 
         /// <summary>

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
+using NotesManager.Abstractions.Services;
 using NotesManager.Data.Models;
 using NotesManager.Data.Repositories;
 using NotesManager.Domain.Constants;
@@ -8,7 +9,7 @@ using NotesManager.Domain.Enums;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Admin;
-using NotesManager.Services.Interfaces;
+using NotesManager.Domain.Response;
 using System.Security.Claims;
 
 namespace NotesManager.Services.Implementations

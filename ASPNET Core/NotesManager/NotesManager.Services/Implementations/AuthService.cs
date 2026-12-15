@@ -2,11 +2,12 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using NotesManager.Abstractions.Services;
 using NotesManager.Data.Models;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Auth;
-using NotesManager.Services.Interfaces;
+using NotesManager.Domain.Response;
 using System.Security.Claims;
 
 namespace NotesManager.Services.Implementations
@@ -286,7 +287,7 @@ namespace NotesManager.Services.Implementations
 
             bool hasPassword = await userManager.HasPasswordAsync(user);
 
-            return !hasPassword? await userManager.AddPasswordAsync(user,changePassword.NewPassword): await userManager.ChangePasswordAsync(user, changePassword.CurrentPassword, changePassword.NewPassword);
+            return !hasPassword ? await userManager.AddPasswordAsync(user, changePassword.NewPassword) : await userManager.ChangePasswordAsync(user, changePassword.CurrentPassword, changePassword.NewPassword);
         }
 
         public async Task<ServiceResult<bool>> ResetPasswordAsync(string email)

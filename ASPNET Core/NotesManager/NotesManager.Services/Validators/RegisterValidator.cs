@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
+using NotesManager.Abstractions.Services;
 using NotesManager.Domain.Models.Auth;
-using NotesManager.Services.Interfaces;
 
 namespace NotesManager.Services.Validators
 {

@@ -4,13 +4,13 @@ using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using NotesManager.Abstractions.Services;
 using NotesManager.Data;
 using NotesManager.Data.Interfaces;
 using NotesManager.Data.Models;
 using NotesManager.Data.Repositories;
 using NotesManager.Services.Common;
 using NotesManager.Services.Implementations;
-using NotesManager.Services.Interfaces;
 using NotesManager.Services.Validators;
 
 namespace NotesManager.Services

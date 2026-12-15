@@ -3,7 +3,7 @@ using Amazon.S3.Model;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using NotesManager.Services.Interfaces;
+using NotesManager.Abstractions.Services;
 
 namespace NotesManager.Services.Implementations
 {

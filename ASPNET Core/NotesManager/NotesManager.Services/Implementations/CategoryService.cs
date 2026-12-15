@@ -1,11 +1,12 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.Logging;
+using NotesManager.Abstractions.Services;
 using NotesManager.Data.Interfaces;
 using NotesManager.Data.Models;
 using NotesManager.Data.Repositories;
 using NotesManager.Domain.DTO.Category;
 using NotesManager.Domain.Models.Category;
-using NotesManager.Services.Interfaces;
+using NotesManager.Domain.Response;
 
 namespace NotesManager.Services.Implementations
 {
