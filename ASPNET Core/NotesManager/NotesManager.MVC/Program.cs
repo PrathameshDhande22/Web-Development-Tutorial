@@ -5,9 +5,12 @@ using NotesManager.Data.Models;
 using NotesManager.Domain.Configurations;
 using NotesManager.Domain.Constants;
 using NotesManager.MVC.Filters;
+using NotesManager.MVC.HealthChecks;
 using NotesManager.MVC.ModelBinders;
 using NotesManager.MVC.RouteConstraints;
 using NotesManager.Services;
+using System.Net.Mime;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -156,7 +159,11 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 builder.Services.AddHttpLogging();
 
 // health checks
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+        // Checking the Db Health Check
+        .AddDbContextCheck<NoteDbContext>("database")
+        // Adding the custom health check for S3
+        .AddCheck<S3HealthCheck>("amazonS3");
 
 // Configure the Antiforgery token
 builder.Services.AddAntiforgery(setup =>
@@ -199,7 +206,26 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 // configure the Health checks
-app.UseHealthChecks(new PathString("/healthy"));
+app.UseHealthChecks(new PathString("/healthy"), new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions()
+{
+    // Returning the custom response
+    ResponseWriter = async (context, report) =>
+    {
+        context.Response.ContentType = MediaTypeNames.Application.Json;
+        var response = new
+        {
+            status = report.Status.ToString(),
+            checks = report.Entries.Select(s => new
+            {
+                name = s.Key,
+                status = s.Value.Status.ToString(),
+                description = s.Value.Description
+            }).ToList()
+        };
+
+        await JsonSerializer.SerializeAsync(context.Response.Body, response);
+    }
+});
 
 // Adds the Status code pages middleware 
 //app.UseStatusCodePagesWithRedirects("/Error"); // here redirect will be happen to the client side
