@@ -25,6 +25,7 @@
 	<ItemGroup>
 		<Content Update="/wwwroot/css/app.css">
 			<CopyToPublishDirectory>Never</CopyToPublishDirectory>
+			<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 		</Content>
 	</ItemGroup>
 </Project>
