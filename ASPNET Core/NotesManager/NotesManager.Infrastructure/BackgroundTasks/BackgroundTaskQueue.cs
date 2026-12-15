@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
+using NotesManager.Abstractions.BackgroundTasks;
 using NotesManager.Domain.Models.BackgroundTask;
-using NotesManager.Infrastructure.Abstractions.BackgroundTasks;
 using System.Threading.Channels;
 
 namespace NotesManager.Infrastructure.BackgroundTasks
@@ -24,12 +24,15 @@ namespace NotesManager.Infrastructure.BackgroundTasks
 
         public async Task QueueMessage(BackgroundMessage message)
         {
+            _logger.LogInformation("Queuing the message for Type={Type}", message.Type);
+
             // Writing the message to the queue
             await _channel.Writer.WriteAsync(message);
         }
 
         public ValueTask<BackgroundMessage> DequeueMessage()
         {
+            _logger.LogInformation("Reading the message from the Queue");
             // Provides the reading the message from the queue
             return _channel.Reader.ReadAsync();
         }

@@ -1,10 +1,10 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using NotesManager.Abstractions.BackgroundTasks;
+using NotesManager.Abstractions.Services;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.Models.BackgroundTask;
-using NotesManager.Infrastructure.Abstractions.BackgroundTasks;
-using NotesManager.Services.Interfaces;
 using System.Text.Json;
 
 namespace NotesManager.Infrastructure.BackgroundTasks

@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using NotesManager.Infrastructure.Abstractions.BackgroundTasks;
+using NotesManager.Abstractions.BackgroundTasks;
 
 namespace NotesManager.Infrastructure.BackgroundTasks
 {
