@@ -3,8 +3,11 @@ using MailKit.Net.Smtp;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
+using NotesManager.Abstractions.BackgroundTasks;
 using NotesManager.Abstractions.Services;
 using NotesManager.Domain.Configurations;
+using NotesManager.Domain.Constants;
+using NotesManager.Domain.Models.BackgroundTask;
 
 namespace NotesManager.Services.Implementations
 {
@@ -12,12 +15,14 @@ namespace NotesManager.Services.Implementations
     {
         private readonly EmailSettings _emailSettings;
         private readonly ILogger<EmailService> logger;
+        private readonly IBackgroundTaskQueue Queue;
 
         // Reading the options using the IOptions interface
-        public EmailService(IOptions<EmailSettings> emailSettings, ILogger<EmailService> logger)
+        public EmailService(IOptions<EmailSettings> emailSettings, ILogger<EmailService> logger, IBackgroundTaskQueue queue)
         {
             _emailSettings = emailSettings.Value;
             this.logger = logger;
+            this.Queue = queue;
         }
 
         /// <inheritdoc/>
@@ -79,9 +84,13 @@ namespace NotesManager.Services.Implementations
             }
         }
 
-        public Task QueueEmailAsync(string ToEmail, string Subject, string Template, Dictionary<string, string> placeHolders)
+        public async Task QueueEmailAsync(string ToEmail, string Subject, string Template, Dictionary<string, string> placeHolders)
         {
+            logger.LogInformation("Queuing the Email for sending to {Email} related to {Template}", ToEmail, Template);
 
+            EmailMessage emailMessage = new EmailMessage(ToEmail, Template, placeHolders, Subject);
+
+            await Queue.QueueMessage(BackgroundMessage.Create(QueueMessage.Email, emailMessage));
         }
 
         /// <summary>
