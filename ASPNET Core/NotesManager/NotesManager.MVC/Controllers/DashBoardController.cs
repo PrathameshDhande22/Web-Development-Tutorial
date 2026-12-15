@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NotesManager.Abstractions.Services;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.DTO.Note;
 using NotesManager.Domain.Models.Note;
-using NotesManager.Services.Interfaces;
 
 namespace NotesManager.MVC.Controllers
 {

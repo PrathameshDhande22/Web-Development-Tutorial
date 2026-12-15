@@ -5,6 +5,7 @@ using NotesManager.Data;
 using NotesManager.Data.Models;
 using NotesManager.Domain.Configurations;
 using NotesManager.Domain.Constants;
+using NotesManager.Infrastructure.BackgroundTasks;
 using NotesManager.MVC.Filters;
 using NotesManager.MVC.HealthChecks;
 using NotesManager.MVC.ModelBinders;
@@ -180,6 +181,8 @@ builder.Services.AddScoped<ApiExceptionFilter>();
 
 // Add the services and database related services
 builder.Services.AddAWSRequiredServices(builder.Configuration);
+// Calling the extension method of the Background tasks
+builder.Services.AddBackgroundTasks();
 builder.Services.AddDataServices();
 builder.Services.AddApplicationServices();
 builder.Services.AddFluentValidation();

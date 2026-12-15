@@ -2,6 +2,7 @@
   <Folder Name="/Solution Items/">
     <File Path="README.md" />
   </Folder>
+  <Project Path="NotesManager.Abstractions/NotesManager.Abstractions.csproj" Id="d0469ec3-c1f0-4b22-ab1b-b1701fbecd15" />
   <Project Path="NotesManager.Data/NotesManager.Data.csproj" Id="417a98f8-f56c-4647-b283-79c25eccf214" />
   <Project Path="NotesManager.Domain/NotesManager.Domain.csproj" Id="ce2b24be-33e2-419e-8e42-59d66f3d518d" />
   <Project Path="NotesManager.Infrastructure/NotesManager.Infrastructure.csproj" Id="12733c0c-097a-4ab3-8523-f61e07799c48" />

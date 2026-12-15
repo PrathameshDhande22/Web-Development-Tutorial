@@ -2,10 +2,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using NotesManager.Abstractions.Services;
 using NotesManager.Domain.Models.Auth;
+using NotesManager.Domain.Response;
 using NotesManager.MVC.Filters;
-using NotesManager.Services;
-using NotesManager.Services.Interfaces;
 
 namespace NotesManager.MVC.Controllers
 {

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NotesManager.Abstractions.Services;
 using NotesManager.Data;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.DTO.Category;
@@ -7,6 +8,7 @@ using NotesManager.Domain.DTO.Note;
 using NotesManager.Domain.Enums;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Note;
+using NotesManager.Domain.Response;
 using NotesManager.MVC.Filters;
 using NotesManager.Services;
 using NotesManager.Services.Interfaces;
