@@ -594,6 +594,7 @@ namespace NotesManager.Services.Implementations
         #endregion
 
         #region Exports 
+        /// <inheritdoc/>
         public async Task<ServiceResult<FileAttachment>> ExportUserNotesAsync()
         {
             // Get all the notes which belongs to the user

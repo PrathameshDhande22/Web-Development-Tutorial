@@ -40,6 +40,12 @@ namespace NotesManager.Abstractions.Services
         /// <returns>The result, or null if the user is not found. It fails if the ids do not match.</returns>
         public Task<ServiceResult<bool>?> UpdateAsync(int userid, AccountUpdate accountUpdate);
 
+        /// <summary>
+        /// Adds a permission claim to the user, or removes it if already present. Only the app's permission claims are allowed.
+        /// </summary>
+        /// <param name="userId">Id of the user.</param>
+        /// <param name="ClaimType">Type of the claim.</param>
+        /// <param name="claimValue">Value of the claim.</param>
         public Task<IdentityResult> ToggleClaimAsync(int userId, string ClaimType, string claimValue);
     }
 }

@@ -7,6 +7,12 @@ namespace NotesManager.MVC.HtmlHelpers
     // Creating the extension method for the Status badge
     public static class StatusBadge
     {
+        /// <summary>
+        /// Renders a note status as a styled badge span.
+        /// </summary>
+        /// <param name="htmlHelper">HTML helper.</param>
+        /// <param name="status">Status to show.</param>
+        /// <param name="htmlAttributes">Extra HTML attributes.</param>
         public static IHtmlContent Status(this IHtmlHelper htmlHelper, NoteStatus status, object? htmlAttributes = null)
         {
             // Creating the tag

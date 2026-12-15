@@ -47,12 +47,37 @@ namespace NotesManager.Abstractions.Services
         /// <param name="changePassword">Current, new and confirm passwords.</param>
         /// <returns>The result, or null if the user is not found.</returns>
         public Task<IdentityResult?> ChangePasswordAsync(int userid, ChangePasswordModel changePassword);
+        /// <summary>
+        /// Sends a password reset email with a reset link.
+        /// </summary>
+        /// <param name="email">Email of the account.</param>
         public Task<ServiceResult<bool>> ResetPasswordAsync(string email);
+        /// <summary>
+        /// Checks if a password reset token is valid.
+        /// </summary>
+        /// <param name="userId">Id of the user.</param>
+        /// <param name="token">Token from the reset link.</param>
         public Task<ServiceResult<bool>> VerifyResetPasswordTokenAsync(int userId, string token);
+        /// <summary>
+        /// Sets a new password using the token from the reset link. Signs the user out everywhere after success.
+        /// </summary>
+        /// <param name="resetPassword">User id, token and the new password.</param>
         public Task<ServiceResult<bool>> ResetPasswordAsync(ResetPasswordViewModel resetPassword);
 
+        /// <summary>
+        /// Builds the redirect settings for an external login provider.
+        /// </summary>
+        /// <param name="Provider">Provider name, like Google.</param>
+        /// <param name="ReturnUrl">Where to return after login.</param>
         public AuthenticationProperties ConfigureExternalLogin(string Provider, string ReturnUrl);
+        /// <summary>
+        /// Signs in with an external provider, creating the account if it does not exist.
+        /// </summary>
         public Task<ServiceResult<bool>> ExternalLoginUserAsync();
+        /// <summary>
+        /// Checks if the user has a local password set.
+        /// </summary>
+        /// <param name="userId">Id of the user.</param>
         public Task<bool> UserHasPasswordAsync(int userId);
     }
 }

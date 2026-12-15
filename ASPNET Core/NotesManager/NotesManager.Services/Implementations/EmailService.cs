@@ -84,6 +84,7 @@ namespace NotesManager.Services.Implementations
             }
         }
 
+        /// <inheritdoc/>
         public async Task QueueEmailAsync(string ToEmail, string Subject, string Template, Dictionary<string, string> placeHolders)
         {
             logger.LogInformation("Queuing the Email for sending to {Email} related to {Template}", ToEmail, Template);

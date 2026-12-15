@@ -22,6 +22,7 @@ namespace NotesManager.Infrastructure.BackgroundTasks
             });
         }
 
+        /// <inheritdoc/>
         public async Task QueueMessage(BackgroundMessage message)
         {
             _logger.LogInformation("Queuing the message for Type={Type}", message.Type);
@@ -30,6 +31,7 @@ namespace NotesManager.Infrastructure.BackgroundTasks
             await _channel.Writer.WriteAsync(message);
         }
 
+        /// <inheritdoc/>
         public ValueTask<BackgroundMessage> DequeueMessage()
         {
             _logger.LogInformation("Reading the message from the Queue");

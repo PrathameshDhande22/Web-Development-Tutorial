@@ -20,7 +20,11 @@ namespace NotesManager.Services
     /// </summary>
     public static class DependencyInjection
     {
-        // Extension method for injecting the Repository and db related services
+        /// <summary>
+        /// Registers the repositories and the unit of work.
+        /// </summary>
+        /// <param name="services">Service collection.</param>
+        /// <returns>The same collection for chaining.</returns>
         public static IServiceCollection AddDataServices(this IServiceCollection services)
         {
             // Injecting the Repository as scoped only
@@ -35,7 +39,11 @@ namespace NotesManager.Services
             return services;
         }
 
-        // Extension method for injecting the application related services
+        /// <summary>
+        /// Registers the application services (notes, auth, email, blob, etc.).
+        /// </summary>
+        /// <param name="services">Service collection.</param>
+        /// <returns>The same collection for chaining.</returns>
         public static IServiceCollection AddApplicationServices(this IServiceCollection services)
         {
             // Registering the HttpClient
@@ -58,7 +66,11 @@ namespace NotesManager.Services
             return services;
         }
 
-        // Extension method for injecting the class and model related to Fluent Validation
+        /// <summary>
+        /// Registers all FluentValidation validators from this assembly.
+        /// </summary>
+        /// <param name="services">Service collection.</param>
+        /// <returns>The same collection for chaining.</returns>
         public static IServiceCollection AddFluentValidation(this IServiceCollection services)
         {
             // Registering the validator and injecting
@@ -67,7 +79,12 @@ namespace NotesManager.Services
             return services;
         }
 
-        // Services for adding the AWS
+        /// <summary>
+        /// Registers the AWS options and the S3 client from configuration.
+        /// </summary>
+        /// <param name="services">Service collection.</param>
+        /// <param name="configuration">App configuration with the AWS section.</param>
+        /// <returns>The same collection for chaining.</returns>
         public static IServiceCollection AddAWSRequiredServices(this IServiceCollection services, IConfiguration configuration)
         {
             // Get the default configuration for the AWS
@@ -82,7 +99,11 @@ namespace NotesManager.Services
             return services;
         }
 
-        // Services for adding the custom principal
+        /// <summary>
+        /// Registers the custom claims principal factory so user claims appear in the cookie.
+        /// </summary>
+        /// <param name="services">Service collection.</param>
+        /// <returns>The same collection for chaining.</returns>
         public static IServiceCollection AddPrincipal(this IServiceCollection services)
         {
             services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, NotesManagerClaimsPrincipal>();

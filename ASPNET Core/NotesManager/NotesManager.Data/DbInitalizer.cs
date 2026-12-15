@@ -55,7 +55,10 @@ namespace NotesManager.Data
             noteDbContext.SaveChanges();
         }
 
-        // Static class method for seeding the Identity related data
+        /// <summary>
+        /// Seeds the default admin account (admin@notesmanager.com) if it does not exist.
+        /// </summary>
+        /// <param name="builder">Application builder.</param>
         public static async Task SeedIdentity(this IApplicationBuilder builder)
         {
             await using var scope = builder.ApplicationServices.CreateAsyncScope();

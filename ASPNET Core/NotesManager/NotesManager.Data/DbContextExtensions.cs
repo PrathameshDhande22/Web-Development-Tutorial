@@ -9,8 +9,8 @@ namespace NotesManager.Data
         /// <summary>
         /// Extension method to Registers the NoteDbContext in the Services collection with the table.
         /// </summary>
-        /// <param name="services"></param>
-        /// <param name="configuration">Configuration Interface</param>
+        /// <param name="services">Service collection.</param>
+        /// <param name="configuration">App configuration with the connection string.</param>
         /// <returns>Services collection to be used further for builder pattern or injecting the services.</returns>
         public static IServiceCollection AddNoteDbContext(this IServiceCollection services, IConfiguration configuration)
         {

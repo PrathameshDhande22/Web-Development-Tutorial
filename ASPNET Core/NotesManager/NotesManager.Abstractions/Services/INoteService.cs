@@ -44,6 +44,10 @@ namespace NotesManager.Abstractions.Services
         /// <returns>The file ready to download, or null if the note is not found.</returns>
         public Task<Attachment?> ExportNoteToMarkdown(int noteid);
 
+        /// <summary>
+        /// Exports all notes of the current user as a CSV file.
+        /// </summary>
+        /// <returns>The CSV file, or a failure if the user has no notes.</returns>
         public Task<ServiceResult<FileAttachment>> ExportUserNotesAsync();
 
         /// <summary>

@@ -289,6 +289,7 @@ namespace NotesManager.Services.Implementations
             return !hasPassword ? await userManager.AddPasswordAsync(user, changePassword.NewPassword) : await userManager.ChangePasswordAsync(user, changePassword.CurrentPassword, changePassword.NewPassword);
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<bool>> ResetPasswordAsync(string email)
         {
             logger.LogInformation("Resetting the Password for the User={email}", email);
@@ -315,6 +316,7 @@ namespace NotesManager.Services.Implementations
             return ServiceResult<bool>.Ok(true, "Reset Password email sent");
         }
 
+        /// <inheritdoc/>
         public async Task<bool> UserHasPasswordAsync(int userId)
         {
             ApplicationUser? user = await userManager.FindByIdAsync(userId.ToString());
@@ -326,6 +328,7 @@ namespace NotesManager.Services.Implementations
             return await userManager.HasPasswordAsync(user);
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<bool>> VerifyResetPasswordTokenAsync(int userId, string token)
         {
             logger.LogInformation("Verifying the Reset Password token for UserId={Userid}", userId);
@@ -344,6 +347,7 @@ namespace NotesManager.Services.Implementations
             return isValid ? ServiceResult<bool>.Ok(true, "Reset Password Verified") : ServiceResult<bool>.Fail("Invalid Token");
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<bool>> ResetPasswordAsync(ResetPasswordViewModel resetPassword)
         {
             // Checking the Password
@@ -380,6 +384,7 @@ namespace NotesManager.Services.Implementations
         }
 
         #region External Providers
+        /// <inheritdoc/>
         public AuthenticationProperties ConfigureExternalLogin(string Provider, string ReturnUrl)
         {
             return signInManager.ConfigureExternalAuthenticationProperties(Provider, ReturnUrl);
@@ -479,6 +484,7 @@ namespace NotesManager.Services.Implementations
             return (newUserResult, newuser);
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<bool>> ExternalLoginUserAsync()
         {
             logger.LogInformation("Logging the user externally");
