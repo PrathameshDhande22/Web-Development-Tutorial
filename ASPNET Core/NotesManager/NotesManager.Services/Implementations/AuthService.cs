@@ -166,7 +166,7 @@ namespace NotesManager.Services.Implementations
 
         #region Email 
         /// <inheritdoc/>
-        private async Task<bool> SendEmailVerificationAsync(ApplicationUser user)
+        private Task SendEmailVerificationAsync(ApplicationUser user)
         {
             // Email Verification token
             string token = await userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -187,12 +187,10 @@ namespace NotesManager.Services.Implementations
                 {"LogoUrl",$"{_AppBaseUrl}/images/logo.png" }
             };
 
-            // TODO: Later on Queue these Email Sending in the Background Worker
-            await emailService.SendEmailAsync(user.Email!, "Verify Account", EmailTemplateConstants.VerifyAccountTemplate, emailTemplatePlaceholders);
-            return true;
+            return emailService.QueueEmailAsync(user.Email!, "Verify Account", EmailTemplateConstants.VerifyAccountTemplate, emailTemplatePlaceholders);
         }
 
-        private Task<bool> SendWelcomeEmailAsync(ApplicationUser user)
+        private Task SendWelcomeEmailAsync(ApplicationUser user)
         {
             Dictionary<string, string> emailPlaceholders = new()
             {
@@ -204,10 +202,11 @@ namespace NotesManager.Services.Implementations
                 {"CurrentYear",DateTime.UtcNow.Year.ToString() },
                 {"LogoUrl",$"{_AppBaseUrl}/images/logo.png" }
             };
-            return emailService.SendEmailAsync(user.Email!, "Welcome to Notes Manager", EmailTemplateConstants.WelcomeEmailTemplate, emailPlaceholders);
+
+            return emailService.QueueEmailAsync(user.Email!, "Welcome to Notes Manager", EmailTemplateConstants.WelcomeEmailTemplate, emailPlaceholders);
         }
 
-        private Task<bool> SendPasswordResetEmailAsync(ApplicationUser user, string token)
+        private Task SendPasswordResetEmailAsync(ApplicationUser user, string token)
         {
             Dictionary<string, string> emailPlaceholders = new()
             {
