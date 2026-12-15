@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NotesManager.Data;
 using NotesManager.Domain.Enums;
-using NotesManager.Domain.Models;
+using NotesManager.Domain.Models.Note;
 using NotesManager.MVC.ModelBinders;
 
 namespace NotesManager.MVC.Controllers
