@@ -17,7 +17,7 @@ namespace NotesManager.Domain.Models.Auth
         public string ConfirmPassword { get; set; } = string.Empty;
 
         [Required]
-        [Range(1,int.MaxValue)]
+        [Range(1, int.MaxValue)]
         public int UserId { get; set; }
 
         [Required]

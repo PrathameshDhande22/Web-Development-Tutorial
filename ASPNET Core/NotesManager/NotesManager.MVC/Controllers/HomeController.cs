@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NotesManager.Abstractions.BackgroundTasks;
 using NotesManager.Abstractions.Services;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.StaticData;
@@ -14,12 +13,10 @@ namespace NotesManager.MVC.Controllers
     public class HomeController : Controller
     {
         private readonly IEmailService emailService;
-        private readonly IBackgroundTaskQueue taskQueue;
 
-        public HomeController(IEmailService emailservice,IBackgroundTaskQueue queue)
+        public HomeController(IEmailService emailservice)
         {
             this.emailService = emailservice;
-            this.taskQueue = queue;
         }
 
         // You can even declare the property with attribute ViewData
