@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using NotesManager.Data;
@@ -206,7 +207,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 // configure the Health checks
-app.UseHealthChecks(new PathString("/healthy"), new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions()
+app.UseHealthChecks(new PathString("/healthy"), new HealthCheckOptions()
 {
     // Returning the custom response
     ResponseWriter = async (context, report) =>
