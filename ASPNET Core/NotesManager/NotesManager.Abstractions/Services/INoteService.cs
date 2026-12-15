@@ -3,6 +3,7 @@ using NotesManager.Domain.DTO.Note;
 using NotesManager.Domain.Enums;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Note;
+using NotesManager.Domain.Response;
 
 namespace NotesManager.Abstractions.Services
 {

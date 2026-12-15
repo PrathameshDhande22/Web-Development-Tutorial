@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Auth;
+using NotesManager.Domain.Response;
 
 namespace NotesManager.Abstractions.Services
 {

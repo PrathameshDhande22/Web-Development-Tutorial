@@ -3,6 +3,7 @@ using NotesManager.Domain.DTO.User;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Admin;
+using NotesManager.Domain.Response;
 
 namespace NotesManager.Abstractions.Services
 {
