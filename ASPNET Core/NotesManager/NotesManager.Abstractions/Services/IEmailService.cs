@@ -11,5 +11,7 @@
         /// <param name="placeHolders">Values that replace {{Key}} in the template.</param>
         /// <returns>true if sent.</returns>
         public Task<bool> SendEmailAsync(string ToEmail, string Subject, string Template, Dictionary<string, string> placeHolders);
+
+        public Task QueueEmailAsync(string ToEmail, string Subject, string Template, Dictionary<string, string> placeHolders);
     }
 }
