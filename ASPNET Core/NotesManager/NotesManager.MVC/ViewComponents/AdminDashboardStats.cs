@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using NotesManager.Abstractions.Services;
 using NotesManager.Domain.DTO.Admin;
-using NotesManager.Services.Interfaces;
 
 namespace NotesManager.MVC.ViewComponents
 {

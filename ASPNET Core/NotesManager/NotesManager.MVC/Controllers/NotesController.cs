@@ -10,8 +10,6 @@ using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Note;
 using NotesManager.Domain.Response;
 using NotesManager.MVC.Filters;
-using NotesManager.Services;
-using NotesManager.Services.Interfaces;
 using System.Security.Claims;
 using System.Text.Json;
 

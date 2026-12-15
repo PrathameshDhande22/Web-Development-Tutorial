@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using NotesManager.Abstractions.Services;
 using NotesManager.Domain.Models.Auth;
-using NotesManager.Services.Interfaces;
 
 namespace NotesManager.MVC.Filters
 {

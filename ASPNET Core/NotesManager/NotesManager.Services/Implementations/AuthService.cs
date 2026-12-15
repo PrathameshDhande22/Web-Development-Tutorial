@@ -166,7 +166,7 @@ namespace NotesManager.Services.Implementations
 
         #region Email 
         /// <inheritdoc/>
-        private Task SendEmailVerificationAsync(ApplicationUser user)
+        private async Task SendEmailVerificationAsync(ApplicationUser user)
         {
             // Email Verification token
             string token = await userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -187,7 +187,7 @@ namespace NotesManager.Services.Implementations
                 {"LogoUrl",$"{_AppBaseUrl}/images/logo.png" }
             };
 
-            return emailService.QueueEmailAsync(user.Email!, "Verify Account", EmailTemplateConstants.VerifyAccountTemplate, emailTemplatePlaceholders);
+            await emailService.QueueEmailAsync(user.Email!, "Verify Account", EmailTemplateConstants.VerifyAccountTemplate, emailTemplatePlaceholders);
         }
 
         private Task SendWelcomeEmailAsync(ApplicationUser user)
@@ -219,7 +219,7 @@ namespace NotesManager.Services.Implementations
                 {"CurrentYear",DateTime.UtcNow.Year.ToString() },
                 {"LogoUrl",$"{_AppBaseUrl}/images/logo.png" }
             };
-            return emailService.SendEmailAsync(user.Email!, "Reset Password", EmailTemplateConstants.ResetPasswordTemplate, emailPlaceholders);
+            return emailService.QueueEmailAsync(user.Email!, "Reset Password", EmailTemplateConstants.ResetPasswordTemplate, emailPlaceholders);
         }
         #endregion
 
