@@ -11,6 +11,7 @@ using NotesManager.Domain.Enums;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Note;
 using NotesManager.Domain.Response;
+using NotesManager.Services.Mappings;
 using System.Net.Mime;
 
 namespace NotesManager.Services.Implementations
@@ -18,7 +19,7 @@ namespace NotesManager.Services.Implementations
     public class NoteService : INoteService
     {
         private readonly NoteRepository noteRepository;
-        private ILogger<NoteService> logger;
+        private readonly ILogger<NoteService> logger;
         // Injecting the unit of work for saving the entities in one save only
         private readonly IUnitOfWork unitOfWork;
         private readonly IBlobService fileUploadService;
@@ -35,46 +36,22 @@ namespace NotesManager.Services.Implementations
 
         #region Notes
         /// <inheritdoc/>
-        public async Task<NoteDTO?> GetNoteById(int Id)
+        public async Task<NoteDTO?> GetNoteById(int Id, CancellationToken cancellationToken = default)
         {
             try
             {
-                Note? note = await noteRepository.GetById(currentUserService.UserId, Id, new Data.PropertyInclude { IncludeAttachments = true, IncludeCategory = true });
+                Note? note = await noteRepository.GetById(currentUserService.UserId, Id, new Data.PropertyInclude { IncludeAttachments = true, IncludeCategory = true }, cancellationToken);
                 if (note == null)
                 {
                     return null;
                 }
 
                 // Latest history with the correct version number
-                NoteHistoryDTO? currentHistory = await noteRepository.GetLatestHistoryAsync(Id);
+                NoteHistoryDTO? currentHistory = await noteRepository.GetLatestHistoryAsync(Id, cancellationToken);
 
-                return new NoteDTO()
-                {
-                    Id = note.Id,
-                    Status = note.Status,
-                    CreatedAt = note.CreatedAt,
-                    CategoryId = note.CategoryId,
-                    Description = note.Description,
-                    Title = note.Title,
-                    Pinned = note.Pinned,
-                    UpdatedAt = note.UpdatedAt,
-                    Category = new()
-                    {
-                        Id = note.Category.Id,
-                        Name = note.Category.Name,
-                        Color = note.Category.Color
-                    },
-                    Attachments = note.Attachments.Select(a => new NoteAttachmentDTO()
-                    {
-                        Id = a.Id,
-                        FileName = a.Name,
-                        Size = a.Length,
-                        FilePath = a.FilePath,
-                        CreatedAt = a.CreatedAt.DateTime,
-                        AttachMentType = a.Extension
-                    }).ToList(),
-                    CurrentHistory = currentHistory
-                };
+                NoteDTO noteDTO = note.ToDto();
+                noteDTO.CurrentHistory = currentHistory;
+                return noteDTO;
             }
             catch (Exception ex)
             {
@@ -84,7 +61,7 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<PaginatedResponse<NoteDTO>> GetNotesAsync(SearchNoteQuery searchQuery)
+        public async Task<PaginatedResponse<NoteDTO>> GetNotesAsync(SearchNoteQuery searchQuery, CancellationToken cancellationToken = default)
         {
             try
             {
@@ -93,30 +70,14 @@ namespace NotesManager.Services.Implementations
                     searchQuery.Page = 1;
                 }
 
-                PaginatedResponse<Note> notes = await noteRepository.GetAsync(currentUserService.UserId, searchQuery.Page, searchQuery?.CategoryId, searchQuery?.Status, searchQuery?.Search);
+                PaginatedResponse<Note> notes = await noteRepository.GetAsync(currentUserService.UserId, searchQuery.Page, searchQuery?.CategoryId, searchQuery?.Status, searchQuery?.Search, cancellationToken: cancellationToken);
 
                 return new PaginatedResponse<NoteDTO>()
                 {
                     CurrentPage = notes.CurrentPage,
                     PageSize = notes.PageSize,
                     TotalItems = notes.TotalItems,
-                    Data = notes.Data.Select(n => new NoteDTO()
-                    {
-                        Id = n.Id,
-                        Pinned = n.Pinned,
-                        Category = new()
-                        {
-                            Id = n.Category.Id,
-                            Color = n.Category.Color,
-                            Name = n.Category.Name
-                        },
-                        CategoryId = n.CategoryId,
-                        CreatedAt = n.CreatedAt,
-                        Description = n.Description,
-                        Status = n.Status,
-                        Title = n.Title,
-                        UpdatedAt = n.UpdatedAt
-                    }).ToList()
+                    Data = notes.Data.Select(n => n.ToDto()).ToList()
                 };
             }
             catch (Exception ex)
@@ -127,12 +88,12 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<AddNoteDTO> NewNoteAsync(CreateNote createNote)
+        public async Task<AddNoteDTO> NewNoteAsync(CreateNote createNote, CancellationToken cancellationToken = default)
         {
             try
             {
                 // Add Note
-                Note note = await noteRepository.Add(createNote);
+                Note note = await noteRepository.Add(createNote, cancellationToken);
 
                 // Record the Creation History
                 NoteHistory history = new()
@@ -145,10 +106,10 @@ namespace NotesManager.Services.Implementations
                     Note = note
                 };
 
-                await noteRepository.RecordHistoryAsync(history);
+                await noteRepository.RecordHistoryAsync(history, cancellationToken);
 
                 // use the unit of work to save
-                await unitOfWork.SaveChangesAsync();
+                await unitOfWork.SaveChangesAsync(cancellationToken);
 
                 return new AddNoteDTO()
                 {
@@ -168,9 +129,9 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<NoteStatusCountsDTO> GetNotesCountsByStatusAsync()
+        public async Task<NoteStatusCountsDTO> GetNotesCountsByStatusAsync(CancellationToken cancellationToken = default)
         {
-            return await noteRepository.GetNoteStatusCountsAsync(currentUserService.UserId) ?? new NoteStatusCountsDTO()
+            return await noteRepository.GetNoteStatusCountsAsync(currentUserService.UserId, cancellationToken) ?? new NoteStatusCountsDTO()
             {
                 CompletedCount = 0,
                 DraftCount = 0,
@@ -180,9 +141,9 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<ServiceResult<bool>> TogglePinAsync(int noteid)
+        public async Task<ServiceResult<bool>> TogglePinAsync(int noteid, CancellationToken cancellationToken = default)
         {
-            Note? note = await noteRepository.GetForUpdateAsync(currentUserService.UserId, noteid);
+            Note? note = await noteRepository.GetForUpdateAsync(currentUserService.UserId, noteid, cancellationToken);
             if (note == null)
             {
                 logger.LogError("Tried to get notes with id={Id} which does not exists", noteid);
@@ -190,15 +151,15 @@ namespace NotesManager.Services.Implementations
             }
 
             note.Pinned = !note.Pinned;
-            await unitOfWork.SaveChangesAsync();
+            await unitOfWork.SaveChangesAsync(cancellationToken);
             logger.LogInformation("Pinned the Note with id={Id} Pin={Pin}", noteid, note.Pinned);
             return ServiceResult<bool>.Ok(note.Pinned, note.Pinned ? "note pin successfully" : "note unpin successfully");
         }
 
         /// <inheritdoc/>
-        public async Task<NoteDTO?> UpdateAsync(UpdateNote updateNote)
+        public async Task<NoteDTO?> UpdateAsync(UpdateNote updateNote, CancellationToken cancellationToken = default)
         {
-            Note? note = await noteRepository.GetForUpdateAsync(currentUserService.UserId, updateNote.Id);
+            Note? note = await noteRepository.GetForUpdateAsync(currentUserService.UserId, updateNote.Id, cancellationToken);
             if (note == null)
             {
                 logger.LogError("Note with id={Id} does not exists", updateNote.Id);
@@ -243,37 +204,58 @@ namespace NotesManager.Services.Implementations
                 Note = note
             };
 
-            await noteRepository.RecordHistoryAsync(newhistory);
+            await noteRepository.RecordHistoryAsync(newhistory, cancellationToken);
 
-            await unitOfWork.SaveChangesAsync();
-            return new NoteDTO()
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            return note.ToDto();
+        }
+
+        /// <inheritdoc/>
+        public async Task<ServiceResult<NoteStatus>> ChangeStatusAsync(int noteId, NoteStatus status, CancellationToken cancellationToken = default)
+        {
+            Note? note = await noteRepository.GetForUpdateAsync(currentUserService.UserId, noteId, cancellationToken);
+            if (note == null)
             {
-                Id = note.Id,
-                Title = note.Title,
-                Description = note.Description,
-                CategoryId = note.CategoryId,
-                Status = note.Status,
-                UpdatedAt = note.UpdatedAt
+                logger.LogError("Note with id={Id} does not exists", noteId);
+                return ServiceResult<NoteStatus>.Fail("Note with provided id does'nt exist");
+            }
+
+            if (note.Status == status)
+            {
+                return ServiceResult<NoteStatus>.Ok(status, "Note status updated");
+            }
+
+            NoteHistory history = new()
+            {
+                NoteId = note.Id,
+                Action = GetUpdateAction(false, false, true, false, status),
+                NewTitle = note.Title,
+                OldStatus = note.Status,
+                NewStatus = status,
+                Note = note
             };
+
+            note.Status = status;
+            note.UpdatedAt = DateTime.UtcNow;
+
+            await noteRepository.RecordHistoryAsync(history, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+
+            logger.LogInformation("Changed the status of the Note with id={Id} to {Status}", note.Id, status);
+            return ServiceResult<NoteStatus>.Ok(status, "Note status updated");
         }
 
         /// <inheritdoc/>
-        public async Task<List<NoteDTO>> GetPinNotesAsync()
+        public async Task<List<NoteDTO>> GetPinNotesAsync(CancellationToken cancellationToken = default)
         {
-            List<Note> pinnotes = await noteRepository.GetPinnedNotes(currentUserService.UserId);
-            return pinnotes.Select(n => new NoteDTO()
-            {
-                Id = n.Id,
-                Title = n.Title,
-                Description = n.Description,
-                Status = n.Status,
-            }).ToList();
+            List<Note> pinnotes = await noteRepository.GetPinnedNotes(currentUserService.UserId, cancellationToken);
+            return pinnotes.Select(n => n.ToDto()).ToList();
         }
 
         /// <inheritdoc/>
-        public async Task<bool> DeleteNoteAsync(int id)
+        public async Task<bool> DeleteNoteAsync(int id, CancellationToken cancellationToken = default)
         {
-            Note? note = await noteRepository.GetById(currentUserService.UserId, id);
+            Note? note = await noteRepository.GetById(currentUserService.UserId, id, cancellationToken: cancellationToken);
             if (note == null)
             {
                 return false;
@@ -281,17 +263,17 @@ namespace NotesManager.Services.Implementations
 
             // Before deleting delete from the attachments
             logger.LogInformation("Deleting all the attachments related to NoteId={NoteId} for Userid={UserId}", note.Id, currentUserService.UserId);
-            await DeleteAttachmentsAsync(note.Id);
+            await DeleteAttachmentsAsync(note.Id, cancellationToken);
 
-            int noofrow = await noteRepository.DeleteAsync(id);
+            int noofrow = await noteRepository.DeleteAsync(id, cancellationToken);
             logger.LogInformation("Deleted a Note with Id={Id} which affected Rows={Rows}", id, noofrow);
             return noofrow > 0;
         }
 
         /// <inheritdoc/>
-        public async Task<Attachment?> ExportNoteToMarkdown(int noteid)
+        public async Task<Attachment?> ExportNoteToMarkdown(int noteid, CancellationToken cancellationToken = default)
         {
-            Note? note = await noteRepository.GetById(currentUserService.UserId, noteid);
+            Note? note = await noteRepository.GetById(currentUserService.UserId, noteid, cancellationToken: cancellationToken);
             if (note == null)
             {
                 logger.LogInformation("Note with Id={NoteId} not found for Userid={userid}", noteid, currentUserService.UserId);
@@ -317,9 +299,9 @@ namespace NotesManager.Services.Implementations
 
         #region NoteHistory
         /// <inheritdoc/>
-        public async Task<List<NoteHistoryDTO>?> GetHistoryForNoteAsync(int noteid)
+        public async Task<List<NoteHistoryDTO>?> GetHistoryForNoteAsync(int noteid, CancellationToken cancellationToken = default)
         {
-            List<NoteHistoryDTO> history = await noteRepository.GetHistoryListAsync(currentUserService.UserId, noteid);
+            List<NoteHistoryDTO> history = await noteRepository.GetHistoryListAsync(currentUserService.UserId, noteid, cancellationToken);
             if (history.Count == 0)
             {
                 logger.LogInformation("No history found for Note with Id={Id}", noteid);
@@ -329,9 +311,9 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<NoteDetailedHistoryDTO?> GetHistoryById(int id)
+        public async Task<NoteDetailedHistoryDTO?> GetHistoryById(int id, CancellationToken cancellationToken = default)
         {
-            NoteHistory? history = await noteRepository.GetDetailNoteHistory(currentUserService.UserId, id);
+            NoteHistory? history = await noteRepository.GetDetailNoteHistory(currentUserService.UserId, id, cancellationToken);
             if (history == null)
             {
                 logger.LogInformation("No history found for NoteHistory with Id={Id}", id);
@@ -357,16 +339,16 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<ServiceResult<NoteHistoryDTO>> RestoreNoteFromHistoryAsync(int noteId, int historyId)
+        public async Task<ServiceResult<NoteHistoryDTO>> RestoreNoteFromHistoryAsync(int noteId, int historyId, CancellationToken cancellationToken = default)
         {
-            NoteHistory? noteHistory = await noteRepository.GetDetailNoteHistory(currentUserService.UserId, historyId);
+            NoteHistory? noteHistory = await noteRepository.GetDetailNoteHistory(currentUserService.UserId, historyId, cancellationToken);
             if (noteHistory == null || noteHistory.NoteId != noteId)
             {
                 logger.LogError("Tried restoring the history to Note for the NoteId={NoteId} HistoryId={Id}", noteId, historyId);
                 return ServiceResult<NoteHistoryDTO>.Fail("History not found");
             }
 
-            Note? note = await noteRepository.GetForUpdateAsync(currentUserService.UserId, noteHistory.NoteId);
+            Note? note = await noteRepository.GetForUpdateAsync(currentUserService.UserId, noteHistory.NoteId, cancellationToken);
             if (note == null)
             {
                 logger.LogError("Note not found for Noteid={Id} while restoring the history but found the NoteHistory with HistoryId={NoteHistoryId}", noteHistory.NoteId, noteHistory.Id);
@@ -376,7 +358,7 @@ namespace NotesManager.Services.Implementations
             logger.LogInformation("Restoring the note NoteId={NoteId} with History={HistoryId}", noteHistory.NoteId, noteHistory.Id);
 
             // History stores only the changed fields, so the latest value of each field till these version is the note at that version
-            List<NoteHistory> histories = await noteRepository.GetHistoriesTillAsync(noteHistory);
+            List<NoteHistory> histories = await noteRepository.GetHistoriesTillAsync(noteHistory, cancellationToken);
             string version = $"v{histories.Count}";
 
             string restoredTitle = histories.Last(h => h.NewTitle != null).NewTitle!;
@@ -418,8 +400,8 @@ namespace NotesManager.Services.Implementations
             note.CategoryId = restoredCategoryId;
             note.UpdatedAt = DateTime.UtcNow;
 
-            await noteRepository.RecordHistoryAsync(restoreHistory);
-            await unitOfWork.SaveChangesAsync();
+            await noteRepository.RecordHistoryAsync(restoreHistory, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
 
             logger.LogInformation("Restored the note NoteId={NoteId} to {Version}", note.Id, version);
 
@@ -435,16 +417,16 @@ namespace NotesManager.Services.Implementations
 
         #region Attachments
         /// <inheritdoc/>
-        public async Task<ServiceResult<List<NoteAttachmentDTO>>> AddAttachmentsToNote(List<IFormFile> files, int noteId)
+        public async Task<ServiceResult<List<NoteAttachmentDTO>>> AddAttachmentsToNote(List<IFormFile> files, int noteId, CancellationToken cancellationToken = default)
         {
-            Note? note = await noteRepository.GetById(currentUserService.UserId, noteId);
+            Note? note = await noteRepository.GetById(currentUserService.UserId, noteId, cancellationToken: cancellationToken);
             if (note == null)
             {
                 return ServiceResult<List<NoteAttachmentDTO>>.Fail("Note with these id does not exists");
             }
 
             // Max attachment Validation
-            int attachmentCounts = await noteRepository.GetAttachmentsCountAsync(noteId);
+            int attachmentCounts = await noteRepository.GetAttachmentsCountAsync(noteId, cancellationToken);
             int remainingAttachment = NoteConstants.MaxNoteAttachmentCount - attachmentCounts;
             if (files.Count > remainingAttachment)
             {
@@ -455,7 +437,7 @@ namespace NotesManager.Services.Implementations
             var uploads = await Task.WhenAll(files.Select(async file =>
             {
                 string filePath = $"{noteId}/{Guid.NewGuid()}_{file.FileName}";
-                bool uploaded = await fileUploadService.UploadAsync(file, filePath, file.ContentType);
+                bool uploaded = await fileUploadService.UploadAsync(file, filePath, file.ContentType, cancellationToken);
                 return (File: file, FilePath: filePath, Uploaded: uploaded);
             }));
 
@@ -489,18 +471,10 @@ namespace NotesManager.Services.Implementations
 
             addedAttachments.ForEach(noteRepository.AddAttachments);
 
-            await unitOfWork.SaveChangesAsync();
+            await unitOfWork.SaveChangesAsync(cancellationToken);
 
             List<NoteAttachmentDTO> result = addedAttachments
-                .Select(a => new NoteAttachmentDTO()
-                {
-                    Id = a.Id,
-                    FileName = a.Name,
-                    AttachMentType = a.Extension,
-                    CreatedAt = a.CreatedAt,
-                    FilePath = a.FilePath,
-                    Size = a.Length
-                })
+                .Select(a => a.ToDto())
                 .Concat(failedAttachments)
                 .ToList();
 
@@ -513,9 +487,9 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<(string filename, string url)?> GetFileUrlAsync(int attachmentId)
+        public async Task<(string filename, string url)?> GetFileUrlAsync(int attachmentId, CancellationToken cancellationToken = default)
         {
-            NoteAttachments? attachment = await noteRepository.GetAttachmentByIdAsync(currentUserService.UserId, attachmentId);
+            NoteAttachments? attachment = await noteRepository.GetAttachmentByIdAsync(currentUserService.UserId, attachmentId, cancellationToken);
             if (attachment == null)
             {
                 return null;
@@ -525,15 +499,15 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<Attachment?> DownloadAttachmentAsync(int attachmentId)
+        public async Task<Attachment?> DownloadAttachmentAsync(int attachmentId, CancellationToken cancellationToken = default)
         {
-            NoteAttachments? attachments = await noteRepository.GetAttachmentByIdAsync(currentUserService.UserId, attachmentId);
+            NoteAttachments? attachments = await noteRepository.GetAttachmentByIdAsync(currentUserService.UserId, attachmentId, cancellationToken);
             if (attachments == null)
             {
                 logger.LogInformation("No Attachments found for Attachment Id={Id}", attachmentId);
                 return null;
             }
-            Stream? attachmentStream = await fileUploadService.DownloadFileAsync(attachments.FilePath);
+            Stream? attachmentStream = await fileUploadService.DownloadFileAsync(attachments.FilePath, cancellationToken);
             if (attachmentStream == null)
             {
                 logger.LogInformation("No Stream file found for the Attachments Attachment={Id} NoteId={Id}", attachments.Id, attachments.Noteid);
@@ -543,9 +517,9 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<ServiceResult<bool>> DeleteAttachmentAsync(int attachmentId)
+        public async Task<ServiceResult<bool>> DeleteAttachmentAsync(int attachmentId, CancellationToken cancellationToken = default)
         {
-            NoteAttachments? attachments = await noteRepository.GetAttachmentByIdAsync(currentUserService.UserId, attachmentId);
+            NoteAttachments? attachments = await noteRepository.GetAttachmentByIdAsync(currentUserService.UserId, attachmentId, cancellationToken);
             if (attachments == null)
             {
                 logger.LogError("No Attachments found for Attachment Id={Id}", attachmentId);
@@ -555,14 +529,14 @@ namespace NotesManager.Services.Implementations
             logger.LogInformation("Deleting the Attachments for Note Id={Id}, Attachment Name={Name}", attachments.Noteid, attachments.Name);
 
             // Delete from the blob
-            bool isDeletedResponse = await fileUploadService.DeleteAsync(attachments.FilePath);
+            bool isDeletedResponse = await fileUploadService.DeleteAsync(attachments.FilePath, cancellationToken);
             if (!isDeletedResponse)
             {
                 return ServiceResult<bool>.Fail("Failed to delete the File");
             }
 
             // Delete from the Db.
-            int deletedCount = await noteRepository.DeleteAttachmentAsync(attachmentId);
+            int deletedCount = await noteRepository.DeleteAttachmentAsync(attachmentId, cancellationToken);
             if (deletedCount > 0)
             {
                 logger.LogInformation("Deleted the Attachment for Id={Id} Affected rows in Delete {rowCount}", attachmentId, deletedCount);
@@ -572,17 +546,17 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<ServiceResult<bool>> DeleteAttachmentsAsync(int noteId)
+        public async Task<ServiceResult<bool>> DeleteAttachmentsAsync(int noteId, CancellationToken cancellationToken = default)
         {
             // Get all the attachments which are related to notes
-            List<NoteAttachments> attachments = await noteRepository.GetAttachmentsAsync(currentUserService.UserId, noteId);
+            List<NoteAttachments> attachments = await noteRepository.GetAttachmentsAsync(currentUserService.UserId, noteId, cancellationToken);
             if (attachments.Count == 0)
             {
                 logger.LogInformation("No attachments found for NoteId={Noteid}", noteId);
                 return ServiceResult<bool>.Ok(true, "There was no attachments");
             }
 
-            bool[] tasks = await Task.WhenAll(attachments.Select(files => fileUploadService.DeleteAsync(files.FilePath)));
+            bool[] tasks = await Task.WhenAll(attachments.Select(files => fileUploadService.DeleteAsync(files.FilePath, cancellationToken)));
 
             if (tasks.Length == 0)
             {
@@ -595,10 +569,10 @@ namespace NotesManager.Services.Implementations
 
         #region Exports 
         /// <inheritdoc/>
-        public async Task<ServiceResult<FileAttachment>> ExportUserNotesAsync()
+        public async Task<ServiceResult<FileAttachment>> ExportUserNotesAsync(CancellationToken cancellationToken = default)
         {
             // Get all the notes which belongs to the user
-            PaginatedResponse<Note> response = await noteRepository.GetAsync(currentUserService.UserId, 1, PageSize: int.MaxValue);
+            PaginatedResponse<Note> response = await noteRepository.GetAsync(currentUserService.UserId, 1, PageSize: int.MaxValue, cancellationToken: cancellationToken);
 
             if (response.TotalItems == 0)
             {

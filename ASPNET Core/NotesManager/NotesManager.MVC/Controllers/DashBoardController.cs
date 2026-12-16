@@ -19,10 +19,10 @@ namespace NotesManager.MVC.Controllers
         }
 
         [Authorize(Roles = RoleNames.User)]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
             // Get Recently updated notes
-            List<NoteDTO> recentnotes = (await noteService.GetNotesAsync(new SearchNoteQuery())).Data.Take(NoteConstants.RecentNoteCount).ToList();
+            List<NoteDTO> recentnotes = (await noteService.GetNotesAsync(new SearchNoteQuery(), cancellationToken)).Data.Take(NoteConstants.RecentNoteCount).ToList();
 
             return View(recentnotes);
         }

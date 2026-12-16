@@ -7,6 +7,7 @@ using NotesManager.Data.Repositories;
 using NotesManager.Domain.DTO.Category;
 using NotesManager.Domain.Models.Category;
 using NotesManager.Domain.Response;
+using NotesManager.Services.Mappings;
 
 namespace NotesManager.Services.Implementations
 {
@@ -31,44 +32,34 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public Task<bool> CategoryExists(string name, int? IdToIgnore = null)
+        public Task<bool> CategoryExists(string name, int? IdToIgnore = null, CancellationToken cancellationToken = default)
         {
-            return _categoryRepository.CategoryExists(name, IdToIgnore);
+            return _categoryRepository.CategoryExists(name, IdToIgnore, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public async Task<CategoryDTO> CreateAsync(CreateCategory category)
+        public async Task<CategoryDTO> CreateAsync(CreateCategory category, CancellationToken cancellationToken = default)
         {
             // Now instead of calling these categoryexits use the async validator by fluentvalidation
-            await validator.ValidateAndThrowAsync(category);
+            await validator.ValidateAndThrowAsync(category, cancellationToken);
 
-            Category categorycreated = await _categoryRepository.AddAsync(category.Name, category.Color);
+            Category categorycreated = await _categoryRepository.AddAsync(category.Name, category.Color, cancellationToken);
 
             // using unit of work pattern for saving the data in one save
-            await UnitOfWork.SaveChangesAsync();
+            await UnitOfWork.SaveChangesAsync(cancellationToken);
 
-            return new CategoryDTO()
-            {
-                Id = categorycreated.Id,
-                Color = categorycreated.Color,
-                Name = categorycreated.Name
-            };
+            return categorycreated.ToDto();
 
         }
 
         /// <inheritdoc/>
-        public async Task<List<CategoryDTO>> GetCategoriesAsync()
+        public async Task<List<CategoryDTO>> GetCategoriesAsync(CancellationToken cancellationToken = default)
         {
             try
             {
-                List<Category> categories = await _categoryRepository.GetAll();
+                List<Category> categories = await _categoryRepository.GetAll(cancellationToken);
 
-                return categories.Select(c => new CategoryDTO()
-                {
-                    Id = c.Id,
-                    Color = c.Color,
-                    Name = c.Name
-                }).ToList();
+                return categories.Select(c => c.ToDto()).ToList();
             }
             catch (Exception ex)
             {
@@ -78,11 +69,11 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<List<CategoryNotesDTO>> GetCategoriesNotesAsync()
+        public async Task<List<CategoryNotesDTO>> GetCategoriesNotesAsync(CancellationToken cancellationToken = default)
         {
             try
             {
-                return await _categoryRepository.GetCategoriesAsync();
+                return await _categoryRepository.GetCategoriesAsync(cancellationToken);
             }
             catch (Exception ex)
             {
@@ -92,10 +83,10 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<ServiceResult<bool>> DeleteCategoryAsync(int categoryid)
+        public async Task<ServiceResult<bool>> DeleteCategoryAsync(int categoryid, CancellationToken cancellationToken = default)
         {
             // first check if there are any notes with that category
-            bool notes_exists = await _categoryRepository.NotesExistsForCategory(categoryid);
+            bool notes_exists = await _categoryRepository.NotesExistsForCategory(categoryid, cancellationToken);
             if (notes_exists)
             {
                 _logger.LogInformation("Notes Exists for Category Id ={categoryId}, These category can't be deleted", categoryid);
@@ -104,7 +95,7 @@ namespace NotesManager.Services.Implementations
 
             _logger.LogInformation("Deleting the Category with Id={Id}", categoryid);
 
-            int updated_rows = await _categoryRepository.DeleteAsync(categoryid);
+            int updated_rows = await _categoryRepository.DeleteAsync(categoryid, cancellationToken);
             _logger.LogInformation("Affected Rows Count {Count}, while deleting the category with id={Id}", updated_rows, categoryid);
             if (updated_rows == 1)
             {
@@ -114,11 +105,11 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<ServiceResult<bool>> UpdateCategoryAsync(UpdateCategory category)
+        public async Task<ServiceResult<bool>> UpdateCategoryAsync(UpdateCategory category, CancellationToken cancellationToken = default)
         {
             // Check if the Category Exists
             _logger.LogInformation("Fetching the Details regarding the Category Id={Id}", category.Id);
-            Category? categoryFetched = await _categoryRepository.GetAsync(category.Id);
+            Category? categoryFetched = await _categoryRepository.GetAsync(category.Id, cancellationToken);
             if (categoryFetched == null)
             {
                 _logger.LogInformation("No Category found with these Id={Id}. Hence unable to update", category.Id);
@@ -126,7 +117,7 @@ namespace NotesManager.Services.Implementations
             }
 
             // Check if the provided name already exists on the Category
-            bool nameAlreadyExists = await _categoryRepository.CategoryExists(category.Name, category.Id);
+            bool nameAlreadyExists = await _categoryRepository.CategoryExists(category.Name, category.Id, cancellationToken);
             if (nameAlreadyExists)
             {
                 _logger.LogInformation("Category for id={Id} Updating, provided Name={name} already exists", category.Id, category.Name);
@@ -134,7 +125,7 @@ namespace NotesManager.Services.Implementations
             }
 
             _logger.LogInformation("Updating the Category for Id={id}", category.Id);
-            int updateRowcount = await _categoryRepository.UpdateAsync(category.Id, category.Name, category.Color);
+            int updateRowcount = await _categoryRepository.UpdateAsync(category.Id, category.Name, category.Color, cancellationToken);
             if (updateRowcount == 1)
             {
                 _logger.LogInformation("Updated the Category Name and Color for Id={Id}", category.Id);

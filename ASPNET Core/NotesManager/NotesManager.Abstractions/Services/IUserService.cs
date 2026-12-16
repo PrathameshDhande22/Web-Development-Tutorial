@@ -13,13 +13,15 @@ namespace NotesManager.Abstractions.Services
         /// Gets one page of users, filtered by role and search text.
         /// </summary>
         /// <param name="searchQuery">Role, search text and page.</param>
-        public Task<PaginatedResponse<UserDTO>> GetUsersAsync(UserSearchQuery searchQuery);
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<PaginatedResponse<UserDTO>> GetUsersAsync(UserSearchQuery searchQuery, CancellationToken cancellationToken = default);
         /// <summary>
         /// Gets a user with their roles and their notes and attachments counts.
         /// </summary>
         /// <param name="id">Id of the user.</param>
         /// <returns>The user, or null if not found.</returns>
-        public Task<UserClaimsDTO?> GetUserByIdAsync(int id);
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<UserClaimsDTO?> GetUserByIdAsync(int id, CancellationToken cancellationToken = default);
         /// <summary>
         /// Adds or removes a role for a user. The user is signed out everywhere so the change applies.
         /// </summary>
@@ -31,7 +33,8 @@ namespace NotesManager.Abstractions.Services
         /// </summary>
         /// <param name="userid">Id of the user.</param>
         /// <returns>The profile, or null if not found.</returns>
-        public Task<UserDTO?> GetProfileAsync(int userid);
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<UserDTO?> GetProfileAsync(int userid, CancellationToken cancellationToken = default);
         /// <summary>
         /// Updates the user's full name and refreshes their sign-in.
         /// </summary>

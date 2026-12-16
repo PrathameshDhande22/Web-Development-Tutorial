@@ -12,6 +12,8 @@ namespace NotesManager.Infrastructure.BackgroundTasks
     // Creating the Background service
     public class BackgroundWorker : BackgroundService
     {
+        private const int MaxRetryCount = 3;
+
         private readonly ILogger<BackgroundWorker> logger;
         private readonly IServiceScopeFactory serviceScopeFactory;
         private readonly IBackgroundTaskQueue queue;
@@ -33,17 +35,17 @@ namespace NotesManager.Infrastructure.BackgroundTasks
                 while (!stoppingToken.IsCancellationRequested)
                 {
                     logger.LogInformation("Picking the new message from the queue");
-                    // Getting the Message from the task queue
-                    BackgroundMessage messagePicked = await queue.DequeueMessage();
+                    // Getting the Message from the task queue. The stopping token ends the wait when the app shuts down
+                    BackgroundMessage messagePicked = await queue.DequeueMessage(stoppingToken);
                     logger.LogInformation("Picked the Message from the Queue with Type as {Type}", messagePicked.Type);
                     logger.LogInformation("Picked at {DateTime}, Queued the Message at {QueueDateTime}", DateTime.UtcNow, messagePicked.CreatedAt);
 
                     await ProcessAsync(messagePicked, stoppingToken);
                 }
             }
-            catch (TaskCanceledException tex)
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
-                logger.LogError(tex, "Operation Cancelled Error occured while processing the request");
+                logger.LogInformation("Background Worker stopped because the application is shutting down");
             }
             catch (Exception ex)
             {
@@ -74,7 +76,7 @@ namespace NotesManager.Infrastructure.BackgroundTasks
                         }
 
                         logger.LogInformation("Sending the email To {Email} for {Template}", payload.Email, payload.Template);
-                        bool sent = await emailService.SendEmailAsync(payload.Email, payload.Subject, payload.Template, payload.PlaceHolders);
+                        bool sent = await emailService.SendEmailAsync(payload.Email, payload.Subject, payload.Template, payload.PlaceHolders, cancellation);
 
                         if (sent)
                         {
@@ -83,7 +85,7 @@ namespace NotesManager.Infrastructure.BackgroundTasks
                         else
                         {
                             logger.LogWarning("Failed to sent the email to {Email} for {Template}", payload.Email, payload.Template);
-                            await queue.QueueMessage(message);
+                            ScheduleRetry(message, cancellation);
                         }
                         break;
 
@@ -95,9 +97,55 @@ namespace NotesManager.Infrastructure.BackgroundTasks
             {
                 logger.LogError(jsex, "Error occured while deserializing the payload");
             }
-            catch (Exception ex)
+            // Shutdown cancellation goes up to ExecuteAsync, which stops the loop
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger.LogError(ex, "Error occured while processing the background task for Type={Type}", message.Type);
+            }
+        }
+
+        /// <summary>
+        /// Puts a failed message back on the queue after a short wait, at most <see cref="MaxRetryCount"/> times.
+        /// After the last retry the message is dropped and logged as an error.
+        /// </summary>
+        /// <param name="message">The message that failed.</param>
+        /// <param name="stoppingToken">Stops the wait when the app shuts down.</param>
+        private void ScheduleRetry(BackgroundMessage message, CancellationToken stoppingToken)
+        {
+            if (message.RetryCount >= MaxRetryCount)
+            {
+                logger.LogError("Dropping the message Type={Type} with ID={ID} after {RetryCount} retries", message.Type, message.Id, message.RetryCount);
+                return;
+            }
+
+            message.RetryCount++;
+
+            TimeSpan delay = TimeSpan.FromSeconds(10 * message.RetryCount);
+            logger.LogInformation("Retry {RetryCount} of {MaxRetryCount} for the message ID={ID} in {Delay}", message.RetryCount, MaxRetryCount, message.Id, delay);
+
+            _ = RequeueAfterDelayAsync(message, delay, stoppingToken);
+        }
+
+        /// <summary>
+        /// Waits, then puts the message back on the queue. Never throws, because nobody awaits it.
+        /// </summary>
+        /// <param name="message">The message to retry.</param>
+        /// <param name="delay">How long to wait first.</param>
+        /// <param name="stoppingToken">Stops the wait when the app shuts down.</param>
+        private async Task RequeueAfterDelayAsync(BackgroundMessage message, TimeSpan delay, CancellationToken stoppingToken)
+        {
+            try
+            {
+                await Task.Delay(delay, stoppingToken);
+                await queue.QueueMessage(message, stoppingToken);
+            }
+            catch (OperationCanceledException)
+            {
+                logger.LogWarning("The application stopped before the message ID={ID} could be retried", message.Id);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to put the message ID={ID} back on the queue", message.Id);
             }
         }
     }

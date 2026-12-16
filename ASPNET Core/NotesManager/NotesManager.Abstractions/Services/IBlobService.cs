@@ -11,7 +11,8 @@ namespace NotesManager.Abstractions.Services
         /// <param name="key">Path of the file in storage.</param>
         /// <param name="ContentType">MIME type, like image/png.</param>
         /// <returns>true if uploaded.</returns>
-        public Task<bool> UploadAsync(IFormFile file, string key, string ContentType);
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<bool> UploadAsync(IFormFile file, string key, string ContentType, CancellationToken cancellationToken = default);
         /// <summary>
         /// Uploads a stream.
         /// </summary>
@@ -19,7 +20,8 @@ namespace NotesManager.Abstractions.Services
         /// <param name="key">Path of the file in storage.</param>
         /// <param name="ContentType">MIME type, like image/png.</param>
         /// <returns>true if uploaded.</returns>
-        public Task<bool> UploadAsync(Stream stream, string key, string ContentType);
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<bool> UploadAsync(Stream stream, string key, string ContentType, CancellationToken cancellationToken = default);
         /// <summary>
         /// Creates a temporary link to open the file.
         /// </summary>
@@ -31,12 +33,14 @@ namespace NotesManager.Abstractions.Services
         /// </summary>
         /// <param name="Key">Path of the file in storage.</param>
         /// <returns>The file stream, or null if it fails.</returns>
-        public Task<Stream?> DownloadFileAsync(string Key);
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<Stream?> DownloadFileAsync(string Key, CancellationToken cancellationToken = default);
         /// <summary>
         /// Deletes a file.
         /// </summary>
         /// <param name="Key">Path of the file in storage.</param>
         /// <returns>true if deleted.</returns>
-        public Task<bool> DeleteAsync(string Key);
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<bool> DeleteAsync(string Key, CancellationToken cancellationToken = default);
     }
 }

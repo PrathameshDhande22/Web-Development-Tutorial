@@ -39,42 +39,47 @@ namespace NotesManager.MVC.Filters
                 if (string.IsNullOrWhiteSpace(token))
                 {
                     _logger.LogInformation("while validating the ReCaptcha token found that the token was empty");
-                    // fill the errors in the Model state
+                    // fill the errors in the Model state, the action shows them on the form
                     context.ModelState.AddModelError(FieldName, "No ReCaptcha token found");
+
+                    // A filter must either call next() or set context.Result, otherwise the user gets an empty page
+                    await next();
+                    return;
+                }
+
+                // Verify the token.
+                ReCaptchaVerifyResponse? response;
+                try
+                {
+                    response = await reCaptchaSevice.VerifyAsync(token, remoteIp, context.HttpContext.RequestAborted);
+                }
+                catch (HttpRequestException HreqEx)
+                {
+                    _logger.LogError(HreqEx, "While validating the Token exception occured");
+                    context.Result = new StatusCodeResult(StatusCodes.Status502BadGateway);
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Exception occured when validating the ReCaptcha Token");
+                    context.Result = new StatusCodeResult(StatusCodes.Status503ServiceUnavailable);
+                    return;
+                }
+
+                if (response == null)
+                {
+                    context.ModelState.AddModelError(FieldName, "Unable to verify reCaptcha Token");
+                }
+                else if (!response.Success)
+                {
+                    context.ModelState.AddModelError(FieldName, MapCloudflareTurnstileErrorMessage(response.ErrorCodes.FirstOrDefault() ?? string.Empty));
                 }
                 else
                 {
-                    // Verify the token
-                    try
-                    {
-                        ReCaptchaVerifyResponse? response = await reCaptchaSevice.VerifyAsync(token, remoteIp, context.HttpContext.RequestAborted);
-
-                        if (response == null)
-                        {
-                            context.ModelState.AddModelError(FieldName, "Unable to verify reCaptcha Token");
-                        }
-
-                        if (!response!.Success)
-                        {
-                            context.ModelState.AddModelError(FieldName, MapCloudflareTurnstileErrorMessage(response.ErrorCodes.FirstOrDefault() ?? string.Empty));
-                        }
-
-                        _logger.LogInformation("Captcha Token verified successfully");
-
-                        await next();
-                    }
-                    catch (HttpRequestException HreqEx)
-                    {
-                        _logger.LogError(HreqEx, "While validating the Token exception occured");
-                        context.Result = new StatusCodeResult(StatusCodes.Status502BadGateway);
-                        return;
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, "Exception occured when validating the ReCaptcha Token");
-                        context.Result = new StatusCodeResult(StatusCodes.Status503ServiceUnavailable);
-                    }
+                    _logger.LogInformation("Captcha Token verified successfully");
                 }
+
+                await next();
             }
 
             private string ExtractTokenFromForm(ActionExecutingContext context)

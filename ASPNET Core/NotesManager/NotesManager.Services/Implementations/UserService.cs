@@ -10,6 +10,7 @@ using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Admin;
 using NotesManager.Domain.Response;
+using NotesManager.Services.Mappings;
 using System.Security.Claims;
 
 namespace NotesManager.Services.Implementations
@@ -41,12 +42,12 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<PaginatedResponse<UserDTO>> GetUsersAsync(UserSearchQuery searchQuery)
+        public async Task<PaginatedResponse<UserDTO>> GetUsersAsync(UserSearchQuery searchQuery, CancellationToken cancellationToken = default)
         {
             string roleSearched = searchQuery.Roles == Roles.AnyRole
                 ? string.Empty
                 : Enum.GetName<Roles>(searchQuery.Roles) ?? string.Empty;
-            var response = await userRepository.GetAsync(roleSearched, searchQuery.Query, searchQuery.Page);
+            var response = await userRepository.GetAsync(roleSearched, searchQuery.Query, searchQuery.Page, searchQuery.PageSize, cancellationToken);
 
             if (response.Data.Count == 0)
             {
@@ -57,47 +58,34 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<UserClaimsDTO?> GetUserByIdAsync(int id)
+        public async Task<UserClaimsDTO?> GetUserByIdAsync(int id, CancellationToken cancellationToken = default)
         {
-            ApplicationUser? user = await userRepository.GetByIdAsync(id, true);
+            ApplicationUser? user = await userRepository.GetByIdAsync(id, true, cancellationToken);
             if (user == null)
             {
                 logger.LogInformation("User with ID {UserId} not found.", id);
                 return null;
             }
-            return new UserClaimsDTO
-            {
-                Id = user.Id,
-                Email = user.Email!,
-                JoinedAt = user.CreatedAt.DateTime,
-                LastSignedAt = user.LastLoginAt,
-                FullName = user.FullName,
-                Roles = user.UserRoles.Select(r => r.Role.Name!).ToList(),
-                NotesCount = await noteRepository.GetNotesCountAsync(user.Id),
-                AttachmentCount = await noteRepository.GetAttachmentsCountByUserAsync(user.Id),
-                Claims = user.Claims.Select(c => c.ToClaim()).ToList()
-            };
+            UserClaimsDTO userDTO = user.ToClaimsDto();
+
+            userDTO.NotesCount = await noteRepository.GetNotesCountAsync(user.Id, cancellationToken);
+            userDTO.AttachmentCount = await noteRepository.GetAttachmentsCountByUserAsync(user.Id, cancellationToken);
+            return userDTO;
         }
 
         /// <inheritdoc/>
-        public async Task<UserDTO?> GetProfileAsync(int userid)
+        public async Task<UserDTO?> GetProfileAsync(int userid, CancellationToken cancellationToken = default)
         {
-            ApplicationUser? user = await userRepository.GetByIdAsync(userid);
+            ApplicationUser? user = await userRepository.GetByIdAsync(userid, cancellationToken: cancellationToken);
             if (user == null)
             {
                 logger.LogInformation("User with ID {UserId} not found.", userid);
                 return null;
             }
-            return new UserDTO
-            {
-                Id = user.Id,
-                Email = user.Email!,
-                JoinedAt = user.CreatedAt.DateTime,
-                LastSignedAt = user.LastLoginAt,
-                FullName = user.FullName,
-                Roles = user.UserRoles.Select(r => r.Role.Name!).ToList(),
-                HasPassword = await userManager.HasPasswordAsync(user)
-            };
+            UserDTO userDTO = user.ToDto();
+
+            userDTO.HasPassword = await userManager.HasPasswordAsync(user);
+            return userDTO;
         }
 
         /// <inheritdoc/>
@@ -168,7 +156,6 @@ namespace NotesManager.Services.Implementations
 
                 if (claimExists)
                 {
-
                     logger.LogInformation("The ClaimType={ClaimType} with ClaimValue={ClaimValue} already exists so need to remove these claim", ClaimType, claimValue);
                 }
                 else

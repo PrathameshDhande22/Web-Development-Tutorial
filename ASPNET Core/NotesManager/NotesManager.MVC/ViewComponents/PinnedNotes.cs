@@ -19,7 +19,7 @@ namespace NotesManager.MVC.ViewComponents
         // The invoke method for the view component returning the view
         public async Task<IViewComponentResult> InvokeAsync()
         {
-            List<NoteDTO> notes = await noteService.GetPinNotesAsync();
+            List<NoteDTO> notes = await noteService.GetPinNotesAsync(HttpContext.RequestAborted);
             return View(notes);
         }
     }

@@ -7,6 +7,7 @@ namespace NotesManager.Abstractions.Services
         /// <summary>
         /// Gets the total users, categories, notes and attachments.
         /// </summary>
-        public Task<DashboardCountsDTO> GetAdminDashboardCountsAsync();
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<DashboardCountsDTO> GetAdminDashboardCountsAsync(CancellationToken cancellationToken = default);
     }
 }

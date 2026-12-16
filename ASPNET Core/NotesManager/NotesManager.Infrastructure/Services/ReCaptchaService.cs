@@ -5,7 +5,7 @@ using NotesManager.Domain.Configurations;
 using NotesManager.Domain.Models.Auth;
 using System.Net.Http.Json;
 
-namespace NotesManager.Services.Implementations
+namespace NotesManager.Infrastructure.Services
 {
     // Service for calling the external api endpoint
     public sealed class ReCaptchaService : IReCaptchaService

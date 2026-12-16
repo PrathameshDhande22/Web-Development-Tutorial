@@ -27,7 +27,7 @@ namespace NotesManager.MVC.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
             // Get the current User id 
             int id = GetCurrentUserId();
@@ -38,7 +38,7 @@ namespace NotesManager.MVC.Controllers
             }
 
             // Fetch the user details
-            AccountUpdate? user = await userService.GetProfileAsync(id);
+            AccountUpdate? user = await userService.GetProfileAsync(id, cancellationToken);
 
             if (user == null)
             {
@@ -57,7 +57,7 @@ namespace NotesManager.MVC.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Profile(AccountUpdate accountupdate)
+        public async Task<IActionResult> Profile(AccountUpdate accountupdate, CancellationToken cancellationToken)
         {
             int id = GetCurrentUserId();
 
@@ -75,7 +75,7 @@ namespace NotesManager.MVC.Controllers
             }
 
             // Load Account Profile Again
-            AccountUpdate? profile = await userService.GetProfileAsync(id);
+            AccountUpdate? profile = await userService.GetProfileAsync(id, cancellationToken);
             if (profile == null) return NotFound();
             profile.FullName = accountupdate.FullName;
 
@@ -93,7 +93,7 @@ namespace NotesManager.MVC.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangePassword(ChangePasswordModel changePassword)
+        public async Task<IActionResult> ChangePassword(ChangePasswordModel changePassword, CancellationToken cancellationToken)
         {
             int id = GetCurrentUserId();
 
@@ -128,7 +128,7 @@ namespace NotesManager.MVC.Controllers
                 result.Errors.ToList().ForEach(e => ModelState.AddModelError(e.Code, e.Description));
             }
 
-            AccountUpdate userProfile = await userService.GetProfileAsync(id) ?? new AccountUpdate();
+            AccountUpdate userProfile = await userService.GetProfileAsync(id, cancellationToken) ?? new AccountUpdate();
             changePassword.HasPassword = true;
 
             AccountViewModel viewmodel = new()
@@ -143,10 +143,10 @@ namespace NotesManager.MVC.Controllers
         [HttpGet]
         [TypeFilter<ApiExceptionFilter>]
         [Authorize(Policy = PolicyNames.Export)] // Specifying the policy name 
-        public async Task<IActionResult> Export()
+        public async Task<IActionResult> Export(CancellationToken cancellationToken)
         {
             // TODO: Work on these to send the file via queue or accept and process later in the background
-            ServiceResult<FileAttachment> fileresult = await noteService.ExportUserNotesAsync();
+            ServiceResult<FileAttachment> fileresult = await noteService.ExportUserNotesAsync(cancellationToken);
             if (fileresult.ErrorOccured)
             {
                 return BadRequest(new

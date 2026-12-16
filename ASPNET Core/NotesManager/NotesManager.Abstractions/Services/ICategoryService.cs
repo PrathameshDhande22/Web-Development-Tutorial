@@ -9,19 +9,22 @@ namespace NotesManager.Abstractions.Services
         /// <summary>
         /// Gets all categories.
         /// </summary>
-        public Task<List<CategoryDTO>> GetCategoriesAsync();
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<List<CategoryDTO>> GetCategoriesAsync(CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Gets all categories with the number of notes in each.
         /// </summary>
-        public Task<List<CategoryNotesDTO>> GetCategoriesNotesAsync();
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<List<CategoryNotesDTO>> GetCategoriesNotesAsync(CancellationToken cancellationToken = default);
         /// <summary>
         /// Validates and creates a new category.
         /// </summary>
         /// <param name="category">Name and color of the category.</param>
         /// <returns>The new category.</returns>
         /// <exception cref="FluentValidation.ValidationException">When the data is not valid.</exception>
-        public Task<CategoryDTO> CreateAsync(CreateCategory category);
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<CategoryDTO> CreateAsync(CreateCategory category, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Checks if a category name is already taken.
@@ -29,16 +32,19 @@ namespace NotesManager.Abstractions.Services
         /// <param name="name">Name to check.</param>
         /// <param name="IdToIgnore">Category id to skip, used when updating.</param>
         /// <returns>true if the name is taken.</returns>
-        public Task<bool> CategoryExists(string name, int? IdToIgnore);
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<bool> CategoryExists(string name, int? IdToIgnore, CancellationToken cancellationToken = default);
         /// <summary>
         /// Deletes a category. It fails if any note still uses it.
         /// </summary>
         /// <param name="categoryid">Id of the category.</param>
-        public Task<ServiceResult<bool>> DeleteCategoryAsync(int categoryid);
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<ServiceResult<bool>> DeleteCategoryAsync(int categoryid, CancellationToken cancellationToken = default);
         /// <summary>
         /// Updates a category's name and color. It fails if the category is not found or the name is taken.
         /// </summary>
         /// <param name="category">Id, new name and color.</param>
-        public Task<ServiceResult<bool>> UpdateCategoryAsync(UpdateCategory category);
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task<ServiceResult<bool>> UpdateCategoryAsync(UpdateCategory category, CancellationToken cancellationToken = default);
     }
 }

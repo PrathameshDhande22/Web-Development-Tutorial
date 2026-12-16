@@ -57,6 +57,11 @@ namespace NotesManager.MVC.Controllers
                 {
                     return RedirectToAction("Index", "Notes");
                 }
+                else if (result.IsLockedOut)
+                {
+                    ModelState.AddModelError(string.Empty, "Too many failed attempts. Try again in a few minutes");
+                    return View(new LoginUser());
+                }
 
                 ModelState.AddModelError(string.Empty, "Incorrect Email or Password");
             }

@@ -9,7 +9,7 @@ using NotesManager.Domain.Configurations;
 using NotesManager.Domain.Constants;
 using NotesManager.Domain.Models.BackgroundTask;
 
-namespace NotesManager.Services.Implementations
+namespace NotesManager.Infrastructure.Services
 {
     public sealed class EmailService : IEmailService
     {
@@ -26,7 +26,7 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<bool> SendEmailAsync(string ToEmail, string Subject, string Template, Dictionary<string, string> placeHolders)
+        public async Task<bool> SendEmailAsync(string ToEmail, string Subject, string Template, Dictionary<string, string> placeHolders, CancellationToken cancellationToken = default)
         {
             logger.LogInformation("Sending the Email To={ToEmail}, Template={Template}", ToEmail, Template);
             try
@@ -44,7 +44,7 @@ namespace NotesManager.Services.Implementations
                 message.Subject = Subject;
 
                 // Read the template, replace its placeholders and send it as the Html Body
-                string TemplateBody = await ReadEmailTemplate(Template);
+                string TemplateBody = await ReadEmailTemplate(Template, cancellationToken);
                 string HtmlBody = ApplyPlaceHolders(TemplateBody, placeHolders);
 
                 // Send the Html Message
@@ -56,18 +56,18 @@ namespace NotesManager.Services.Implementations
                 // Connnect the smtp client
                 using var smtpClient = new SmtpClient();
 
-                await smtpClient.ConnectAsync(_emailSettings.Server, _emailSettings.Port, false);
+                await smtpClient.ConnectAsync(_emailSettings.Server, _emailSettings.Port, false, cancellationToken);
 
                 if (!string.IsNullOrWhiteSpace(_emailSettings.UserName))
                 {
-                    await smtpClient.AuthenticateAsync(_emailSettings.UserName, _emailSettings.Password);
+                    await smtpClient.AuthenticateAsync(_emailSettings.UserName, _emailSettings.Password, cancellationToken);
                 }
 
-                var res = await smtpClient.SendAsync(new SendRequest(message));
+                var res = await smtpClient.SendAsync(new SendRequest(message), cancellationToken);
 
                 logger.LogInformation("Sent the Email To={ToEmail} and its Response={Response}", ToEmail, res.ResponseText);
 
-                await smtpClient.DisconnectAsync(true);
+                await smtpClient.DisconnectAsync(true, cancellationToken);
                 await smtpClient.DisposeAsync();
 
                 return true;
@@ -77,7 +77,8 @@ namespace NotesManager.Services.Implementations
                 logger.LogError(ex, "SMTP Command Exception occurred while sending email.");
                 return false;
             }
-            catch (Exception ex)
+            // Cancellation (app shutting down) is not a failed send, so let it go up
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger.LogError(ex, "An unexpected error occurred while sending email.");
                 return false;
@@ -85,22 +86,23 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task QueueEmailAsync(string ToEmail, string Subject, string Template, Dictionary<string, string> placeHolders)
+        public async Task QueueEmailAsync(string ToEmail, string Subject, string Template, Dictionary<string, string> placeHolders, CancellationToken cancellationToken = default)
         {
             logger.LogInformation("Queuing the Email for sending to {Email} related to {Template}", ToEmail, Template);
 
             EmailMessage emailMessage = new EmailMessage(ToEmail, Template, placeHolders, Subject);
 
-            await Queue.QueueMessage(BackgroundMessage.Create(QueueMessage.Email, emailMessage));
+            await Queue.QueueMessage(BackgroundMessage.Create(QueueMessage.Email, emailMessage), cancellationToken);
         }
 
         /// <summary>
         /// Reads a template file from the EmailTemplates folder.
         /// </summary>
         /// <param name="Template">Template file name.</param>
+        /// <param name="cancellationToken">Cancels reading the file.</param>
         /// <returns>The template text.</returns>
         /// <exception cref="FileNotFoundException">When the template file does not exist.</exception>
-        private async Task<string> ReadEmailTemplate(string Template)
+        private async Task<string> ReadEmailTemplate(string Template, CancellationToken cancellationToken)
         {
             logger.LogInformation("Reading the Template={Template} for sending the Email", Template);
 
@@ -112,7 +114,7 @@ namespace NotesManager.Services.Implementations
                 throw new FileNotFoundException($"Email template {Template} was not found", FilePath);
             }
 
-            return await File.ReadAllTextAsync(FilePath);
+            return await File.ReadAllTextAsync(FilePath, cancellationToken);
         }
 
         /// <summary>

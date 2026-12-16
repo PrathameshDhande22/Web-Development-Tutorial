@@ -21,7 +21,7 @@ namespace NotesManager.Services.Validators
                 .CustomAsync(async (name, validtioncontext, cancellationToken) =>
                 {
                     // calling the category service for checking the category name
-                    bool exists = await categoryRepository.CategoryExists(name);
+                    bool exists = await categoryRepository.CategoryExists(name, cancellationToken: cancellationToken);
                     if (exists)
                     {
                         validtioncontext.AddFailure($"Category with these name already exists");

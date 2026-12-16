@@ -23,7 +23,7 @@ namespace NotesManager.MVC.ViewComponents
         {
             try
             {
-                NoteStatusCountsDTO counts = await noteService.GetNotesCountsByStatusAsync();
+                NoteStatusCountsDTO counts = await noteService.GetNotesCountsByStatusAsync(HttpContext.RequestAborted);
 
                 return View(counts);
             }

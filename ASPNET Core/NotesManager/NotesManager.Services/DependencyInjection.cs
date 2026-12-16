@@ -1,8 +1,5 @@
-﻿using Amazon.Extensions.NETCore.Setup;
-using Amazon.S3;
-using FluentValidation;
+﻿using FluentValidation;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NotesManager.Abstractions.Services;
 using NotesManager.Data;
@@ -40,25 +37,16 @@ namespace NotesManager.Services
         }
 
         /// <summary>
-        /// Registers the application services (notes, auth, email, blob, etc.).
+        /// Registers the application services (notes, auth, users, etc.).
+        /// The blob, email and captcha services are in NotesManager.Infrastructure.
         /// </summary>
         /// <param name="services">Service collection.</param>
         /// <returns>The same collection for chaining.</returns>
         public static IServiceCollection AddApplicationServices(this IServiceCollection services)
         {
-            // Registering the HttpClient
-            services.AddHttpClient<IReCaptchaService, ReCaptchaService>(configure =>
-            {
-                // Configure the base url of the external api client
-                configure.BaseAddress = new Uri("https://challenges.cloudflare.com/turnstile/");
-                configure.Timeout = TimeSpan.FromMinutes(2);
-            }).AddDefaultLogger();
-
             services.AddScoped<ICurrentUserService, CurrentUserService>();
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<INoteService, NoteService>();
-            services.AddScoped<IBlobService, BlobService>();
-            services.AddScoped<IEmailService, EmailService>();
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IDashboardService, DashboardService>();
@@ -75,26 +63,6 @@ namespace NotesManager.Services
         {
             // Registering the validator and injecting
             services.AddValidatorsFromAssemblyContaining<RegisterValidator>();
-
-            return services;
-        }
-
-        /// <summary>
-        /// Registers the AWS options and the S3 client from configuration.
-        /// </summary>
-        /// <param name="services">Service collection.</param>
-        /// <param name="configuration">App configuration with the AWS section.</param>
-        /// <returns>The same collection for chaining.</returns>
-        public static IServiceCollection AddAWSRequiredServices(this IServiceCollection services, IConfiguration configuration)
-        {
-            // Get the default configuration for the AWS
-            AWSOptions awsoptions = configuration.GetAWSOptions();
-
-            // Add the Default AWS Option
-            services.AddDefaultAWSOptions(awsoptions);
-
-            // AWS Services
-            services.AddAWSService<IAmazonS3>();
 
             return services;
         }

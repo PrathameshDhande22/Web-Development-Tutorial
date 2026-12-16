@@ -23,20 +23,20 @@ namespace NotesManager.Infrastructure.BackgroundTasks
         }
 
         /// <inheritdoc/>
-        public async Task QueueMessage(BackgroundMessage message)
+        public async Task QueueMessage(BackgroundMessage message, CancellationToken cancellationToken = default)
         {
             _logger.LogInformation("Queuing the message for Type={Type}", message.Type);
 
             // Writing the message to the queue
-            await _channel.Writer.WriteAsync(message);
+            await _channel.Writer.WriteAsync(message, cancellationToken);
         }
 
         /// <inheritdoc/>
-        public ValueTask<BackgroundMessage> DequeueMessage()
+        public ValueTask<BackgroundMessage> DequeueMessage(CancellationToken cancellationToken = default)
         {
             _logger.LogInformation("Reading the message from the Queue");
             // Provides the reading the message from the queue
-            return _channel.Reader.ReadAsync();
+            return _channel.Reader.ReadAsync(cancellationToken);
         }
     }
 }
