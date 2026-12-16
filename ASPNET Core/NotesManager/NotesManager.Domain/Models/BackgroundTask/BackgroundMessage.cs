@@ -8,6 +8,7 @@ namespace NotesManager.Domain.Models.BackgroundTask
         public string Type { get; set; } = string.Empty;
         public string Payload { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
+        public int RetryCount { get; set; }
 
         public static BackgroundMessage Create<T>(string Type, T Payload)
         {

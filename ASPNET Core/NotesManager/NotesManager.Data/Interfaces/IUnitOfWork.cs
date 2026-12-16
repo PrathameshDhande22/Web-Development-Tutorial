@@ -7,7 +7,8 @@
         /// <summary>
         /// Saves all pending changes to the database.
         /// </summary>
+        /// <param name="cancellationToken">Cancels the save.</param>
         /// <returns>Number of rows written.</returns>
-        public Task<int> SaveChangesAsync();
+        public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }
 }

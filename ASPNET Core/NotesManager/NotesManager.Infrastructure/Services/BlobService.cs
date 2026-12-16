@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using NotesManager.Abstractions.Services;
 
-namespace NotesManager.Services.Implementations
+namespace NotesManager.Infrastructure.Services
 {
     public class BlobService : IBlobService
     {
@@ -28,7 +28,7 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<bool> UploadAsync(Stream stream, string key, string ContentType)
+        public async Task<bool> UploadAsync(Stream stream, string key, string ContentType, CancellationToken cancellationToken = default)
         {
             PutObjectRequest putobjectRequest = new()
             {
@@ -42,7 +42,7 @@ namespace NotesManager.Services.Implementations
 
             try
             {
-                var response = await s3.PutObjectAsync(putobjectRequest);
+                var response = await s3.PutObjectAsync(putobjectRequest, cancellationToken);
 
                 // Check the status 
                 if (response.HttpStatusCode != System.Net.HttpStatusCode.OK)
@@ -57,7 +57,8 @@ namespace NotesManager.Services.Implementations
                 logger.LogError(s3ex, "Error Occured when uploading the file in {key}", key);
                 return false;
             }
-            catch (Exception ex)
+            // A cancelled request is not a failed upload, so let the cancellation go up
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger.LogError(ex, "Error ocurred");
                 return false;
@@ -65,10 +66,10 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<bool> UploadAsync(IFormFile file, string key, string ContentType)
+        public async Task<bool> UploadAsync(IFormFile file, string key, string ContentType, CancellationToken cancellationToken = default)
         {
             using var stream = file.OpenReadStream();
-            return await UploadAsync(stream, key, ContentType);
+            return await UploadAsync(stream, key, ContentType, cancellationToken);
         }
 
         /// <inheritdoc/>
@@ -85,7 +86,7 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<Stream?> DownloadFileAsync(string Key)
+        public async Task<Stream?> DownloadFileAsync(string Key, CancellationToken cancellationToken = default)
         {
             GetObjectRequest request = new()
             {
@@ -95,7 +96,7 @@ namespace NotesManager.Services.Implementations
             };
             try
             {
-                GetObjectResponse res = await s3.GetObjectAsync(request);
+                GetObjectResponse res = await s3.GetObjectAsync(request, cancellationToken);
                 if (res == null)
                 {
                     return null;
@@ -107,7 +108,7 @@ namespace NotesManager.Services.Implementations
                 logger.LogError(s3ex, s3ex.Message);
                 return null;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger.LogError(ex, ex.Message);
                 return null;
@@ -115,7 +116,7 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public async Task<bool> DeleteAsync(string Key)
+        public async Task<bool> DeleteAsync(string Key, CancellationToken cancellationToken = default)
         {
             DeleteObjectRequest request = new()
             {
@@ -126,7 +127,7 @@ namespace NotesManager.Services.Implementations
             logger.LogInformation("Deleting the Attachment for Key={Key}", Key);
             try
             {
-                var res = await s3.DeleteObjectAsync(request);
+                var res = await s3.DeleteObjectAsync(request, cancellationToken);
                 return true;
             }
             catch (AmazonS3Exception s3ex)
@@ -134,7 +135,7 @@ namespace NotesManager.Services.Implementations
                 logger.LogError(s3ex, s3ex.Message);
                 return false;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger.LogError(ex, ex.Message);
                 return false;

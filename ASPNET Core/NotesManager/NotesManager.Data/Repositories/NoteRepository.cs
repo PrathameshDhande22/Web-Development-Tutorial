@@ -10,7 +10,7 @@ namespace NotesManager.Data.Repositories
 {
     public class NoteRepository
     {
-        private NoteDbContext dbContext;
+        private readonly NoteDbContext dbContext;
 
         public NoteRepository(NoteDbContext dbContext)
         {
@@ -25,8 +25,10 @@ namespace NotesManager.Data.Repositories
         /// <param name="CategoryId">Filter by category. Null or 0 means all.</param>
         /// <param name="status">Filter by status. Null means all.</param>
         /// <param name="Search">Text to find in the title or description.</param>
+        /// <param name="PageSize">Number of notes on one page.</param>
+        /// <param name="cancellationToken">Cancels the database call.</param>
         /// <returns>The page of notes with the paging details.</returns>
-        public async Task<PaginatedResponse<Note>> GetAsync(int userid, int Page = 1, int? CategoryId = null, NoteStatus? status = null, string? Search = null, int PageSize = NoteConstants.PageSize)
+        public async Task<PaginatedResponse<Note>> GetAsync(int userid, int Page = 1, int? CategoryId = null, NoteStatus? status = null, string? Search = null, int PageSize = NoteConstants.PageSize, CancellationToken cancellationToken = default)
         {
             var notes = dbContext.Notes
                          .AsNoTracking()
@@ -56,15 +58,16 @@ namespace NotesManager.Data.Repositories
 
             PaginatedResponse<Note> paginatedResponse = new()
             {
-                PageSize = NoteConstants.PageSize,
-                TotalItems = await notes.CountAsync(),
+                // Report the page size that was really used, not the default
+                PageSize = PageSize,
+                TotalItems = await notes.CountAsync(cancellationToken),
                 CurrentPage = Page
             };
 
             // Apply pagination
             notes = notes.Skip((Page - 1) * PageSize).Take(PageSize);
 
-            paginatedResponse.Data = await notes.ToListAsync();
+            paginatedResponse.Data = await notes.ToListAsync(cancellationToken);
 
             return paginatedResponse;
         }
@@ -74,7 +77,8 @@ namespace NotesManager.Data.Repositories
         /// </summary>
         /// <param name="note">Data of the new note.</param>
         /// <returns>The new note.</returns>
-        public async Task<Note> Add(CreateNote note)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public async Task<Note> Add(CreateNote note, CancellationToken cancellationToken = default)
         {
             Note newnote = new()
             {
@@ -85,7 +89,7 @@ namespace NotesManager.Data.Repositories
                 CreatedAt = DateTime.UtcNow,
                 UserId = note.UserId
             };
-            await dbContext.Notes.AddAsync(newnote);
+            await dbContext.Notes.AddAsync(newnote, cancellationToken);
             return newnote;
         }
 
@@ -96,7 +100,8 @@ namespace NotesManager.Data.Repositories
         /// <param name="id">Id of the note.</param>
         /// <param name="propertyInclude">Related data to load. Null loads only the note.</param>
         /// <returns>The note, or null if not found.</returns>
-        public Task<Note?> GetById(int userId, int id, PropertyInclude? propertyInclude = null)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<Note?> GetById(int userId, int id, PropertyInclude? propertyInclude = null, CancellationToken cancellationToken = default)
         {
             var query = dbContext.Notes
                         .AsNoTracking()
@@ -118,7 +123,7 @@ namespace NotesManager.Data.Repositories
                     query = query.Include(n => n.Attachments.OrderByDescending(a => a.CreatedAt));
                 }
             }
-            return query.FirstOrDefaultAsync(n => n.Id == id);
+            return query.FirstOrDefaultAsync(n => n.Id == id, cancellationToken);
         }
 
         /// <summary>
@@ -127,22 +132,24 @@ namespace NotesManager.Data.Repositories
         /// <param name="userid">Owner of the note.</param>
         /// <param name="id">Id of the note.</param>
         /// <returns>The note, or null if not found.</returns>
-        public Task<Note?> GetForUpdateAsync(int userid, int id)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<Note?> GetForUpdateAsync(int userid, int id, CancellationToken cancellationToken = default)
         {
-            return dbContext.Notes.FirstOrDefaultAsync(n => n.Id == id && n.UserId == userid);
+            return dbContext.Notes.FirstOrDefaultAsync(n => n.Id == id && n.UserId == userid, cancellationToken);
         }
 
         /// <summary>
         /// Gets the user's pinned notes, latest updated first.
         /// </summary>
         /// <param name="userId">Owner of the notes.</param>
-        public Task<List<Note>> GetPinnedNotes(int userId)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<List<Note>> GetPinnedNotes(int userId, CancellationToken cancellationToken = default)
         {
             return dbContext.Notes
                 .AsNoTracking()
                 .Where(n => n.UserId == userId && n.Pinned)
                 .OrderByDescending(n => n.UpdatedAt.HasValue ? n.UpdatedAt : n.CreatedAt)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
         /// <summary>
@@ -150,7 +157,8 @@ namespace NotesManager.Data.Repositories
         /// </summary>
         /// <param name="userid">Owner of the notes.</param>
         /// <returns>The counts, or null if the user has no notes.</returns>
-        public Task<NoteStatusCountsDTO?> GetNoteStatusCountsAsync(int userid)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<NoteStatusCountsDTO?> GetNoteStatusCountsAsync(int userid, CancellationToken cancellationToken = default)
         {
             var query = from note in dbContext.Notes
                         where note.UserId == userid
@@ -162,19 +170,20 @@ namespace NotesManager.Data.Repositories
                             DraftCount = grouped.Count(n => n.Status == NoteStatus.Draft),
                             InProgressCount = grouped.Count(n => n.Status == NoteStatus.InProgress)
                         };
-            return query.FirstOrDefaultAsync();
+            return query.FirstOrDefaultAsync(cancellationToken);
         }
 
         /// <summary>
         /// Counts all notes of the user.
         /// </summary>
         /// <param name="userid">Owner of the notes.</param>
-        public Task<int> GetNotesCountAsync(int userid)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<int> GetNotesCountAsync(int userid, CancellationToken cancellationToken = default)
         {
             return dbContext.Notes
                     .AsNoTracking()
                     .Where(n => n.UserId == userid)
-                    .CountAsync();
+                    .CountAsync(cancellationToken);
         }
 
         /// <summary>
@@ -182,21 +191,23 @@ namespace NotesManager.Data.Repositories
         /// </summary>
         /// <param name="id">Id of the note.</param>
         /// <returns>Number of rows deleted.</returns>
-        public Task<int> DeleteAsync(int id)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<int> DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
             return dbContext.Notes
                     .Include(n => n.History)
                     .Where(n => n.Id == id)
-                    .ExecuteDeleteAsync();
+                    .ExecuteDeleteAsync(cancellationToken);
         }
 
         /// <summary>
         /// Adds a history entry for a note. It is saved when SaveChangesAsync is called.
         /// </summary>
         /// <param name="history">The history entry to add.</param>
-        public async Task RecordHistoryAsync(NoteHistory history)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public async Task RecordHistoryAsync(NoteHistory history, CancellationToken cancellationToken = default)
         {
-            await dbContext.NoteHistory.AddAsync(history);
+            await dbContext.NoteHistory.AddAsync(history, cancellationToken);
         }
 
         /// <summary>
@@ -204,7 +215,8 @@ namespace NotesManager.Data.Repositories
         /// </summary>
         /// <param name="userId">Owner of the note.</param>
         /// <param name="noteId">Id of the note.</param>
-        public async Task<List<NoteHistoryDTO>> GetHistoryListAsync(int userId, int noteId)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public async Task<List<NoteHistoryDTO>> GetHistoryListAsync(int userId, int noteId, CancellationToken cancellationToken = default)
         {
             var query = dbContext.NoteHistory
                .Where(nh => nh.NoteId == noteId && nh.Note!.UserId == userId)
@@ -224,7 +236,7 @@ namespace NotesManager.Data.Repositories
                 CreatedAt = nh.CreatedAt.DateTime,
                 RowNumber = index + 1,
                 Title = nh.NewTitle ?? string.Empty,
-            }).OrderByDescending(h => h.CreatedAt).ToListAsync();
+            }).OrderByDescending(h => h.CreatedAt).ToListAsync(cancellationToken);
 
             return histories;
         }
@@ -234,7 +246,8 @@ namespace NotesManager.Data.Repositories
         /// </summary>
         /// <param name="noteId">Id of the note.</param>
         /// <returns>The latest entry, or null if the note has no history.</returns>
-        public Task<NoteHistoryDTO?> GetLatestHistoryAsync(int noteId)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<NoteHistoryDTO?> GetLatestHistoryAsync(int noteId, CancellationToken cancellationToken = default)
         {
             return dbContext.NoteHistory
                 .Where(nh => nh.NoteId == noteId)
@@ -247,21 +260,22 @@ namespace NotesManager.Data.Repositories
                     Title = nh.NewTitle ?? string.Empty,
                     RowNumber = dbContext.NoteHistory.Count(h => h.NoteId == noteId)
                 })
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(cancellationToken);
         }
 
         /// <summary>
         /// Gets all history entries of the note up to and including the given one, oldest first.
         /// </summary>
         /// <param name="history">The last entry to include.</param>
-        public Task<List<NoteHistory>> GetHistoriesTillAsync(NoteHistory history)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<List<NoteHistory>> GetHistoriesTillAsync(NoteHistory history, CancellationToken cancellationToken = default)
         {
             return dbContext.NoteHistory
                 .AsNoTracking()
                 .Where(nh => nh.NoteId == history.NoteId && nh.CreatedAt <= history.CreatedAt)
                 .OrderBy(nh => nh.CreatedAt)
                 .ThenBy(nh => nh.Id)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
         /// <summary>
@@ -270,13 +284,14 @@ namespace NotesManager.Data.Repositories
         /// <param name="userId">Owner of the note.</param>
         /// <param name="id">Id of the history entry.</param>
         /// <returns>The entry, or null if not found.</returns>
-        public Task<NoteHistory?> GetDetailNoteHistory(int userId, int id)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<NoteHistory?> GetDetailNoteHistory(int userId, int id, CancellationToken cancellationToken = default)
         {
             return dbContext.NoteHistory
                 .AsNoTracking()
                 .Include(nh => nh.OldCategory)
                 .Include(nh => nh.NewCategory)
-                .SingleOrDefaultAsync(nh => nh.Id == id && nh.Note!.UserId == userId);
+                .SingleOrDefaultAsync(nh => nh.Id == id && nh.Note!.UserId == userId, cancellationToken);
         }
 
         /// <summary>
@@ -292,24 +307,26 @@ namespace NotesManager.Data.Repositories
         /// Counts the attachments of a note.
         /// </summary>
         /// <param name="noteid">Id of the note.</param>
-        public Task<int> GetAttachmentsCountAsync(int noteid)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<int> GetAttachmentsCountAsync(int noteid, CancellationToken cancellationToken = default)
         {
             return dbContext.NoteAttachments
                     .AsNoTracking()
                     .Where(n => n.Noteid == noteid)
-                    .CountAsync();
+                    .CountAsync(cancellationToken);
         }
 
         /// <summary>
         /// Counts the attachments across all of the user's notes.
         /// </summary>
         /// <param name="userid">Owner of the notes.</param>
-        public Task<int> GetAttachmentsCountByUserAsync(int userid)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<int> GetAttachmentsCountByUserAsync(int userid, CancellationToken cancellationToken = default)
         {
             return dbContext.NoteAttachments
                     .AsNoTracking()
                     .Where(a => a.Note.UserId == userid)
-                    .CountAsync();
+                    .CountAsync(cancellationToken);
         }
 
         /// <summary>
@@ -318,9 +335,10 @@ namespace NotesManager.Data.Repositories
         /// <param name="userId">Owner of the note.</param>
         /// <param name="id">Id of the attachment.</param>
         /// <returns>The attachment, or null if not found.</returns>
-        public Task<NoteAttachments?> GetAttachmentByIdAsync(int userId, int id)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<NoteAttachments?> GetAttachmentByIdAsync(int userId, int id, CancellationToken cancellationToken = default)
         {
-            return dbContext.NoteAttachments.AsNoTracking().SingleOrDefaultAsync(a => a.Id == id && a.Note.UserId == userId);
+            return dbContext.NoteAttachments.AsNoTracking().SingleOrDefaultAsync(a => a.Id == id && a.Note.UserId == userId, cancellationToken);
         }
 
         /// <summary>
@@ -328,11 +346,12 @@ namespace NotesManager.Data.Repositories
         /// </summary>
         /// <param name="id">Id of the attachment.</param>
         /// <returns>Number of rows deleted.</returns>
-        public Task<int> DeleteAttachmentAsync(int id)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<int> DeleteAttachmentAsync(int id, CancellationToken cancellationToken = default)
         {
             return dbContext.NoteAttachments
                     .Where(a => a.Id == id)
-                    .ExecuteDeleteAsync();
+                    .ExecuteDeleteAsync(cancellationToken);
         }
 
         /// <summary>
@@ -341,12 +360,13 @@ namespace NotesManager.Data.Repositories
         /// <param name="userId">Owner of the note.</param>
         /// <param name="noteId">Id of the note.</param>
         /// <returns>The attachments, or an empty list if there are none.</returns>
-        public Task<List<NoteAttachments>> GetAttachmentsAsync(int userId, int noteId)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<List<NoteAttachments>> GetAttachmentsAsync(int userId, int noteId, CancellationToken cancellationToken = default)
         {
             return dbContext.NoteAttachments
                    .AsNoTracking()
                    .Where(nh => nh.Noteid == noteId && nh.Note.UserId == userId)
-                   .ToListAsync();
+                   .ToListAsync(cancellationToken);
         }
     }
 }

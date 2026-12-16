@@ -7,7 +7,7 @@ namespace NotesManager.Data.Repositories
     // Repository Pattern
     public class CategoryRepository
     {
-        private NoteDbContext dbContext;
+        private readonly NoteDbContext dbContext;
 
         // Injecting the DbContext in the Repository
         public CategoryRepository(NoteDbContext dbContext)
@@ -18,29 +18,44 @@ namespace NotesManager.Data.Repositories
         /// <summary>
         /// Gets all categories that are not deleted.
         /// </summary>
-        public Task<List<Category>> GetAll()
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<List<Category>> GetAll(CancellationToken cancellationToken = default)
         {
             return dbContext.Category
                 .AsNoTracking()
                 .Where(c => c.DeletedAt == null)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
         }
 
         /// <summary>
-        /// Checks if a category name is already taken. Matches names that contain the given text.
+        /// Checks if a category name is already taken. The name must match exactly; case is ignored by the database collation.
         /// </summary>
         /// <param name="Name">Name to check.</param>
         /// <param name="IdToIgnore">Category id to skip, used when updating.</param>
         /// <returns>true if a matching category exists.</returns>
-        public Task<bool> CategoryExists(string Name, int? IdToIgnore = null)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<bool> CategoryExists(string Name, int? IdToIgnore = null, CancellationToken cancellationToken = default)
         {
-            return dbContext.Category.Where(c => c.Name.Contains(Name) && c.DeletedAt == null && (!IdToIgnore.HasValue || c.Id != IdToIgnore.Value)).AnyAsync();
+            // Equality, not Contains: "Work" must not clash with an existing "Homework"
+            return dbContext.Category.Where(c => c.Name == Name && c.DeletedAt == null && (!IdToIgnore.HasValue || c.Id != IdToIgnore.Value)).AnyAsync(cancellationToken);
+        }
+
+        /// <summary>
+        /// Checks if a category exists and is not deleted, so notes can use it.
+        /// </summary>
+        /// <param name="categoryId">Id of the category.</param>
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        /// <returns>true if the category can be used.</returns>
+        public Task<bool> IsActiveAsync(int categoryId, CancellationToken cancellationToken = default)
+        {
+            return dbContext.Category.AnyAsync(c => c.Id == categoryId && c.DeletedAt == null, cancellationToken);
         }
 
         /// <summary>
         /// Gets all categories that are not deleted, with the number of notes in each.
         /// </summary>
-        public Task<List<CategoryNotesDTO>> GetCategoriesAsync()
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<List<CategoryNotesDTO>> GetCategoriesAsync(CancellationToken cancellationToken = default)
         {
             var categories = dbContext.Category
                              .AsNoTracking()
@@ -53,7 +68,7 @@ namespace NotesManager.Data.Repositories
                                  Name = c.Name,
                                  NotesCount = c.Notes.Count
                              });
-            return categories.ToListAsync();
+            return categories.ToListAsync(cancellationToken);
         }
 
         /// <summary>
@@ -62,7 +77,8 @@ namespace NotesManager.Data.Repositories
         /// <param name="Name">Name of the category.</param>
         /// <param name="Color">Color of the category.</param>
         /// <returns>The new category.</returns>
-        public async Task<Category> AddAsync(string Name, string Color)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public async Task<Category> AddAsync(string Name, string Color, CancellationToken cancellationToken = default)
         {
             Category newCategory = new()
             {
@@ -71,7 +87,7 @@ namespace NotesManager.Data.Repositories
                 CreatedAt = DateTimeOffset.UtcNow
             };
 
-            await dbContext.Category.AddAsync(newCategory);
+            await dbContext.Category.AddAsync(newCategory, cancellationToken);
             return newCategory;
         }
 
@@ -80,14 +96,15 @@ namespace NotesManager.Data.Repositories
         /// </summary>
         /// <param name="categoryId">Id of the category.</param>
         /// <returns>Number of rows updated.</returns>
-        public Task<int> DeleteAsync(int categoryId)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<int> DeleteAsync(int categoryId, CancellationToken cancellationToken = default)
         {
             return dbContext.Category
                   .Where(c => c.Id == categoryId)
                   .ExecuteUpdateAsync(setters =>
                   {
                       setters.SetProperty(p => p.DeletedAt, DateTimeOffset.UtcNow);
-                  });
+                  }, cancellationToken);
         }
 
         /// <summary>
@@ -95,10 +112,11 @@ namespace NotesManager.Data.Repositories
         /// </summary>
         /// <param name="categoryId">Id of the category.</param>
         /// <returns>true if at least one note uses it.</returns>
-        public Task<bool> NotesExistsForCategory(int categoryId)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<bool> NotesExistsForCategory(int categoryId, CancellationToken cancellationToken = default)
         {
             return dbContext.Notes
-                .AnyAsync(n => n.CategoryId == categoryId);
+                .AnyAsync(n => n.CategoryId == categoryId, cancellationToken);
         }
 
         /// <summary>
@@ -108,7 +126,8 @@ namespace NotesManager.Data.Repositories
         /// <param name="Name">New name.</param>
         /// <param name="Color">New color.</param>
         /// <returns>Number of rows updated.</returns>
-        public Task<int> UpdateAsync(int categoryId, string Name, string Color)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<int> UpdateAsync(int categoryId, string Name, string Color, CancellationToken cancellationToken = default)
         {
             return dbContext.Category
                 .Where(c => c.Id == categoryId)
@@ -117,7 +136,7 @@ namespace NotesManager.Data.Repositories
                     setters.SetProperty(p => p.Name, Name);
                     setters.SetProperty(p => p.Color, Color);
                     setters.SetProperty(p => p.UpdatedAt, DateTimeOffset.UtcNow);
-                });
+                }, cancellationToken);
         }
 
         /// <summary>
@@ -125,9 +144,10 @@ namespace NotesManager.Data.Repositories
         /// </summary>
         /// <param name="categoryId">Id of the category.</param>
         /// <returns>The category, or null if not found.</returns>
-        public Task<Category?> GetAsync(int categoryId)
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<Category?> GetAsync(int categoryId, CancellationToken cancellationToken = default)
         {
-            return dbContext.Category.AsNoTracking().FirstOrDefaultAsync(c => c.Id == categoryId);
+            return dbContext.Category.AsNoTracking().FirstOrDefaultAsync(c => c.Id == categoryId, cancellationToken);
         }
     }
 }

@@ -21,7 +21,9 @@ namespace NotesManager.Data.Repositories
         /// <param name="role">Role name to filter by. Empty means all roles.</param>
         /// <param name="searchQuery">Text to find in the email or full name.</param>
         /// <param name="Page">Page number, starting from 1.</param>
-        public async Task<PaginatedResponse<UserDTO>> GetAsync(string? role, string? searchQuery, int Page = 1)
+        /// <param name="PageSize">Number of users on one page.</param>
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public async Task<PaginatedResponse<UserDTO>> GetAsync(string? role, string? searchQuery, int Page = 1, int PageSize = UserConstants.PageSize, CancellationToken cancellationToken = default)
         {
             var query = dbContext.Users
                         .AsNoTracking()
@@ -44,10 +46,10 @@ namespace NotesManager.Data.Repositories
             PaginatedResponse<UserDTO> paginatedResponse = new()
             {
                 CurrentPage = Page,
-                TotalItems = await query.CountAsync(),
-                PageSize = UserConstants.PageSize,
-                Data = await query.Skip((Page - 1) * UserConstants.PageSize)
-                         .Take(UserConstants.PageSize)
+                TotalItems = await query.CountAsync(cancellationToken),
+                PageSize = PageSize,
+                Data = await query.Skip((Page - 1) * PageSize)
+                         .Take(PageSize)
                          .Select(u => new UserDTO()
                          {
                              Id = u.Id,
@@ -57,7 +59,7 @@ namespace NotesManager.Data.Repositories
                              Roles = u.UserRoles.Select(r => r.Role.Name!).ToList(),
                              NotesCount = dbContext.Notes.Count(n => n.UserId == u.Id)
                          })
-                         .ToListAsync()
+                         .ToListAsync(cancellationToken)
             };
 
             return paginatedResponse;
@@ -68,7 +70,9 @@ namespace NotesManager.Data.Repositories
         /// </summary>
         /// <param name="id">Id of the user.</param>
         /// <returns>The user, or null if not found.</returns>
-        public Task<ApplicationUser?> GetByIdAsync(int id, bool includeClaims = false)
+        /// <param name="includeClaims">Also load the user's claims.</param>
+        /// <param name="cancellationToken">Cancels the database call.</param>
+        public Task<ApplicationUser?> GetByIdAsync(int id, bool includeClaims = false, CancellationToken cancellationToken = default)
         {
             var query = dbContext.Users
                 .AsNoTracking();
@@ -80,7 +84,7 @@ namespace NotesManager.Data.Repositories
 
             return query.Include(u => u.UserRoles)
                     .ThenInclude(ur => ur.Role)
-                    .SingleOrDefaultAsync(u => u.Id == id);
+                    .SingleOrDefaultAsync(u => u.Id == id, cancellationToken);
         }
     }
 }

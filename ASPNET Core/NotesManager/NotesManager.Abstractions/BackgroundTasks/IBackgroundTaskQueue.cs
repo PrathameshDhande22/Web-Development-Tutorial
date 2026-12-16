@@ -8,10 +8,12 @@ namespace NotesManager.Abstractions.BackgroundTasks
         /// Adds a message to the queue. Waits if the queue is full.
         /// </summary>
         /// <param name="message">The message to queue.</param>
-        public Task QueueMessage(BackgroundMessage message);
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public Task QueueMessage(BackgroundMessage message, CancellationToken cancellationToken = default);
         /// <summary>
         /// Takes the next message from the queue. Waits until one is available.
         /// </summary>
-        public ValueTask<BackgroundMessage> DequeueMessage();
+        /// <param name="cancellationToken">Cancels the operation.</param>
+        public ValueTask<BackgroundMessage> DequeueMessage(CancellationToken cancellationToken = default);
     }
 }

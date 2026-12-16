@@ -1,13 +1,28 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\NotesManager.Abstractions\NotesManager.Abstractions.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="AWSSDK.Extensions.NETCore.Setup" Version="4.1.0.3" />
+		<PackageReference Include="AWSSDK.S3" Version="4.1.2.1" />
+		<PackageReference Include="MailKit" Version="5.0.0" />
+	</ItemGroup>
+
+	<!--Email templates live with the EmailService and are copied to the build output, so it can read them at runtime-->
+	<ItemGroup>
+		<Content Include="EmailTemplates\**\*.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\NotesManager.Abstractions\NotesManager.Abstractions.csproj" />
+	</ItemGroup>
 
 </Project>

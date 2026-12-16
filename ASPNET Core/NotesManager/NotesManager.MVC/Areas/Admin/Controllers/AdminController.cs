@@ -12,7 +12,7 @@ using NotesManager.Domain.Models.Category;
 using NotesManager.Domain.Response;
 using NotesManager.MVC.Filters;
 
-namespace NotesManager.MVC.Controllers
+namespace NotesManager.MVC.Areas.Admin.Controllers
 {
     [Area("Admin")] // Attribute tells that these controller belongs to the Admin Area
     [TypeFilter<NoIndexFilter>()] // Using the typefilter as our filter is not an attribute
@@ -36,13 +36,13 @@ namespace NotesManager.MVC.Controllers
 
         #region Dashboard 
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
             PaginatedResponse<UserDTO> recentUsers = await userService.GetUsersAsync(new()
             {
                 PageSize = 5,
                 Page = 1
-            });
+            }, cancellationToken);
 
             return View(recentUsers.Data);
         }
@@ -51,12 +51,12 @@ namespace NotesManager.MVC.Controllers
 
         #region Category
         [HttpGet]
-        public async Task<IActionResult> Category()
+        public async Task<IActionResult> Category(CancellationToken cancellationToken)
         {
             try
             {
                 // Fetch the category and assign it to the viewbag
-                List<CategoryNotesDTO> categories = await categoryService.GetCategoriesNotesAsync();
+                List<CategoryNotesDTO> categories = await categoryService.GetCategoriesNotesAsync(cancellationToken);
                 ViewBag.Categories = categories;
                 return View(new CreateCategory());
             }
@@ -64,23 +64,25 @@ namespace NotesManager.MVC.Controllers
             {
                 logger.LogError(ex, "Error Occured when getting the categories");
                 TempData["Error"] = "Error Occured. Try again later";
-                return View(new List<CategoryDTO>());
+                // The view's model is CreateCategory and it loops over ViewBag.Categories, so give it both
+                ViewBag.Categories = new List<CategoryNotesDTO>();
+                return View(new CreateCategory());
             }
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Category(CreateCategory category)
+        public async Task<IActionResult> Category(CreateCategory category, CancellationToken cancellationToken)
         {
             try
             {
                 // Fetch the category and assign it to the viewbag
-                List<CategoryNotesDTO> categories = await categoryService.GetCategoriesNotesAsync();
+                List<CategoryNotesDTO> categories = await categoryService.GetCategoriesNotesAsync(cancellationToken);
                 ViewBag.Categories = categories;
 
                 if (ModelState.IsValid)
                 {
-                    CategoryDTO newlyCreatedCategory = await categoryService.CreateAsync(category);
+                    CategoryDTO newlyCreatedCategory = await categoryService.CreateAsync(category, cancellationToken);
                     TempData["Success"] = "New Category added";
                     return RedirectToAction(nameof(Category));
                 }
@@ -103,17 +105,22 @@ namespace NotesManager.MVC.Controllers
             {
                 logger.LogError(ex, "Error Occured when getting the categories");
                 TempData["Error"] = "Error Occured. Try again later";
+                // Loading the categories may be what failed, and the view loops over them
+                if (ViewBag.Categories == null)
+                {
+                    ViewBag.Categories = new List<CategoryNotesDTO>();
+                }
                 return View(category);
             }
         }
 
         // Action method for Remote validation
         [HttpGet, HttpPost]
-        public async Task<JsonResult> IsCategoryAvailable(string Name, int? Id = null)
+        public async Task<JsonResult> IsCategoryAvailable(string Name, int? Id = null, CancellationToken cancellationToken = default)
         {
             try
             {
-                bool categoryExists = await categoryService.CategoryExists(Name, Id);
+                bool categoryExists = await categoryService.CategoryExists(Name, Id, cancellationToken);
                 // Return true for Remote validation Success
                 return Json(categoryExists ? "The category with this name already exists" : true);
             }
@@ -125,9 +132,9 @@ namespace NotesManager.MVC.Controllers
         }
 
         [HttpDelete]
-        public async Task<IActionResult> Category(int id)
+        public async Task<IActionResult> Category(int id, CancellationToken cancellationToken)
         {
-            ServiceResult<bool> results = await categoryService.DeleteCategoryAsync(id);
+            ServiceResult<bool> results = await categoryService.DeleteCategoryAsync(id, cancellationToken);
             if (results.Success)
             {
                 return Ok(new
@@ -146,14 +153,14 @@ namespace NotesManager.MVC.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateCategory(UpdateCategory category)
+        public async Task<IActionResult> UpdateCategory(UpdateCategory category, CancellationToken cancellationToken)
         {
             if (!ModelState.IsValid)
             {
                 TempData["Error"] = "Invalid Category Details";
                 return RedirectToAction(nameof(Category));
             }
-            ServiceResult<bool> results = await categoryService.UpdateCategoryAsync(category);
+            ServiceResult<bool> results = await categoryService.UpdateCategoryAsync(category, cancellationToken);
 
             TempData[results.Success ? "Success" : "Error"] = results.Success ? "Category updated successfully" : "Failed to update the category";
             return RedirectToAction(nameof(Category));
@@ -162,9 +169,9 @@ namespace NotesManager.MVC.Controllers
 
         #region User Management
         [HttpGet]
-        public async Task<IActionResult> Users([FromQuery] UserSearchQuery query)
+        public async Task<IActionResult> Users([FromQuery] UserSearchQuery query, CancellationToken cancellationToken)
         {
-            PaginatedResponse<UserDTO> users = await userService.GetUsersAsync(query);
+            PaginatedResponse<UserDTO> users = await userService.GetUsersAsync(query, cancellationToken);
 
             UserListViewModel viewModel = new()
             {
@@ -176,9 +183,9 @@ namespace NotesManager.MVC.Controllers
 
         [ActionName("User")] // Specifying the different action name for the route
         [HttpGet]
-        public async Task<IActionResult> UserDetails(int id)
+        public async Task<IActionResult> UserDetails(int id, CancellationToken cancellationToken)
         {
-            UserClaimsDTO? user = await userService.GetUserByIdAsync(id);
+            UserClaimsDTO? user = await userService.GetUserByIdAsync(id, cancellationToken);
             if (user == null)
             {
                 return NotFound();
