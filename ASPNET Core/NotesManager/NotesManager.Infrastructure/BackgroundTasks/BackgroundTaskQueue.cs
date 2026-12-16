@@ -36,7 +36,6 @@ namespace NotesManager.Infrastructure.BackgroundTasks
         {
             _logger.LogInformation("Reading the message from the Queue");
             // Provides the reading the message from the queue
-            // The token lets the wait stop when the app shuts down
             return _channel.Reader.ReadAsync(cancellationToken);
         }
     }

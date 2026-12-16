@@ -12,7 +12,6 @@ namespace NotesManager.Infrastructure.BackgroundTasks
     // Creating the Background service
     public class BackgroundWorker : BackgroundService
     {
-        // A failed message is put back on the queue at most these many times, then it is dropped and logged as an error
         private const int MaxRetryCount = 3;
 
         private readonly ILogger<BackgroundWorker> logger;
@@ -46,7 +45,6 @@ namespace NotesManager.Infrastructure.BackgroundTasks
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
-                // The app is shutting down, which is normal and not an error
                 logger.LogInformation("Background Worker stopped because the application is shutting down");
             }
             catch (Exception ex)
@@ -122,12 +120,9 @@ namespace NotesManager.Infrastructure.BackgroundTasks
 
             message.RetryCount++;
 
-            // Wait longer after each failure (10s, 20s, 30s), so a server that is down is not hit again straight away
             TimeSpan delay = TimeSpan.FromSeconds(10 * message.RetryCount);
             logger.LogInformation("Retry {RetryCount} of {MaxRetryCount} for the message ID={ID} in {Delay}", message.RetryCount, MaxRetryCount, message.Id, delay);
 
-            // Not awaited on purpose: the worker is the only reader of the queue. If it waited here, no other
-            // message would be sent meanwhile, and writing into a full queue from its own reader would never finish.
             _ = RequeueAfterDelayAsync(message, delay, stoppingToken);
         }
 

@@ -68,7 +68,6 @@ namespace NotesManager.Services.Implementations
             }
             UserClaimsDTO userDTO = user.ToClaimsDto();
 
-            // The counts come from other tables, so they are added after the mapping
             userDTO.NotesCount = await noteRepository.GetNotesCountAsync(user.Id, cancellationToken);
             userDTO.AttachmentCount = await noteRepository.GetAttachmentsCountByUserAsync(user.Id, cancellationToken);
             return userDTO;
@@ -85,7 +84,6 @@ namespace NotesManager.Services.Implementations
             }
             UserDTO userDTO = user.ToDto();
 
-            // Checking the password needs a call to Identity, so it is set after the mapping
             userDTO.HasPassword = await userManager.HasPasswordAsync(user);
             return userDTO;
         }
@@ -158,7 +156,6 @@ namespace NotesManager.Services.Implementations
 
                 if (claimExists)
                 {
-
                     logger.LogInformation("The ClaimType={ClaimType} with ClaimValue={ClaimValue} already exists so need to remove these claim", ClaimType, claimValue);
                 }
                 else
