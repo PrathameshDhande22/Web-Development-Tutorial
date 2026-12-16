@@ -18,7 +18,7 @@ namespace NotesManager.MVC.ViewComponents
 
         public async Task<IViewComponentResult> InvokeAsync()
         {
-            DashboardCountsDTO counts = await dashboardService.GetAdminDashboardCountsAsync();
+            DashboardCountsDTO counts = await dashboardService.GetAdminDashboardCountsAsync(HttpContext.RequestAborted);
             return View(counts);
         }
     }

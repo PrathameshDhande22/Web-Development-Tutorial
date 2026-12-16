@@ -68,13 +68,12 @@ namespace NotesManager.Abstractions.Services
         /// <param name="cancellationToken">Cancels the operation.</param>
         public Task<ServiceResult<bool>> TogglePinAsync(int noteId, CancellationToken cancellationToken = default);
         /// <summary>
-        /// Replaces the title, description, status and category of a note. An empty description clears it.
-        /// Adds a history entry only when something changed.
+        /// Updates a note and adds a history entry. An empty title or description keeps the old value.
         /// </summary>
         /// <param name="updateNote">New values of the note.</param>
+        /// <returns>The updated note, or null if not found.</returns>
         /// <param name="cancellationToken">Cancels the operation.</param>
-        /// <returns>The updated note, a failed result if the category can't be used, or null if the note is not found.</returns>
-        public Task<ServiceResult<NoteDTO>?> UpdateAsync(UpdateNote updateNote, CancellationToken cancellationToken = default);
+        public Task<NoteDTO?> UpdateAsync(UpdateNote updateNote, CancellationToken cancellationToken = default);
         /// <summary>
         /// Changes only the status of a note and adds a history entry if it changed.
         /// </summary>

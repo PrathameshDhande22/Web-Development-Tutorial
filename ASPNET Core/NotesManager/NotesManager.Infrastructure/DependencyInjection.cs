@@ -7,9 +7,6 @@ using NotesManager.Infrastructure.Services;
 
 namespace NotesManager.Infrastructure
 {
-    /// <summary>
-    /// Registers the services that talk to outside systems: Amazon S3, the SMTP server and Cloudflare Turnstile.
-    /// </summary>
     public static class DependencyInjection
     {
         /// <summary>

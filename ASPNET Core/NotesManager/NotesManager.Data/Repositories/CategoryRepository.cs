@@ -41,17 +41,6 @@ namespace NotesManager.Data.Repositories
         }
 
         /// <summary>
-        /// Checks if a category exists and is not deleted, so notes can use it.
-        /// </summary>
-        /// <param name="categoryId">Id of the category.</param>
-        /// <param name="cancellationToken">Cancels the database call.</param>
-        /// <returns>true if the category can be used.</returns>
-        public Task<bool> IsActiveAsync(int categoryId, CancellationToken cancellationToken = default)
-        {
-            return dbContext.Category.AnyAsync(c => c.Id == categoryId && c.DeletedAt == null, cancellationToken);
-        }
-
-        /// <summary>
         /// Gets all categories that are not deleted, with the number of notes in each.
         /// </summary>
         /// <param name="cancellationToken">Cancels the database call.</param>

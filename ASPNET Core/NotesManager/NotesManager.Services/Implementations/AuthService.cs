@@ -137,26 +137,38 @@ namespace NotesManager.Services.Implementations
                 return SignInResult.Failed;
             }
 
-            SignInResult signinResult = await signInManager.PasswordSignInAsync(applicationUser, user.Password, true, false);
+            SignInResult signinResult = await signInManager.PasswordSignInAsync(applicationUser, user.Password, true, lockoutOnFailure: true);
 
             if (signinResult.Succeeded)
             {
                 logger.LogInformation("Password check was successful for the User={UserId} for Email={Email}", applicationUser.Id, applicationUser.Email);
 
-                // Check whether email is confirmed or not
-                if (!await userManager.IsEmailConfirmedAsync(applicationUser))
-                {
-                    // Send the email verification
-                    await SendEmailVerificationAsync(applicationUser);
-
-                    logger.LogInformation("Email is not confirmed for the user={UserId}", applicationUser.Id);
-                    return SignInResult.NotAllowed;
-                }
-
-                // If everything is ok then signin
                 applicationUser.LastLoginAt = DateTimeOffset.UtcNow;
                 await userManager.UpdateAsync(applicationUser);
                 return SignInResult.Success;
+            }
+
+            if (signinResult.IsNotAllowed)
+            {
+                if (!await userManager.CheckPasswordAsync(applicationUser, user.Password))
+                {
+                    // Count the wrong password, so this path is covered by the lockout as well
+                    await userManager.AccessFailedAsync(applicationUser);
+                    logger.LogInformation("Incorrect Password entered for unverified userId={userid}", applicationUser.Id);
+                    return SignInResult.Failed;
+                }
+
+                // Send the email verification
+                await SendEmailVerificationAsync(applicationUser);
+
+                logger.LogInformation("Email is not confirmed for the user={UserId}", applicationUser.Id);
+                return SignInResult.NotAllowed;
+            }
+
+            if (signinResult.IsLockedOut)
+            {
+                logger.LogWarning("User={UserId} is locked out after too many failed logins", applicationUser.Id);
+                return SignInResult.LockedOut;
             }
 
             logger.LogInformation("Incorrect Password entered for userId={userid} when trying to login with Email={Email}", applicationUser.Id, applicationUser.Email);

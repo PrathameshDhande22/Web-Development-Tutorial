@@ -1,10 +1,11 @@
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+﻿using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using NotesManager.Data;
 using NotesManager.Data.Models;
 using NotesManager.Domain.Configurations;
 using NotesManager.Domain.Constants;
+using NotesManager.Infrastructure;
 using NotesManager.Infrastructure.BackgroundTasks;
 using NotesManager.MVC.Filters;
 using NotesManager.MVC.HealthChecks;
@@ -32,6 +33,7 @@ builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
     options.Password.RequireLowercase = true;
     options.Password.RequireNonAlphanumeric = true;
     options.Password.RequireUppercase = true;
+    options.SignIn.RequireConfirmedEmail = true;
 })
     // Add the EF core implementation of Identity
     .AddEntityFrameworkStores<NoteDbContext>()
@@ -180,7 +182,7 @@ builder.Services.AddAntiforgery(setup =>
 builder.Services.AddScoped<ApiExceptionFilter>();
 
 // Add the services and database related services
-builder.Services.AddAWSRequiredServices(builder.Configuration);
+builder.Services.AddInfrastructureServices(builder.Configuration);
 // Calling the extension method of the Background tasks
 builder.Services.AddBackgroundTasks();
 builder.Services.AddDataServices();

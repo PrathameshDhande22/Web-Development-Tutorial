@@ -225,21 +225,14 @@ namespace NotesManager.MVC.Controllers
             if (ModelState.IsValid)
             {
                 // Update the Note
-                ServiceResult<NoteDTO>? result = await noteService.UpdateAsync(updateNote, cancellationToken);
-                if (result == null)
+                NoteDTO? updatedNote = await noteService.UpdateAsync(updateNote, cancellationToken);
+                if (updatedNote == null)
                 {
                     return NotFound();
                 }
-
-                if (result.Success)
-                {
-                    // Success
-                    TempData["Success"] = result.Message;
-                    return RedirectToAction(nameof(Index), new { Id = updateNote.Id });
-                }
-
-                // The only failure is a category that can't be used, so show it under the category field
-                ModelState.AddModelError(nameof(UpdateNote.CategoryId), result.Message ?? "Select a valid category");
+                // Success
+                TempData["Success"] = "Note Updated";
+                return RedirectToAction(nameof(Index), new { Id = updatedNote.Id });
             }
 
             ViewBag.Categories = await categoryService.GetCategoriesAsync(cancellationToken);

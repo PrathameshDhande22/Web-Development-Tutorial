@@ -17,9 +17,9 @@ namespace NotesManager.Services.Implementations
         }
 
         /// <inheritdoc/>
-        public Task<DashboardCountsDTO> GetAdminDashboardCountsAsync()
+        public Task<DashboardCountsDTO> GetAdminDashboardCountsAsync(CancellationToken cancellationToken = default)
         {
-            return dashboardRepository.GetDashboardCountsAsync();
+            return dashboardRepository.GetDashboardCountsAsync(cancellationToken);
         }
     }
 }
