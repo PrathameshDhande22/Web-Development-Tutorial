@@ -1,7 +1,10 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.EntityFrameworkCore;
+using NotesManager.Data.Configuration;
+using System.ComponentModel.DataAnnotations;
 
 namespace NotesManager.Data.Models
 {
+    [EntityTypeConfiguration(typeof(CategoryConfiguration))]
     public class Category
     {
         [Key]

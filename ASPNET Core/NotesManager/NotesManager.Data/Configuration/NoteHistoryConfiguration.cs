@@ -15,6 +15,9 @@ namespace NotesManager.Data.Configuration
             builder.Property(nh => nh.NewStatus)
                 .HasConversion<string>();
 
+            // Adding the indexes
+            builder.HasIndex(nh => new { nh.NoteId, nh.CreatedAt });
+
             // Configuring the relationship
             builder.HasOne(nh => nh.OldCategory)
                 .WithMany()

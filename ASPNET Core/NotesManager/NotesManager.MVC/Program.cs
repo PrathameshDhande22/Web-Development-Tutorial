@@ -46,7 +46,7 @@ builder.Services.AddPrincipal();
 // Configuring the data provider options or any tokens to valid for 5 minutes only
 builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
 {
-    options.TokenLifespan = TimeSpan.FromMinutes(5);
+    options.TokenLifespan = TimeSpan.FromHours(12);
 });
 
 // Configuring the application cookie
@@ -60,8 +60,6 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.Name = "NotesManager.Auth";
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
-    // Lax (not Strict) so the auth cookie is sent on the top-level redirect
-    // returning from an external provider (Google) callback
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 
