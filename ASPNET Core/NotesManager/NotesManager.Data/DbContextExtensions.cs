@@ -17,7 +17,7 @@ namespace NotesManager.Data
             services.AddDatabaseDeveloperPageExceptionFilter();
 
             // Injecting or Registering the dbcontext
-            services.AddDbContext<NoteDbContext>(options =>
+            services.AddDbContextPool<NoteDbContext>(options =>
             {
                 options.EnableDetailedErrors(true);
                 options.UseSqlServer(configuration.GetConnectionString("NoteDbContext"));
