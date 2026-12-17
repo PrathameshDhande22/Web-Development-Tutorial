@@ -11,6 +11,9 @@ namespace NotesManager.Data.Configuration
             // Configuring the enum to be stored as string
             builder.Property(p => p.Extension)
                 .HasConversion<string>();
+
+            // Adding the indexes
+            builder.HasIndex(a => new { a.Noteid, a.CreatedAt });
         }
     }
 }

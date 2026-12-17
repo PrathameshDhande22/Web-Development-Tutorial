@@ -17,6 +17,9 @@ namespace NotesManager.Data.Configuration
             builder.Property(note => note.Status)
                 .HasDefaultValue(NoteStatus.Draft);
 
+            // Adding the Indexes
+            builder.HasIndex(note => new { note.UserId, note.Pinned });
+
             // Configuring the Relationship for the Category Table
             builder.HasOne(n => n.Category)
                 .WithMany(c => c.Notes)
