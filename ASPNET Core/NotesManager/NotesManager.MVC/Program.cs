@@ -46,7 +46,7 @@ builder.Services.AddPrincipal();
 // Configuring the data provider options or any tokens to valid for 5 minutes only
 builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
 {
-    options.TokenLifespan = TimeSpan.FromMinutes(5);
+    options.TokenLifespan = TimeSpan.FromHours(12);
 });
 
 // Configuring the application cookie
