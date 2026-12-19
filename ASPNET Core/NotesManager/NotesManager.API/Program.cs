@@ -1,40 +1,13 @@
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using NotesManager.Data;
-using NotesManager.Data.Models;
 using NotesManager.Domain.Configurations;
-using NotesManager.Infrastructure;
-using NotesManager.Infrastructure.BackgroundTasks;
-using NotesManager.Services;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Configure the Db Context
 builder.Services.AddNoteDbContext(builder.Configuration);
-
-// Configure the Identity Framework
-builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
-{
-    options.User.RequireUniqueEmail = true;
-
-    options.Password.RequireDigit = true;
-    options.Password.RequiredLength = 8;
-    options.Password.RequiredUniqueChars = 1;
-    options.Password.RequireLowercase = true;
-    options.Password.RequireNonAlphanumeric = true;
-    options.Password.RequireUppercase = true;
-    options.SignIn.RequireConfirmedEmail = true;
-})
-    .AddEntityFrameworkStores<NoteDbContext>()
-    .AddDefaultTokenProviders();
-
-// Add services to the container.
-builder.Services.AddDataServices();
-builder.Services.AddInfrastructureServices(builder.Configuration);
-builder.Services.AddApplicationServices();
-builder.Services.AddPrincipal();
-builder.Services.AddFluentValidation();
 
 // Adds the Logging services
 builder.Services.AddLogging(config =>
@@ -63,9 +36,6 @@ builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
 
 // Servics required for HTTP Context Accessor
 builder.Services.AddHttpContextAccessor();
-
-// Add the Background Tasks
-builder.Services.AddBackgroundTasks();
 
 // Injecting the Setting and Configuration classes to map
 builder.Services.AddOptions<EmailSettings>()
@@ -127,10 +97,6 @@ app.UseHttpsRedirection();
 app.UseResponseCaching();
 // Response Compression
 app.UseResponseCompression();
-
-// Enables the Authentication and Authorization
-app.UseAuthentication();
-app.UseAuthorization();
 
 // Adds the controllers for mapping the request
 app.MapControllers();
