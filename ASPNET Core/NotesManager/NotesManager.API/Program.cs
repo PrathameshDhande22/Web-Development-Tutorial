@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using NotesManager.Data;
 using NotesManager.Domain.Configurations;
+using NotesManager.Services;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,9 @@ builder.Services.AddLogging(config =>
     config.AddConsole();
 });
 builder.Logging.AddConsole();
+
+// Adding the required Services
+builder.Services.AddDataServices();
 
 // Add the Controllers only
 builder.Services.AddControllers();
@@ -97,6 +101,9 @@ app.UseHttpsRedirection();
 app.UseResponseCaching();
 // Response Compression
 app.UseResponseCompression();
+
+// Health Check Middleware
+app.MapHealthChecks("/health");
 
 // Adds the controllers for mapping the request
 app.MapControllers();
