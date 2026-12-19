@@ -1,3 +1,5 @@
 # Specifying the Base URL
 @BaseURL=https://localhost:7102
 
+// First controller action method
+GET {{BaseURL}}/api/Recaptcha

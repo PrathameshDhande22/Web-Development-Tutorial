@@ -21,7 +21,7 @@ namespace NotesManager.API.Controllers
         }
 
         [HttpGet]
-        public IActionResult ReCaptchaKey()
+        public IActionResult ReCaptcha()
         {
             if (_reCaptchaSettings == null)
             {
