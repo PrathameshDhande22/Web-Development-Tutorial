@@ -1,14 +1,39 @@
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.FileProviders;
 using NotesManager.Data;
+using NotesManager.Data.Models;
 using NotesManager.Domain.Configurations;
 using NotesManager.Services;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Static assets file path
+var assetsPath = Path.Combine(builder.Environment.ContentRootPath, "Assets");
+
 // Configure the Db Context
 builder.Services.AddNoteDbContext(builder.Configuration);
+
+// Configuring the Identity
+builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
+{
+    // Configuring the options for the identity
+    options.User.RequireUniqueEmail = true;
+
+    // Customizing the password policy
+    options.Password.RequireDigit = true;
+    options.Password.RequiredLength = 8;
+    options.Password.RequiredUniqueChars = 1;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireNonAlphanumeric = true;
+    options.Password.RequireUppercase = true;
+    options.SignIn.RequireConfirmedEmail = true;
+})
+    // Add the EF core implementation of Identity
+    .AddEntityFrameworkStores<NoteDbContext>()
+    // Default token provider  By default the email verification token is valid for 24 hours
+    .AddDefaultTokenProviders();
 
 // Adds the Logging services
 builder.Services.AddLogging(config =>
@@ -77,6 +102,9 @@ await app.SeedIdentity();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
+    // Configure developer exception page
+    app.UseDeveloperExceptionPage();
+
     // Maps the OpenAPI endpoint
     app.MapOpenApi();
 
@@ -96,6 +124,13 @@ app.UseHttpLogging();
 
 // Redirects request from HTTP to HTTPS
 app.UseHttpsRedirection();
+
+// Serve the static files
+app.UseStaticFiles(new StaticFileOptions()
+{
+    RequestPath = "/assets",
+    FileProvider = new PhysicalFileProvider(assetsPath)
+});
 
 // Response Caching
 app.UseResponseCaching();
