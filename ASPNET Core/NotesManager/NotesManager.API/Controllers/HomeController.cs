@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Options;
 using NotesManager.Domain.Configurations;
 using NotesManager.Domain.Models;
+using System.Net.Mime;
 
 namespace NotesManager.API.Controllers
 {
@@ -20,7 +21,14 @@ namespace NotesManager.API.Controllers
             this.logger = logger;
         }
 
+        /// <summary>
+        /// Recaptcha site key for client to verify the Challenge Token
+        /// </summary>
+        /// <remarks>Responds with 400 when no reCAPTCHA key is configured in appsettings.</remarks>
         [HttpGet]
+        [ResponseCache(Duration = 1000, Location = ResponseCacheLocation.Any)] // Caching the data 
+        [ProducesResponseType<ApiResponse<string>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json, Description = "Successfully fetched the ReCaptcha key for verifying the site")] // Define the schema for generating the api docs
+        [ProducesResponseType<ApiResponse>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json, Description = "When no recaptcha key is configured")]
         public IActionResult ReCaptcha()
         {
             if (_reCaptchaSettings == null)
