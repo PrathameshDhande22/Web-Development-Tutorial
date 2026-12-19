@@ -1,6 +1,3 @@
-@NotesManager.API_HostAddress = http://localhost:5054
+# Specifying the Base URL
+@BaseURL=https://localhost:7102
 
-GET {{NotesManager.API_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
