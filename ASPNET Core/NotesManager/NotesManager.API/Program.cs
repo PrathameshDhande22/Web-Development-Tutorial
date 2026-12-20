@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.FileProviders;
@@ -6,6 +7,9 @@ using NotesManager.Data.Models;
 using NotesManager.Domain.Configurations;
 using NotesManager.Services;
 using Scalar.AspNetCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using System.IdentityModel.Tokens.Jwt;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,8 +19,8 @@ var assetsPath = Path.Combine(builder.Environment.ContentRootPath, "Assets");
 // Configure the Db Context
 builder.Services.AddNoteDbContext(builder.Configuration);
 
-// Configuring the Identity
-builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
+// Configuring the Identity as the IdentityCore
+builder.Services.AddIdentityCore<ApplicationUser>(options =>
 {
     // Configuring the options for the identity
     options.User.RequireUniqueEmail = true;
@@ -29,11 +33,10 @@ builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
     options.Password.RequireNonAlphanumeric = true;
     options.Password.RequireUppercase = true;
     options.SignIn.RequireConfirmedEmail = true;
-})
-    // Add the EF core implementation of Identity
-    .AddEntityFrameworkStores<NoteDbContext>()
-    // Default token provider  By default the email verification token is valid for 24 hours
-    .AddDefaultTokenProviders();
+}).AddEntityFrameworkStores<NoteDbContext>()
+    .AddRoles<ApplicationRole>()
+    .AddDefaultTokenProviders()
+    .AddSignInManager();
 
 // Adds the Logging services
 builder.Services.AddLogging(config =>
@@ -72,6 +75,12 @@ builder.Services.AddOptions<EmailSettings>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+// Injecting the JWTSettings
+builder.Services.AddOptions<JwtSettings>()
+        .BindConfiguration(JwtSettings.Section)
+        .ValidateDataAnnotations()
+        .ValidateOnStart();
+
 // Options validating for the ReCaptcha
 builder.Services.Configure<ReCaptchaSettings>(builder.Configuration.GetSection(ReCaptchaSettings.Section));
 
@@ -86,6 +95,37 @@ builder.Services.AddResponseCompression();
 
 // http logging services
 builder.Services.AddHttpLogging();
+
+// Get the Jwt Settings
+JwtSettings settings = builder.Configuration.GetValue<JwtSettings>(JwtSettings.Section)!;
+
+// Adding the authentication services for JWT
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+    {
+        options.AutomaticRefreshInterval = TimeSpan.FromMinutes(10);
+        options.IncludeErrorDetails = true;
+        options.SaveToken = true;
+        // Validation parameter for jwt authentication
+        options.TokenValidationParameters = new TokenValidationParameters()
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(settings.Secret)),
+            ValidAudience = settings.Audience,
+            ValidIssuer = settings.Issuer,
+            ClockSkew = TimeSpan.Zero,
+            RequireExpirationTime = true,
+            NameClaimType = JwtRegisteredClaimNames.Name,
+            RoleClaimType = "role"
+        };
+    });
 
 // Adds the Health Check
 builder.Services.AddHealthChecks()
