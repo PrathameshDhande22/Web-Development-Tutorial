@@ -127,6 +127,8 @@ builder.Services.AddAuthentication(options =>
         };
     });
 
+builder.Services.AddAuthorization();
+
 // Adds the Health Check
 builder.Services.AddHealthChecks()
         .AddDbContextCheck<NoteDbContext>("database");
@@ -179,6 +181,10 @@ app.UseResponseCompression();
 
 // Health Check Middleware
 app.MapHealthChecks("/health");
+
+// Authentication and authorization
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Adds the controllers for mapping the request
 app.MapControllers();

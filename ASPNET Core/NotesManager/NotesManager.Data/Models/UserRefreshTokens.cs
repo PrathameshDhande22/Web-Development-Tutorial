@@ -21,6 +21,8 @@ namespace NotesManager.Data.Models
 
         public DateTimeOffset RevokedAt { get; set; }
 
+        public string? TokenReplacedBy { get; set; }
+
         // Navigation properties
         public ApplicationUser User { get; set; } = null!;
 

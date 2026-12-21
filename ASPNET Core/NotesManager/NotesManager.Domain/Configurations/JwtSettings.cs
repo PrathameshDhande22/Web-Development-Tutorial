@@ -18,5 +18,9 @@ namespace NotesManager.Domain.Configurations
         [Required]
         [Range(int.MinValue, int.MaxValue)]
         public int Expiry { get; set; }
+
+        [Required]
+        [Range(int.MinValue, int.MaxValue)]
+        public int RefreshExpiryDays { get; set; }
     }
 }
