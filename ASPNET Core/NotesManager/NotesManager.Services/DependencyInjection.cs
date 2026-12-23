@@ -29,6 +29,7 @@ namespace NotesManager.Services
             services.AddScoped<NoteRepository>();
             services.AddScoped<UsersRepository>();
             services.AddScoped<DashboardRepository>();
+            services.AddScoped<AuthRepository>();
 
             // register the Unit of work
             services.AddScoped<IUnitOfWork, UnitOfWork>();
