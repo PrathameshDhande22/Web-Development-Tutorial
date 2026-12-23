@@ -28,6 +28,7 @@ namespace NotesManager.Data
         public DbSet<Category> Category { get; set; }
         public DbSet<NoteHistory> NoteHistory { get; set; }
         public DbSet<NoteAttachments> NoteAttachments { get; set; }
+        public DbSet<UserRefreshTokens> RefreshTokens { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

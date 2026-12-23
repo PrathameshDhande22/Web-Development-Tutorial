@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using NotesManager.Data.Configuration;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace NotesManager.Data.Models
 {
@@ -19,12 +20,14 @@ namespace NotesManager.Data.Models
 
         public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
-        public DateTimeOffset RevokedAt { get; set; }
+        public DateTimeOffset? RevokedAt { get; set; }
 
         public string? TokenReplacedBy { get; set; }
 
+        [NotMapped] // Specifying these property from being excluded from the db migrations
+        public bool IsActive { get => RevokedAt is null && ExpiresAt > DateTimeOffset.UtcNow; }
+
         // Navigation properties
         public ApplicationUser User { get; set; } = null!;
-
     }
 }
