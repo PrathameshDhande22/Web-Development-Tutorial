@@ -391,6 +391,42 @@ namespace NotesManager.Data.Migrations
                     b.ToTable("NoteHistory");
                 });
 
+            modelBuilder.Entity("NotesManager.Data.Models.UserRefreshTokens", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("TokenReplacedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("NotesManager.Data.Models.UserRoles", b =>
                 {
                     b.Property<int>("UserId")
@@ -495,6 +531,17 @@ namespace NotesManager.Data.Migrations
                     b.Navigation("OldCategory");
                 });
 
+            modelBuilder.Entity("NotesManager.Data.Models.UserRefreshTokens", b =>
+                {
+                    b.HasOne("NotesManager.Data.Models.ApplicationUser", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("NotesManager.Data.Models.UserRoles", b =>
                 {
                     b.HasOne("NotesManager.Data.Models.ApplicationRole", "Role")
@@ -519,6 +566,8 @@ namespace NotesManager.Data.Migrations
                     b.Navigation("Claims");
 
                     b.Navigation("Notes");
+
+                    b.Navigation("RefreshTokens");
 
                     b.Navigation("UserRoles");
                 });
