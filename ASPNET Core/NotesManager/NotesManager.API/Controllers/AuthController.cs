@@ -26,10 +26,16 @@ namespace NotesManager.API.Controllers
             this.authService = authService;
         }
 
+        /// <summary>
+        /// Create Account
+        /// </summary>
+        /// <param name="registerUser"></param>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
         [HttpPost("register")]
         [AllowAnonymous]
         [Produces<ApiResponse>()] // Specifying that these api produces these response
-        [ProducesResponseType<ApiResponse<RegisterUser>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse<UserRegisteredResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType<ApiResponseError<Dictionary<string, List<string>>>>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json)]
         public async Task<IActionResult> RegisterAsync([FromBody] RegisterUser registerUser, CancellationToken cancellationToken = default)
         {
@@ -46,7 +52,11 @@ namespace NotesManager.API.Controllers
                     logger.LogDebug("User created with Email={Email}", registerUser.Email);
 
                     // Send the ok message
-                    return Ok(new ApiResponse<RegisterUser>(true, "User registered successfully and sent email verification", registerUser));
+                    return Ok(new ApiResponse<UserRegisteredResponse>(true, "User registered successfully and sent email verification", new()
+                    {
+                        Email = registerUser.Email,
+                        FullName = registerUser.FullName
+                    }));
                 }
                 logger.LogWarning("Failed to register the user={Email} with Errors={Error}", registerUser.Email, registrationResult.Errors.Select(e => new { e.Code, e.Description }).ToList());
 
