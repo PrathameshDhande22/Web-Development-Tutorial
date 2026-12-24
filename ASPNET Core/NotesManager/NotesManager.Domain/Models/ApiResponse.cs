@@ -10,6 +10,16 @@
         public T Data { get; set; }
     }
 
+    public class ApiResponseError<T> : ApiResponse
+    {
+        public ApiResponseError(string message, T errors) : base(false, message)
+        {
+            Errors = errors;
+        }
+
+        public T Errors { get; set; }
+    }
+
     public class ApiResponse
     {
         public ApiResponse(bool success, string message)
@@ -20,6 +30,5 @@
 
         public bool Success { get; set; }
         public string Message { get; set; } = string.Empty;
-        public IEnumerable<string>? Errors { get; set; } = null;
     }
 }

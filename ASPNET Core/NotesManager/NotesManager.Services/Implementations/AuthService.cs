@@ -20,13 +20,15 @@ namespace NotesManager.Services.Implementations
         private readonly SignInManager<ApplicationUser> signInManager;
         private readonly IEmailService emailService;
         private readonly string _AppBaseUrl;
+        private readonly IAuthTokenService authTokenService;
 
         public AuthService(
             ILogger<AuthService> logger,
             UserManager<ApplicationUser> usermanager,
             SignInManager<ApplicationUser> signInManager,
             IEmailService emailservice,
-            IConfiguration configuration
+            IConfiguration configuration,
+            IAuthTokenService authTokenService
             )
         {
             this.logger = logger;
@@ -34,6 +36,7 @@ namespace NotesManager.Services.Implementations
             this.signInManager = signInManager;
             this.emailService = emailservice;
             this._AppBaseUrl = configuration.GetValue<string>("App:BaseUrl") ?? string.Empty;
+            this.authTokenService = authTokenService;
         }
 
         /// <inheritdoc/>

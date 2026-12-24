@@ -6,6 +6,8 @@ using Microsoft.IdentityModel.Tokens;
 using NotesManager.Data;
 using NotesManager.Data.Models;
 using NotesManager.Domain.Configurations;
+using NotesManager.Infrastructure;
+using NotesManager.Infrastructure.BackgroundTasks;
 using NotesManager.Services;
 using Scalar.AspNetCore;
 using System.IdentityModel.Tokens.Jwt;
@@ -34,8 +36,9 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
     options.Password.RequireNonAlphanumeric = true;
     options.Password.RequireUppercase = true;
     options.SignIn.RequireConfirmedEmail = true;
-}).AddEntityFrameworkStores<NoteDbContext>()
+})
     .AddRoles<ApplicationRole>()
+    .AddEntityFrameworkStores<NoteDbContext>()
     .AddDefaultTokenProviders()
     .AddSignInManager();
 
@@ -98,7 +101,7 @@ builder.Services.AddResponseCompression();
 builder.Services.AddHttpLogging();
 
 // Get the Jwt Settings
-JwtSettings settings = builder.Configuration.GetValue<JwtSettings>(JwtSettings.Section)!;
+JwtSettings settings = builder.Configuration.GetSection(JwtSettings.Section).Get<JwtSettings>()!;
 
 // Adding the authentication services for JWT
 builder.Services.AddAuthentication(options =>
@@ -129,6 +132,13 @@ builder.Services.AddAuthentication(options =>
     });
 
 builder.Services.AddAuthorization();
+
+// Injecting the application services
+builder.Services.AddPrincipal();
+builder.Services.AddBackgroundTasks();
+builder.Services.AddApplicationServices();
+builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddFluentValidation();
 
 // Adds the Health Check
 builder.Services.AddHealthChecks()
