@@ -9,6 +9,7 @@ using NotesManager.Domain.Configurations;
 using NotesManager.Services;
 using Scalar.AspNetCore;
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -123,7 +124,7 @@ builder.Services.AddAuthentication(options =>
             ClockSkew = TimeSpan.Zero,
             RequireExpirationTime = true,
             NameClaimType = JwtRegisteredClaimNames.Name,
-            RoleClaimType = "role"
+            RoleClaimType = ClaimTypes.Role
         };
     });
 

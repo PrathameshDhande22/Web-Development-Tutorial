@@ -49,6 +49,7 @@ namespace NotesManager.Services
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<INoteService, NoteService>();
             services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IAuthTokenService, AuthTokenService>();
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IDashboardService, DashboardService>();
 
