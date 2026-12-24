@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using NotesManager.Abstractions.Services;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Auth;
+using NotesManager.Domain.Response;
 using System.Net.Mime;
 
 namespace NotesManager.API.Controllers
@@ -85,6 +86,34 @@ namespace NotesManager.API.Controllers
 
             // Return the Badrequest action method
             return BadRequest(new ApiResponseError<Dictionary<string, List<string>>>("Validation Error", modelErrors));
+        }
+
+        [HttpPost("login")]
+        [AllowAnonymous]
+        [ProducesResponseType<ApiResponse<UserTokenResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponseError<string>>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json)]
+        [ProducesErrorResponseType(typeof(ProblemDetails))]
+        public async Task<IActionResult> LoginAsync([FromBody] LoginUser loginuser, CancellationToken cancellationToken = default)
+        {
+            // Validate the model using Model State
+            if (ModelState.IsValid)
+            {
+                ServiceResult<UserTokenResponse>? loginResult = await authService.LoginUserAsync(loginuser.Email, loginuser.Password, cancellationToken);
+
+                if (loginResult == null)
+                {
+                    return Ok(new ApiResponse(true, "Verify the email first"));
+                }
+                else if (loginResult.Success)
+                {
+                    return Ok(new ApiResponse<UserTokenResponse>(true, loginResult.Message!, loginResult.Data!));
+                }
+
+                return BadRequest(new ApiResponseError<string>("Failed to Login", loginResult.Message!));
+            }
+
+            // Model state errors sending using the problem details
+            return ValidationProblem(ModelState);
         }
     }
 }

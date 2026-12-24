@@ -179,6 +179,77 @@ namespace NotesManager.Services.Implementations
             return SignInResult.Failed;
         }
 
+        public async Task<ServiceResult<UserTokenResponse>?> LoginUserAsync(string email, string password, CancellationToken cancellationToken = default)
+        {
+            logger.LogDebug("User is trying to logging to the system with Email={Email}", email);
+
+            ApplicationUser? applicationUser = await userManager.FindByEmailAsync(email);
+            if (applicationUser == null)
+            {
+                logger.LogWarning("Email={Email} doesn't exist, register first", email);
+
+                return ServiceResult<UserTokenResponse>.Fail("Incorrect email or password");
+            }
+
+            logger.LogDebug("Now checking if the password is correct or not for {Email}", applicationUser.Email);
+
+            // Check the entered password
+            SignInResult passwordCheckResult = await signInManager.CheckPasswordSignInAsync(applicationUser, password, true);
+
+            if (passwordCheckResult.Succeeded)
+            {
+                logger.LogInformation("Password check was successful for the User={UserId} for Email={Email}", applicationUser.Id, applicationUser.Email);
+
+                applicationUser.LastLoginAt = DateTimeOffset.UtcNow;
+                await userManager.UpdateAsync(applicationUser);
+
+                // Get the Roles and Claims of the user
+                IList<string> userRoles = await userManager.GetRolesAsync(applicationUser);
+
+                IList<Claim> userClaims = await userManager.GetClaimsAsync(applicationUser);
+
+                // Generate the refresh token and access token
+                string accesstoken = authTokenService.CreateToken(applicationUser, userRoles, userClaims);
+                logger.LogDebug("Generated the access token for {Email}", applicationUser.Email);
+
+                string refreshToken = await authTokenService.GenerateRefreshToken(applicationUser.Email!, applicationUser.Id, cancellationToken);
+                logger.LogDebug("Generated the refresh token for {Email}", applicationUser.Email);
+
+                return ServiceResult<UserTokenResponse>.Ok(new()
+                {
+                    AccessToken = accesstoken,
+                    RefreshToken = refreshToken
+                }, "User loggedIn successfully");
+            }
+
+            if (passwordCheckResult.IsNotAllowed)
+            {
+                if (!await userManager.CheckPasswordAsync(applicationUser, password))
+                {
+                    // Count the wrong password, so this path is covered by the lockout as well
+                    await userManager.AccessFailedAsync(applicationUser);
+                    logger.LogInformation("Incorrect Password entered for unverified userId={userid}", applicationUser.Id);
+                    return ServiceResult<UserTokenResponse>.Fail("Incorrect password entered");
+                }
+
+                // Send the email verification
+                await SendEmailVerificationAsync(applicationUser);
+
+                logger.LogInformation("Email is not confirmed for the user={UserId}", applicationUser.Id);
+                return null;
+            }
+
+            if (passwordCheckResult.IsLockedOut)
+            {
+                logger.LogWarning("User={UserId} is locked out after too many failed logins", applicationUser.Id);
+                return ServiceResult<UserTokenResponse>.Fail("User is locked out");
+            }
+
+            logger.LogInformation("Incorrect Password entered for userId={userid} when trying to login with Email={Email}", applicationUser.Id, applicationUser.Email);
+
+            return ServiceResult<UserTokenResponse>.Fail("Incorrect password or email");
+        }
+
         #region Email 
         /// <inheritdoc/>
         private async Task SendEmailVerificationAsync(ApplicationUser user)

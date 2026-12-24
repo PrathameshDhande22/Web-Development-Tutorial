@@ -27,6 +27,9 @@ namespace NotesManager.Abstractions.Services
         /// <param name="user">Email and password.</param>
         /// <returns>Success, Failed for a wrong email or password, or NotAllowed if the email is not verified.</returns>
         public Task<SignInResult> LoginUserAsync(LoginUser user);
+
+        public Task<ServiceResult<UserTokenResponse>?> LoginUserAsync(string email, string password, CancellationToken cancellationToken = default);
+
         /// <summary>Signs the current user out.</summary>
         public Task SignOutAsync();
         /// <summary>
