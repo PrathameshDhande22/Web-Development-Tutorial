@@ -14,7 +14,7 @@ namespace NotesManager.Data.Models
 
         public string Token { get; set; } = string.Empty;
 
-        public int SessionId { get; set; }
+        public Guid SessionId { get; set; }
 
         public DateTimeOffset ExpiresAt { get; set; }
 
