@@ -117,9 +117,9 @@ namespace NotesManager.Services.Implementations
             await authRepository.AddRefreshTokenAsync(hashedToken, jwtSettings.RefreshExpiryDays, session, cancellationToken);
             int count = await _unitOfWork.SaveChangesAsync(cancellationToken);
             logger.LogDebug("Refresh Token Entity saved in the DB which made the changes as {Count} for UserId={UserId}", count, UserId);
-            if (count != 1)
+            if (count > 3)
             {
-                logger.LogWarning("Refresh token entity saving got unexpected saving count as {Count} which expected count as 1 only when saving for Userid={UserId}", count, UserId);
+                logger.LogWarning("Refresh token entity saving got unexpected saving count as {Count} which expected count as 2 only when saving for Userid={UserId}", count, UserId);
             }
 
             return (session, refreshToken);

@@ -23,12 +23,6 @@ namespace NotesManager.Data.Migrations
                 name: "UserId",
                 table: "RefreshTokens");
 
-            migrationBuilder.AddColumn<int>(
-                name: "ApplicationUserId",
-                table: "RefreshTokens",
-                type: "int",
-                nullable: true);
-
             migrationBuilder.AddColumn<Guid>(
                 name: "SessionId",
                 table: "RefreshTokens",
@@ -58,11 +52,6 @@ namespace NotesManager.Data.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_RefreshTokens_ApplicationUserId",
-                table: "RefreshTokens",
-                column: "ApplicationUserId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_RefreshTokens_SessionId",
                 table: "RefreshTokens",
                 column: "SessionId");
@@ -79,13 +68,6 @@ namespace NotesManager.Data.Migrations
                 principalTable: "Sessions",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Cascade);
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_RefreshTokens_Users_ApplicationUserId",
-                table: "RefreshTokens",
-                column: "ApplicationUserId",
-                principalTable: "Users",
-                principalColumn: "Id");
         }
 
         /// <inheritdoc />
@@ -95,16 +77,8 @@ namespace NotesManager.Data.Migrations
                 name: "FK_RefreshTokens_Sessions_SessionId",
                 table: "RefreshTokens");
 
-            migrationBuilder.DropForeignKey(
-                name: "FK_RefreshTokens_Users_ApplicationUserId",
-                table: "RefreshTokens");
-
             migrationBuilder.DropTable(
                 name: "Sessions");
-
-            migrationBuilder.DropIndex(
-                name: "IX_RefreshTokens_ApplicationUserId",
-                table: "RefreshTokens");
 
             migrationBuilder.DropIndex(
                 name: "IX_RefreshTokens_SessionId",
@@ -129,14 +103,6 @@ namespace NotesManager.Data.Migrations
                 name: "IX_RefreshTokens_UserId",
                 table: "RefreshTokens",
                 column: "UserId");
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_RefreshTokens_Users_UserId",
-                table: "RefreshTokens",
-                column: "UserId",
-                principalTable: "Users",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Cascade);
         }
     }
 }
