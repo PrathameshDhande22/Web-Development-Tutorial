@@ -17,6 +17,6 @@ namespace NotesManager.Data.Models
         public ICollection<UserRoles> UserRoles { get; set; } = new List<UserRoles>();
         public ICollection<IdentityUserClaim<int>> Claims { get; set; } = new List<IdentityUserClaim<int>>();
         public ICollection<UserRefreshTokens> RefreshTokens { get; set; } = new List<UserRefreshTokens>();
-        public ICollection<UserSession> Sessions { get; set; }=new List<UserSession>();
+        public ICollection<UserSession> Sessions { get; set; } = new List<UserSession>();
     }
 }
