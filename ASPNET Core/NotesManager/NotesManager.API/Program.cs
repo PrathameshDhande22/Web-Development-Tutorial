@@ -114,6 +114,7 @@ builder.Services.AddAuthentication(options =>
         options.AutomaticRefreshInterval = TimeSpan.FromMinutes(10);
         options.IncludeErrorDetails = true;
         options.SaveToken = true;
+        options.MapInboundClaims = false;
         // Validation parameter for jwt authentication
         options.TokenValidationParameters = new TokenValidationParameters()
         {
