@@ -167,6 +167,13 @@ if (app.Environment.IsDevelopment())
     {
         // Configure the Scalar api documentation
         options.Title = "NotesManager";
+
+        // Adding the authentication to be used
+        options.AddPreferredSecuritySchemes("Bearer")
+               .AddHttpAuthentication("Bearer", configure =>
+               {
+                   configure.WithToken("ey");
+               });
     });
 }
 
