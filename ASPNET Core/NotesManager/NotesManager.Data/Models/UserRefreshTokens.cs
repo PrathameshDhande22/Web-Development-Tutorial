@@ -12,9 +12,9 @@ namespace NotesManager.Data.Models
         [Key]
         public int Id { get; set; }
 
-        public int UserId { get; set; }
-
         public string Token { get; set; } = string.Empty;
+
+        public Guid SessionId { get; set; }
 
         public DateTimeOffset ExpiresAt { get; set; }
 
@@ -28,6 +28,6 @@ namespace NotesManager.Data.Models
         public bool IsActive { get => RevokedAt is null && ExpiresAt > DateTimeOffset.UtcNow; }
 
         // Navigation properties
-        public ApplicationUser User { get; set; } = null!;
+        public UserSession Session { get; set; } = null!;
     }
 }

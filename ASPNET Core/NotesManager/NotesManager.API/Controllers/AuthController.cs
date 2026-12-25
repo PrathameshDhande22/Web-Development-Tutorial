@@ -30,14 +30,21 @@ namespace NotesManager.API.Controllers
         /// <summary>
         /// Create Account
         /// </summary>
-        /// <param name="registerUser"></param>
-        /// <param name="cancellationToken"></param>
-        /// <returns></returns>
+        /// <remarks>
+        /// Registers a new user and sends a verification email. The email must be verified before the user can log in.
+        ///
+        /// Password rules:
+        /// - 8 to 40 characters
+        /// - At least one uppercase letter, one lowercase letter, one number and one symbol
+        /// </remarks>
+        /// <param name="cancellationToken">Token to cancel the request</param>
+        /// <param name="registerUser">Full name, email and password of the new account</param>
+        /// <returns>The registered user's name and email, or the validation errors</returns>
         [HttpPost("register")]
         [AllowAnonymous]
         [Produces<ApiResponse>()] // Specifying that these api produces these response
-        [ProducesResponseType<ApiResponse<UserRegisteredResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
-        [ProducesResponseType<ApiResponseError<Dictionary<string, List<string>>>>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse<UserRegisteredResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json, Description = "User registered and verification email sent")]
+        [ProducesResponseType<ApiResponseError<Dictionary<string, List<string>>>>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json, Description = "Validation failed or the user could not be created")]
         public async Task<IActionResult> RegisterAsync([FromBody] RegisterUser registerUser, CancellationToken cancellationToken = default)
         {
             logger.LogDebug("Hit the Register endpoint for the Email={Email}", registerUser.Email);
@@ -88,10 +95,21 @@ namespace NotesManager.API.Controllers
             return BadRequest(new ApiResponseError<Dictionary<string, List<string>>>("Validation Error", modelErrors));
         }
 
+        /// <summary>
+        /// Login user
+        /// </summary>
+        /// <remarks>
+        /// Checks the email and password, then issues an access token and a refresh token.
+        ///
+        /// If the email is not verified yet, a new verification email is sent and the response is 200 without any tokens.
+        /// </remarks>
+        /// <param name="cancellationToken">Token to cancel the request</param>
+        /// <param name="loginuser">Email and password of the account</param>
+        /// <returns>The access token and refresh token, or the reason the login failed</returns>
         [HttpPost("login")]
         [AllowAnonymous]
-        [ProducesResponseType<ApiResponse<UserTokenResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
-        [ProducesResponseType<ApiResponseError<string>>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse<UserTokenResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json, Description = "Login successful, or the email still needs to be verified (no tokens)")]
+        [ProducesResponseType<ApiResponseError<string>>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json, Description = "Invalid request, incorrect email or password, or the account is locked")]
         [ProducesErrorResponseType(typeof(ProblemDetails))]
         public async Task<IActionResult> LoginAsync([FromBody] LoginUser loginuser, CancellationToken cancellationToken = default)
         {
@@ -115,5 +133,8 @@ namespace NotesManager.API.Controllers
             // Model state errors sending using the problem details
             return ValidationProblem(ModelState);
         }
+
+
+
     }
 }

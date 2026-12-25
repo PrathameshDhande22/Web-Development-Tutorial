@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace NotesManager.Domain.Models.Auth
+﻿namespace NotesManager.Domain.Models.Auth
 {
     public class UserRegisteredResponse
     {
