@@ -9,6 +9,7 @@ namespace NotesManager.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class AccountController : ControllerBase
     {
         private readonly ILogger<AccountController> logger;
@@ -22,7 +23,6 @@ namespace NotesManager.API.Controllers
             this.currentUserService = currentUserService;
         }
 
-        [Authorize]
         [HttpGet("me")]
         [ProducesResponseType<ApiResponse<UserDTO>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesErrorResponseType(typeof(ApiResponseError<string>))]

@@ -4,7 +4,7 @@ using Microsoft.OpenApi;
 namespace NotesManager.API.OpenAPIDocumentTransformers
 {
     // Implement the class using the IOpenApiDocumentTransformer to customize the openapi json file
-    public class APIDocumentationTransformer : IOpenApiDocumentTransformer
+    internal sealed class APIDocumentationTransformer : IOpenApiDocumentTransformer
     {
         // Implement these methods
         public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)

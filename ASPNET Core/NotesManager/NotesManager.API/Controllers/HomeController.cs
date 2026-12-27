@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using NotesManager.Domain.Configurations;
 using NotesManager.Domain.Models;
@@ -29,6 +30,7 @@ namespace NotesManager.API.Controllers
         [ResponseCache(Duration = 1000, Location = ResponseCacheLocation.Any)] // Caching the data 
         [ProducesResponseType<ApiResponse<string>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json, Description = "Successfully fetched the ReCaptcha key for verifying the site")] // Define the schema for generating the api docs
         [ProducesResponseType<ApiResponse>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json, Description = "When no recaptcha key is configured")]
+        [AllowAnonymous]
         public IActionResult ReCaptcha()
         {
             if (_reCaptchaSettings == null)

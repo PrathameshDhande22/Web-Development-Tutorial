@@ -152,7 +152,10 @@ builder.Services.AddOpenApi(options =>
     // Customizing the openapi document or registering the document
     options.AddDocumentTransformer<APIDocumentationTransformer>();
 
+    // Security Bearer Document Transformer
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
 
+    options.AddOperationTransformer<BearerSecuritySchemeOperations>();
 });
 
 var app = builder.Build();
