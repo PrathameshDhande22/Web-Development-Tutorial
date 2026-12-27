@@ -399,9 +399,6 @@ namespace NotesManager.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("ApplicationUserId")
-                        .HasColumnType("int");
-
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
@@ -422,8 +419,6 @@ namespace NotesManager.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("SessionId");
 
@@ -566,10 +561,6 @@ namespace NotesManager.Data.Migrations
 
             modelBuilder.Entity("NotesManager.Data.Models.UserRefreshTokens", b =>
                 {
-                    b.HasOne("NotesManager.Data.Models.ApplicationUser", null)
-                        .WithMany("RefreshTokens")
-                        .HasForeignKey("ApplicationUserId");
-
                     b.HasOne("NotesManager.Data.Models.UserSession", "Session")
                         .WithMany()
                         .HasForeignKey("SessionId")
@@ -614,8 +605,6 @@ namespace NotesManager.Data.Migrations
                     b.Navigation("Claims");
 
                     b.Navigation("Notes");
-
-                    b.Navigation("RefreshTokens");
 
                     b.Navigation("Sessions");
 
