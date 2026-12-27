@@ -2,4 +2,28 @@
 @BaseURL=https://localhost:7102
 
 // First controller action method
+### Application Settings
 GET {{BaseURL}}/api/Recaptcha
+Content-Type: application/json
+
+#### Register the User
+
+POST {{BaseURL}}/api/auth/register
+Content-Type: application/json
+
+{
+  "password": "Admin1234@",
+  "confirmPassword": "Admin1234@",
+  "fullName": "testuser@gmail.com",
+  "email": "testuser@gmail.com"
+}
+
+### Login User
+
+POST {{BaseURL}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "testuser@gmail.com",
+  "password": "Admin1234@"
+}

@@ -24,11 +24,12 @@ namespace NotesManager.Data
         }
 
         // Adding the entity for in the dbcontext
-        public DbSet<Note> Notes { get; set; }
-        public DbSet<Category> Category { get; set; }
-        public DbSet<NoteHistory> NoteHistory { get; set; }
-        public DbSet<NoteAttachments> NoteAttachments { get; set; }
-        public DbSet<UserRefreshTokens> RefreshTokens { get; set; }
+        public required DbSet<Note> Notes { get; set; }
+        public required DbSet<Category> Category { get; set; }
+        public required DbSet<NoteHistory> NoteHistory { get; set; }
+        public required DbSet<NoteAttachments> NoteAttachments { get; set; }
+        public required DbSet<UserRefreshTokens> RefreshTokens { get; set; }
+        public required DbSet<UserSession> Sessions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

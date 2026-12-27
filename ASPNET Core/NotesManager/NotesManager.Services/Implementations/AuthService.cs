@@ -209,17 +209,10 @@ namespace NotesManager.Services.Implementations
                 IList<Claim> userClaims = await userManager.GetClaimsAsync(applicationUser);
 
                 // Generate the refresh token and access token
-                string accesstoken = authTokenService.CreateToken(applicationUser, userRoles, userClaims);
-                logger.LogDebug("Generated the access token for {Email}", applicationUser.Email);
+                UserTokenResponse tokenResponse = await authTokenService.IssueToken(applicationUser, userRoles, userClaims, cancellationToken);
+                logger.LogDebug("Generated the refresh token and Access token for {Email} hence can be login now", applicationUser.Email);
 
-                string refreshToken = await authTokenService.GenerateRefreshToken(applicationUser.Email!, applicationUser.Id, cancellationToken);
-                logger.LogDebug("Generated the refresh token for {Email}", applicationUser.Email);
-
-                return ServiceResult<UserTokenResponse>.Ok(new()
-                {
-                    AccessToken = accesstoken,
-                    RefreshToken = refreshToken
-                }, "User loggedIn successfully");
+                return ServiceResult<UserTokenResponse>.Ok(tokenResponse, "User loggedIn successfully");
             }
 
             if (passwordCheckResult.IsNotAllowed)

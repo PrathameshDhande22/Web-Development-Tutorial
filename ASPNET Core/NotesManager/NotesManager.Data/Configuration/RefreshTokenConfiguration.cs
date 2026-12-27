@@ -9,9 +9,9 @@ namespace NotesManager.Data.Configuration
         public void Configure(EntityTypeBuilder<UserRefreshTokens> builder)
         {
             // Configure the Relationship
-            builder.HasOne(ur => ur.User)
-                .WithMany(u => u.RefreshTokens)
-                .HasForeignKey(ur => ur.UserId)
+            builder.HasOne(ur => ur.Session)
+                .WithMany()
+                .HasForeignKey(ur => ur.SessionId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             // configuring the Index
