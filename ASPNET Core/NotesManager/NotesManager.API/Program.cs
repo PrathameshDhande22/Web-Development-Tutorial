@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
+using NotesManager.API.OpenAPIDocumentTransformers;
 using NotesManager.Data;
 using NotesManager.Data.Models;
 using NotesManager.Domain.Configurations;
@@ -146,7 +147,13 @@ builder.Services.AddHealthChecks()
         .AddDbContextCheck<NoteDbContext>("database");
 
 // Adds the OpenAPI Support
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    // Customizing the openapi document or registering the document
+    options.AddDocumentTransformer<APIDocumentationTransformer>();
+
+
+});
 
 var app = builder.Build();
 

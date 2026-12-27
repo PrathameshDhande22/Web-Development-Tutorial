@@ -26,7 +26,7 @@ namespace NotesManager.API.Controllers
         [HttpGet("me")]
         [ProducesResponseType<ApiResponse<UserDTO>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesErrorResponseType(typeof(ApiResponseError<string>))]
-        [ProducesResponseType<ApiResponseError<string>>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json)]]
+        [ProducesResponseType<ApiResponseError<string>>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json)]
         public async Task<IActionResult> Me(CancellationToken cancellationToken = default)
         {
             UserDTO? user = await userService.GetProfileAsync(currentUserService.UserId, cancellationToken);
