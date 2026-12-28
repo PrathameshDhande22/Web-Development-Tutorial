@@ -2,6 +2,10 @@
 CREATE DATABASE NotesManager;
 GO
 
+-- Drop the Database
+DROP DATABASE NotesManager;
+GO
+
 -- Use the newly created Database
 USE NotesManager;
 GO
@@ -29,6 +33,9 @@ SELECT * FROM RoleClaims;
 SELECT * FROM UserLogins;
 SELECT * FROM UserRoles;
 SELECT * FROM UserTokens;
+SELECT * FROM Sessions;
+SELECT * FROM RefreshTokens;
+SELECT * FROM __EFMigrationsHistory;
 
 -- Get Category by notes count
 SELECT c.Name,c.Id,c.Color,c.CreatedAt,COUNT(n.Id) FROM Category c

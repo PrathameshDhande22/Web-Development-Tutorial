@@ -4,10 +4,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using NotesManager.Abstractions.Services;
+using NotesManager.API.Extensions;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Auth;
 using NotesManager.Domain.Response;
 using System.Net.Mime;
+using System.Threading.Tasks;
 
 namespace NotesManager.API.Controllers
 {
@@ -134,7 +136,46 @@ namespace NotesManager.API.Controllers
             return ValidationProblem(ModelState);
         }
 
+        [HttpPost("verify")]
+        [AllowAnonymous]
+        public async Task<IActionResult> VerifyAccount([FromQuery] VerifyAccount verifyAccount, CancellationToken cancellationToken = default)
+        {
+            if (ModelState.IsValid)
+            {
+                logger.LogDebug("Verifying the email verification token for the UserId={UserId}", verifyAccount.Id);
+                ServiceResult<bool>? confirmationResult = await authService.ConfirmAccountAsync(verifyAccount.Id, verifyAccount.Token);
 
+                if (confirmationResult == null)
+                {
+                    return NotFound(new ApiResponse(false, "User not found for the provided id"));
+                }
+                else if (confirmationResult.Success)
+                {
+                    return Ok(new ApiResponse(true, "User email verified successfully"));
+                }
+                return BadRequest(new ApiResponse(false, confirmationResult.Message!));
+            }
+            return this.MapModelStateError(ModelState, "Incorrect values provided");
+        }
+
+        [HttpPost("resend")]
+        [AllowAnonymous]
+        public async Task<IActionResult> ResendVerification([FromBody] ResendVerificationRequest resendrequest, CancellationToken cancellationToken = default)
+        {
+            logger.LogDebug("Resend the email verification for the User={Email}", resendrequest.Email);
+            if (ModelState.IsValid)
+            {
+                ServiceResult<bool> resendResult = await authService.ResendEmailVerificationAsync(resendrequest.Email, cancellationToken);
+                if (resendResult.Success)
+                {
+                    return Ok(new ApiResponse(true, resendResult.Message ?? "Email verification sent"));
+                }
+                return resendResult.ErrorOccured ?
+                    NotFound(new ApiResponse(false, resendResult.Message ?? string.Empty)) :
+                    BadRequest(new ApiResponse(false, resendResult.Message ?? string.Empty));
+            }
+            return this.MapModelStateError(ModelState, "");
+        }
 
     }
 }

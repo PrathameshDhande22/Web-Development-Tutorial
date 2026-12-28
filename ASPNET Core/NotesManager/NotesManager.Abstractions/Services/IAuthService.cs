@@ -21,6 +21,8 @@ namespace NotesManager.Abstractions.Services
         /// <param name="Token">Token from the verification link.</param>
         /// <returns>The result, or null if the user is not found.</returns>
         public Task<ServiceResult<bool>?> ConfirmAccountAsync(int UserId, string Token);
+
+        public Task<ServiceResult<bool>> ResendEmailVerificationAsync(string email, CancellationToken cancellationToken = default);
         /// <summary>
         /// Signs the user in with email and password.
         /// </summary>
