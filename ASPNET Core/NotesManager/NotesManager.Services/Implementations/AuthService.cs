@@ -195,6 +195,14 @@ namespace NotesManager.Services.Implementations
             return SignInResult.Failed;
         }
 
+
+        public UserTokenResponse RefreshAccessTokenAsync(string refreshToken,CancellationToken cancellationToken = default)
+        {
+            logger.LogDebug("Refreshing the Access and Rotating the Refresh token for token={token}", refreshToken);
+
+            
+        }
+
         public async Task<ServiceResult<UserTokenResponse>?> LoginUserAsync(string email, string password, CancellationToken cancellationToken = default)
         {
             logger.LogDebug("User is trying to logging to the system with Email={Email}", email);

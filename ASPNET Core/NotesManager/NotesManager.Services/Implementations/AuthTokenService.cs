@@ -45,6 +45,14 @@ namespace NotesManager.Services.Implementations
             };
         }
 
+        public Task<UserRefreshTokens?> GetUserFromTokenHash(string refreshToken, CancellationToken cancellationToken)
+        {
+            logger.LogDebug("Generating the hashed token from the refresh token = {RefreshToken}", refreshToken);
+            string hashedToken = HashToken(refreshToken);
+
+            return authRepository.GetUserSessionAsync(hashedToken, cancellationToken);
+        }
+
         private string CreateToken(ApplicationUser user, UserSession session, IEnumerable<string> roles, IEnumerable<Claim> claims)
         {
             logger.LogInformation("Creating the Jwt Access token for User={Email} at {Now}", user.Email!, DateTime.UtcNow);

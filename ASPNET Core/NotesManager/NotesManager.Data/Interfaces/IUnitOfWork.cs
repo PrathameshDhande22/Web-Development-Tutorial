@@ -1,4 +1,6 @@
-﻿namespace NotesManager.Data.Interfaces
+﻿using Microsoft.EntityFrameworkCore.Storage;
+
+namespace NotesManager.Data.Interfaces
 {
     // Creating the unit of work design pattern for one method to call 
     /// <summary>Saves the changes of all repositories together in one call.</summary>
@@ -10,5 +12,7 @@
         /// <param name="cancellationToken">Cancels the save.</param>
         /// <returns>Number of rows written.</returns>
         public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+        public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
+        public Task CommitTransactionAsync(CancellationToken cancellationToken = default);
     }
 }

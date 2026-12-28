@@ -1,4 +1,5 @@
-﻿using NotesManager.Data.Interfaces;
+﻿using Microsoft.EntityFrameworkCore.Storage;
+using NotesManager.Data.Interfaces;
 
 namespace NotesManager.Data
 {
@@ -16,6 +17,16 @@ namespace NotesManager.Data
         public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
             return dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
+        {
+            return dbContext.Database.BeginTransactionAsync(cancellationToken);
+        }
+
+        public Task CommitTransactionAsync(CancellationToken cancellationToken = default)
+        {
+            return dbContext.Database.CommitTransactionAsync(cancellationToken);
         }
     }
 }

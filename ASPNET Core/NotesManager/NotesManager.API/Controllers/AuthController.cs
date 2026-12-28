@@ -183,5 +183,17 @@ namespace NotesManager.API.Controllers
             return this.MapModelStateError(ModelState, "");
         }
 
+        [HttpPost("refresh")]
+        [AllowAnonymous]
+        public IActionResult RefreshToken([FromBody] RefreshTokenRequest refreshTokenRequest, CancellationToken cancellationToken = default)
+        {
+            if (ModelState.IsValid)
+            {
+                // Refresh the token
+                logger.LogDebug("refresh token request recieved");
+            }
+            return this.MapModelStateError(ModelState, string.Empty);
+        }
+
     }
 }

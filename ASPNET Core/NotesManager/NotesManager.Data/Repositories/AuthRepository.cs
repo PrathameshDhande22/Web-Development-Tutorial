@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using NotesManager.Data.Models;
 
 namespace NotesManager.Data.Repositories
@@ -45,6 +46,16 @@ namespace NotesManager.Data.Repositories
 
             await dbContext.RefreshTokens.AddAsync(token, cancellationToken);
             logger.LogDebug("Created the Entity for the Refresh Token for UserId={Userid}", session.UserId);
+        }
+
+        public Task<UserRefreshTokens?> GetUserSessionAsync(string hashToken, CancellationToken cancellationToken = default)
+        {
+            logger.LogDebug("Getting the user session from the hashed Token={Token}", hashToken);
+
+            return dbContext.RefreshTokens
+                        .Include(rt => rt.Session)
+                        .Where(rt => rt.Token == hashToken && rt.ExpiresAt <= DateTimeOffset.UtcNow && rt.RevokedAt == null && rt.Session.RevokedAt == null)
+                        .SingleOrDefaultAsync(cancellationToken);
         }
     }
 }
