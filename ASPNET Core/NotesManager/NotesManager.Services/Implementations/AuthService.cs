@@ -9,6 +9,7 @@ using NotesManager.Domain.Models.Account;
 using NotesManager.Domain.Models.Auth;
 using NotesManager.Domain.Response;
 using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace NotesManager.Services.Implementations
 {
@@ -94,6 +95,21 @@ namespace NotesManager.Services.Implementations
 
             await SendEmailVerificationAsync(newUser);
             return result;
+        }
+
+        public async Task<ServiceResult<bool>> ResendEmailVerificationAsync(string email, CancellationToken cancellationToken = default)
+        {
+            logger.LogDebug("Resending the email verification for {email}", email);
+            ApplicationUser? user = await userManager.FindByEmailAsync(email);
+            if (user == null)
+            {
+                logger.LogWarning("user not found with Email={Email}", email);
+                return ServiceResult<bool>.Error("User with these email does not exists");
+            }
+
+            await SendEmailVerificationAsync(user);
+            logger.LogDebug("Sent the email verification email to {Email}", email);
+            return ServiceResult<bool>.Ok(true, "Email verification sent");
         }
 
         /// <inheritdoc/>

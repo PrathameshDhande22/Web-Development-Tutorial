@@ -78,7 +78,8 @@ namespace NotesManager.Services.Implementations
                 Audience = jwtSettings.Audience,
                 Subject = new ClaimsIdentity(jwtClaims),
                 SigningCredentials = credentials,
-                NotBefore = DateTime.UtcNow
+                NotBefore = DateTime.UtcNow,
+                Expires = datetime
             };
 
             // Token Creation using JsonWebHandler

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace NotesManager.Domain.Models.Auth
 {
@@ -12,9 +13,11 @@ namespace NotesManager.Domain.Models.Auth
         public string Token { get; set; } = string.Empty;
 
         [BindNever]
+        [JsonIgnore] // Ignoring these field from rendering in the api docs
         public bool IsVerified { get; set; }
 
         [BindNever]
+        [JsonIgnore]
         public string Message { get; set; } = string.Empty;
     }
 }
