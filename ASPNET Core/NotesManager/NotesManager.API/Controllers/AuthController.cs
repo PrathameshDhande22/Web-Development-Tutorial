@@ -138,6 +138,9 @@ namespace NotesManager.API.Controllers
 
         [HttpPost("verify")]
         [AllowAnonymous]
+        [ProducesResponseType<ApiResponse>(StatusCodes.Status404NotFound, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponseError<Dictionary<string, List<string>>>>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json)]
         public async Task<IActionResult> VerifyAccount([FromQuery] VerifyAccount verifyAccount, CancellationToken cancellationToken = default)
         {
             if (ModelState.IsValid)
@@ -160,6 +163,9 @@ namespace NotesManager.API.Controllers
 
         [HttpPost("resend")]
         [AllowAnonymous]
+        [ProducesResponseType<ApiResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse>(StatusCodes.Status404NotFound, MediaTypeNames.Application.Json)]
+        [ProducesErrorResponseType(typeof(ApiResponseError<Dictionary<string, List<string>>>))]
         public async Task<IActionResult> ResendVerification([FromBody] ResendVerificationRequest resendrequest, CancellationToken cancellationToken = default)
         {
             logger.LogDebug("Resend the email verification for the User={Email}", resendrequest.Email);
