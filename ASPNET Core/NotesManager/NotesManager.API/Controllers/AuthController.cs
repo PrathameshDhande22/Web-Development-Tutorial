@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using NotesManager.Abstractions.Services;
 using NotesManager.API.Extensions;
+using NotesManager.Domain.Enums;
 using NotesManager.Domain.Models;
 using NotesManager.Domain.Models.Auth;
 using NotesManager.Domain.Response;
@@ -21,12 +22,14 @@ namespace NotesManager.API.Controllers
         private readonly ILogger<AuthController> logger;
         private readonly IAuthService authService;
         private readonly IValidator<RegisterUser> validator;
+        private readonly IAuthTokenService authTokenService;
 
-        public AuthController(ILogger<AuthController> logger, IAuthService authService, IValidator<RegisterUser> validator)
+        public AuthController(ILogger<AuthController> logger, IAuthService authService, IValidator<RegisterUser> validator, IAuthTokenService authTokenService)
         {
             this.logger = logger;
             this.validator = validator;
             this.authService = authService;
+            this.authTokenService = authTokenService;
         }
 
         /// <summary>
@@ -185,12 +188,30 @@ namespace NotesManager.API.Controllers
 
         [HttpPost("refresh")]
         [AllowAnonymous]
-        public IActionResult RefreshToken([FromBody] RefreshTokenRequest refreshTokenRequest, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest refreshTokenRequest, CancellationToken cancellationToken = default)
         {
             if (ModelState.IsValid)
             {
                 // Refresh the token
                 logger.LogDebug("refresh token request recieved");
+
+                ServiceResult<UserTokenResponse> refreshtokenResult = await authTokenService.RefreshTokenAsync(refreshTokenRequest.Token, cancellationToken);
+
+                if (refreshtokenResult.Success && refreshtokenResult.Status == ServiceStatus.Success)
+                {
+                    return Ok(new ApiResponse<UserTokenResponse>(true, refreshtokenResult.Message ?? string.Empty, refreshtokenResult.Data!));
+                }
+                else if (refreshtokenResult.Status == ServiceStatus.Conflict)
+                {
+                    return Conflict(new ApiResponse(false, refreshtokenResult.Message ?? "Refresh token already processed"));
+                }
+                else if (refreshtokenResult.Status == ServiceStatus.ValidationError)
+                {
+                    return Unauthorized(new ApiResponse(false, refreshtokenResult.Message ?? "Invalid refresh token"));
+                }
+
+                logger.LogCritical("Error occured when refreshing the token");
+                return StatusCode(StatusCodes.Status500InternalServerError, new ApiResponse(false, refreshtokenResult.Message ?? "Failed to refresh the token"));
             }
             return this.MapModelStateError(ModelState, string.Empty);
         }

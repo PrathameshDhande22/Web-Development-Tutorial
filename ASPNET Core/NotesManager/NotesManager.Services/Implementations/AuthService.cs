@@ -195,14 +195,6 @@ namespace NotesManager.Services.Implementations
             return SignInResult.Failed;
         }
 
-
-        public UserTokenResponse RefreshAccessTokenAsync(string refreshToken,CancellationToken cancellationToken = default)
-        {
-            logger.LogDebug("Refreshing the Access and Rotating the Refresh token for token={token}", refreshToken);
-
-            
-        }
-
         public async Task<ServiceResult<UserTokenResponse>?> LoginUserAsync(string email, string password, CancellationToken cancellationToken = default)
         {
             logger.LogDebug("User is trying to logging to the system with Email={Email}", email);
@@ -233,7 +225,7 @@ namespace NotesManager.Services.Implementations
                 IList<Claim> userClaims = await userManager.GetClaimsAsync(applicationUser);
 
                 // Generate the refresh token and access token
-                UserTokenResponse tokenResponse = await authTokenService.IssueToken(applicationUser, userRoles, userClaims, cancellationToken);
+                (UserTokenResponse tokenResponse, _) = await authTokenService.IssueToken(applicationUser, userRoles, userClaims, cancellationToken: cancellationToken);
                 logger.LogDebug("Generated the refresh token and Access token for {Email} hence can be login now", applicationUser.Email);
 
                 return ServiceResult<UserTokenResponse>.Ok(tokenResponse, "User loggedIn successfully");

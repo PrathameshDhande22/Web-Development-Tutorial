@@ -1,4 +1,6 @@
-﻿using NotesManager.Data.Interfaces;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using NotesManager.Data.Interfaces;
 using System.Data;
 
 namespace NotesManager.Data

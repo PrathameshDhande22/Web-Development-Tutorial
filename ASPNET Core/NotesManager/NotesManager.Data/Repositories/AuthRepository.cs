@@ -55,13 +55,16 @@ namespace NotesManager.Data.Repositories
             return dbContext.RefreshTokens
                     .Include(rt => rt.Session)
                     .Where(rt => rt.Token == hashedToken)
-                    .SingleOrDefaultAsync();
+                    .SingleOrDefaultAsync(cancellationToken);
         }
 
         public Task<UserRefreshTokens?> GetUserRefreshTokenAsync(int id, CancellationToken cancellationToken = default)
         {
             logger.LogDebug("Getting the refresh token for {Id}", id);
-            return dbContext.RefreshTokens.SingleOrDefaultAsync(rt => rt.Id == id, cancellationToken);
+  
+            return dbContext.RefreshTokens
+                .AsNoTracking()
+                .SingleOrDefaultAsync(rt => rt.Id == id, cancellationToken);
         }
 
         public Task<int> UpdateSessionLastUsed(Guid sessionId, CancellationToken cancellationToken = default)
@@ -69,11 +72,36 @@ namespace NotesManager.Data.Repositories
             logger.LogDebug("Updating the session id as the last used for SessionId={id}", sessionId);
 
             return dbContext.Sessions
-                .Where(s => s.Id == sessionId && s.ExpiresAt < DateTimeOffset.UtcNow && s.RevokedAt == null)
+                .Where(s => s.Id == sessionId && s.ExpiresAt > DateTimeOffset.UtcNow && s.RevokedAt == null)
                 .ExecuteUpdateAsync(u =>
                 {
                     u.SetProperty(p => p.LastUsedAt, DateTimeOffset.UtcNow);
-                });
+                }, cancellationToken);
+        }
+
+        public Task<int> RevokeRefreshToken(int id, string? tokenReplace, CancellationToken cancellationToken = default)
+        {
+            logger.LogDebug("Revoking the Refresh token for id={id}", id);
+
+            return dbContext.RefreshTokens
+                .Where(rt => rt.Id == id && rt.RevokedAt == null)
+                .ExecuteUpdateAsync(u =>
+                {
+                    u.SetProperty(p => p.RevokedAt, DateTimeOffset.UtcNow);
+                    u.SetProperty(p => p.TokenReplacedBy, tokenReplace);
+                }, cancellationToken);
+        }
+
+        public Task<int> RevokeSession(Guid sessionId, CancellationToken cancellationToken = default)
+        {
+            logger.LogDebug("Revoking the session for SessionId={id}", sessionId);
+
+            return dbContext.Sessions
+                .Where(s => s.Id == sessionId && s.RevokedAt == null)
+                .ExecuteUpdateAsync(u =>
+                {
+                    u.SetProperty(p => p.RevokedAt, DateTimeOffset.UtcNow);
+                }, cancellationToken);
         }
     }
 }
