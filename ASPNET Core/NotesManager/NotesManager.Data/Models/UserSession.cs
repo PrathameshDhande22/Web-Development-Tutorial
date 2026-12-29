@@ -14,6 +14,7 @@ namespace NotesManager.Data.Models
 
         public string? DeviceName { get; set; }
         public DateTimeOffset ExpiresAt { get; set; }
+        public DateTimeOffset? LastUsedAt { get; set; }
         public DateTimeOffset? RevokedAt { get; set; }
         public DateTimeOffset CreatedAt { get; set; }
 

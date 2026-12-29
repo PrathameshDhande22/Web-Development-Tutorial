@@ -1,5 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore.Storage;
-using NotesManager.Data.Interfaces;
+﻿using NotesManager.Data.Interfaces;
+using System.Data;
 
 namespace NotesManager.Data
 {
@@ -24,9 +24,19 @@ namespace NotesManager.Data
             return dbContext.Database.BeginTransactionAsync(cancellationToken);
         }
 
+        public Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationlevel, CancellationToken cancellationToken = default)
+        {
+            return dbContext.Database.BeginTransactionAsync(isolationlevel, cancellationToken);
+        }
+
         public Task CommitTransactionAsync(CancellationToken cancellationToken = default)
         {
             return dbContext.Database.CommitTransactionAsync(cancellationToken);
+        }
+
+        public Task RollbackAsync(CancellationToken cancellationToken = default)
+        {
+            return dbContext.Database.RollbackTransactionAsync(cancellationToken);
         }
     }
 }
