@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using NotesManager.Data.Models;
 
 namespace NotesManager.Data.Repositories
@@ -45,6 +46,34 @@ namespace NotesManager.Data.Repositories
 
             await dbContext.RefreshTokens.AddAsync(token, cancellationToken);
             logger.LogDebug("Created the Entity for the Refresh Token for UserId={Userid}", session.UserId);
+        }
+
+        public Task<UserRefreshTokens?> GetUserRefreshTokenAsync(string hashedToken, CancellationToken cancellationToken = default)
+        {
+            logger.LogDebug("Getting the Refresh token from the hashedToken={hashedToken}", hashedToken);
+
+            return dbContext.RefreshTokens
+                    .Include(rt => rt.Session)
+                    .Where(rt => rt.Token == hashedToken)
+                    .SingleOrDefaultAsync();
+        }
+
+        public Task<UserRefreshTokens?> GetUserRefreshTokenAsync(int id, CancellationToken cancellationToken = default)
+        {
+            logger.LogDebug("Getting the refresh token for {Id}", id);
+            return dbContext.RefreshTokens.SingleOrDefaultAsync(rt => rt.Id == id, cancellationToken);
+        }
+
+        public Task<int> UpdateSessionLastUsed(Guid sessionId, CancellationToken cancellationToken = default)
+        {
+            logger.LogDebug("Updating the session id as the last used for SessionId={id}", sessionId);
+
+            return dbContext.Sessions
+                .Where(s => s.Id == sessionId && s.ExpiresAt < DateTimeOffset.UtcNow && s.RevokedAt == null)
+                .ExecuteUpdateAsync(u =>
+                {
+                    u.SetProperty(p => p.LastUsedAt, DateTimeOffset.UtcNow);
+                });
         }
     }
 }
