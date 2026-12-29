@@ -14,7 +14,7 @@ namespace NotesManager.Data.Interfaces
         /// <returns>Number of rows written.</returns>
         public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
         public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
-        public Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationlevel, CancellationToken cancellationToken = default)
+        public Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationlevel, CancellationToken cancellationToken = default);
         public Task CommitTransactionAsync(CancellationToken cancellationToken = default);
         public Task RollbackAsync(CancellationToken cancellationToken = default);
     }

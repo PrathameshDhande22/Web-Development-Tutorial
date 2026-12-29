@@ -9,6 +9,7 @@ using NotesManager.Data.Models;
 using NotesManager.Data.Repositories;
 using NotesManager.Domain.Configurations;
 using NotesManager.Domain.Constants;
+using NotesManager.Domain.Enums;
 using NotesManager.Domain.Models.Auth;
 using NotesManager.Domain.Response;
 using System.Data;
@@ -25,29 +26,33 @@ namespace NotesManager.Services.Implementations
         private readonly ILogger<AuthTokenService> logger;
         private readonly AuthRepository authRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly UsersRepository usersRepository;
 
-        public AuthTokenService(IOptions<JwtSettings> jwtSettingsOptions, ILogger<AuthTokenService> logger, AuthRepository authRepository, IUnitOfWork unitOfWork)
+        public AuthTokenService(IOptions<JwtSettings> jwtSettingsOptions, ILogger<AuthTokenService> logger, AuthRepository authRepository, IUnitOfWork unitOfWork, UsersRepository usersRepository)
         {
             this.jwtSettings = jwtSettingsOptions.Value;
             this.logger = logger;
             this.authRepository = authRepository;
             this._unitOfWork = unitOfWork;
+            this.usersRepository = usersRepository;
         }
 
-        public async Task<UserTokenResponse> IssueToken(ApplicationUser user, IEnumerable<string> roles, IEnumerable<Claim> claims, CancellationToken cancellationToken = default)
+        /// <inheritdoc/>
+        public async Task<(UserTokenResponse, string)> IssueToken(ApplicationUser user, IEnumerable<string> roles, IEnumerable<Claim> claims, UserSession? session = null, CancellationToken cancellationToken = default)
         {
             logger.LogDebug("Issuing the Refresh and access token for the User={UserId} {Email}", user.Id, user.Email!);
 
-            (UserSession session, string refreshToken) = await GenerateRefreshToken(user.Email!, user.Id, cancellationToken);
+            (UserSession usersession, string refreshToken, string hashedToken) = await GenerateRefreshToken(user.Email!, user.Id, session, cancellationToken);
 
-            string accesstoken = CreateToken(user, session, roles, claims);
-            return new UserTokenResponse()
+            string accesstoken = CreateToken(user, usersession, roles, claims);
+            return (new UserTokenResponse()
             {
                 AccessToken = accesstoken,
                 RefreshToken = refreshToken,
-            };
+            }, hashedToken);
         }
 
+        /// <inheritdoc/>
         public async Task<ServiceResult<UserTokenResponse>> RefreshTokenAsync(string refreshToken, CancellationToken cancellationToken = default)
         {
             logger.LogDebug("Getting the Current refresh token and session from the refreshToken={token}", refreshToken);
@@ -59,64 +64,93 @@ namespace NotesManager.Services.Implementations
             if (token == null)
             {
                 logger.LogWarning("Refresh token not found for {TokenHash} either it not found or expired", hashToken);
-                return ServiceResult<UserTokenResponse>.Error("Invalid refresh token or expired token provided");
+                return ServiceResult<UserTokenResponse>.Fail("Invalid refresh token or expired token provided", ServiceStatus.ValidationError);
+            }
+
+            // Check if the token or session is still usable, the revoked token is checked after locking the session
+            if (token.ExpiresAt <= DateTimeOffset.UtcNow || token.Session.RevokedAt.HasValue)
+            {
+                logger.LogWarning("Expired refresh token or revoked session arrived for refreshing for TokenId={TokenId} for SessionId={Id}", token.Id, token.SessionId);
+                return ServiceResult<UserTokenResponse>.Fail("Refresh token expired or session expired", ServiceStatus.ValidationError);
             }
 
             try
             {
-                // Update the current refresh token as revoked
+                // Disposing the transaction without committing it rollbacks all the changes
                 await using var transaction = await _unitOfWork.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
 
-                DateTimeOffset currentDateTime = DateTimeOffset.UtcNow;
-
-                // Lock the session
+                // Lock the session, the other requests of the same session wait here until these transaction completes
                 int locked = await authRepository.UpdateSessionLastUsed(token.SessionId, cancellationToken);
                 logger.LogInformation("Locked the SessionId={Id} with updated the Count={count}", token.SessionId, locked);
 
                 if (locked == 0)
                 {
                     logger.LogWarning("Failed to lock the Session={Id} either it must be expired or revoked", token.SessionId);
-                    return ServiceResult<UserTokenResponse>.Error("Invalid refresh token");
+                    return ServiceResult<UserTokenResponse>.Fail("Refresh token expired or session expired", ServiceStatus.ValidationError);
                 }
 
-                // Get the new refresh token again
+                // Get the refresh token again, as another request may have used it while we were waiting for the lock
                 UserRefreshTokens? newFetchedtoken = await authRepository.GetUserRefreshTokenAsync(token.Id, cancellationToken);
                 if (newFetchedtoken == null)
                 {
                     logger.LogError("Earlier these Token was found but when reading in the transaction it lost for Id={Id}", token.Id);
-                    return ServiceResult<UserTokenResponse>.Error("Invalid Refresh token");
-                }
-
-                // Check the refresh token
-                if (newFetchedtoken.ExpiresAt <= currentDateTime)
-                {
-                    logger.LogWarning("Provided the expired refresh token for Id={Id}", token.Id);
-                    return ServiceResult<UserTokenResponse>.Fail("Expired Refresh token");
+                    return ServiceResult<UserTokenResponse>.Fail("Invalid Refresh token", ServiceStatus.ValidationError);
                 }
 
                 // Token revoked then some one replayed the same token
                 if (newFetchedtoken.RevokedAt.HasValue)
                 {
-                    
+                    if (DateTimeOffset.UtcNow - newFetchedtoken.RevokedAt.Value < TimeSpan.FromMinutes(1))
+                    {
+                        logger.LogWarning("Concurrency conflict occured for the refreshing the token for TokenId={Id} which is related to SessionId={sessionId}", token.Id, token.SessionId);
+                        return ServiceResult<UserTokenResponse>.Fail("Already refreshed token", ServiceStatus.Conflict);
+                    }
+
+                    // revoke the session likely an attack
+                    await authRepository.RevokeSession(token.SessionId, cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
+
+                    logger.LogWarning("Already used refresh token replayed for TokenId={Id}, revoked the SessionId={sessionId}", token.Id, token.SessionId);
+                    return ServiceResult<UserTokenResponse>.Fail("Invalid refresh token", ServiceStatus.ValidationError);
                 }
 
+                // The session knows its user, so load the user with the latest roles and claims
+                ApplicationUser? user = await usersRepository.GetByIdAsync(token.Session.UserId, includeClaims: true, cancellationToken);
+                if (user == null)
+                {
+                    logger.LogWarning("User={UserId} not found for the SessionId={sessionId}", token.Session.UserId, token.SessionId);
+                    return ServiceResult<UserTokenResponse>.Fail("Invalid refresh token", ServiceStatus.ValidationError);
+                }
 
-            }
-            catch (DbUpdateConcurrencyException dbEx)
-            {
-                logger.LogError(dbEx, "Concurrency update exception occured when updating the refresh token");
+                IEnumerable<string> roles = user.UserRoles.Select(ur => ur.Role.Name!);
+                IEnumerable<Claim> claims = user.Claims.Select(c => c.ToClaim());
 
+                // Issue the new tokens in the same session
+                (UserTokenResponse tokenResponse, string newHashedToken) = await IssueToken(user, roles, claims, token.Session, cancellationToken);
+
+                // Revoke the old refresh token and link it with the new one
+                int revoked = await authRepository.RevokeRefreshToken(token.Id, newHashedToken, cancellationToken);
+                if (revoked == 0)
+                {
+                    logger.LogWarning("Refresh token was already revoked for TokenId={Id}", token.Id);
+                    return ServiceResult<UserTokenResponse>.Fail("Already refreshed token", ServiceStatus.Conflict);
+                }
+
+                await transaction.CommitAsync(cancellationToken);
+
+                logger.LogInformation("Refreshed the tokens for UserId={UserId} and SessionId={sessionId}", user.Id, token.SessionId);
+                return ServiceResult<UserTokenResponse>.Ok(tokenResponse, "Token refreshed successfully");
             }
             catch (DbUpdateException dbUpEx)
             {
                 logger.LogError(dbUpEx, "Update exception occured when updating the refresh token");
+                return ServiceResult<UserTokenResponse>.Error("Failed to refresh the token");
             }
             catch (Exception ex)
             {
-                await _unitOfWork.RollbackAsync(cancellationToken);
-                logger.LogError(ex, "Error occurred when refreshing the new refresh token rollbacking all the transaction");
+                logger.LogError(ex, "Error occurred when refreshing the refresh token, all the changes are rollbacked");
+                return ServiceResult<UserTokenResponse>.Error("Failed to refresh the token");
             }
-
         }
 
         private string CreateToken(ApplicationUser user, UserSession session, IEnumerable<string> roles, IEnumerable<Claim> claims)
@@ -175,11 +209,11 @@ namespace NotesManager.Services.Implementations
             return hashToken;
         }
 
-        private async Task<ValueTuple<UserSession, string>> GenerateRefreshToken(string Email, int UserId, CancellationToken cancellationToken = default)
+        private async Task<ValueTuple<UserSession, string, string>> GenerateRefreshToken(string Email, int UserId, UserSession? session = null, CancellationToken cancellationToken = default)
         {
             // Creating the Refresh Token
             logger.LogInformation("Generating the Refresh token for User={Email} at {Time}", Email, DateTimeOffset.UtcNow);
-            byte[] randomBytes = RandomNumberGenerator.GetBytes(Email.Length);
+            byte[] randomBytes = RandomNumberGenerator.GetBytes(64);
             string refreshToken = Convert.ToBase64String(randomBytes);
             logger.LogInformation("Converted the random bytes to the base64Url for User={Email}", Email);
 
@@ -187,9 +221,16 @@ namespace NotesManager.Services.Implementations
             string hashedToken = HashToken(refreshToken);
             logger.LogDebug("Storing the hashToken into the Db for User={User} with HashToken={hashToken}", Email, hashedToken);
 
-            UserSession session = await authRepository.AddSessionAsync(UserId, cancellationToken);
+            // Create the session only for the new login, refreshing uses the existing one
+            if (session == null)
+            {
+                logger.LogInformation("Generating the new session for generating the refresh token");
+                session = await authRepository.AddSessionAsync(UserId, cancellationToken);
+            }
 
+            logger.LogInformation("Assigned the session Id={Id} for the newly generating the refresh token", session.Id);
             await authRepository.AddRefreshTokenAsync(hashedToken, jwtSettings.RefreshExpiryDays, session, cancellationToken);
+
             int count = await _unitOfWork.SaveChangesAsync(cancellationToken);
             logger.LogDebug("Refresh Token Entity saved in the DB which made the changes as {Count} for UserId={UserId}", count, UserId);
             if (count > 3)
@@ -197,7 +238,7 @@ namespace NotesManager.Services.Implementations
                 logger.LogWarning("Refresh token entity saving got unexpected saving count as {Count} which expected count as 2 only when saving for Userid={UserId}", count, UserId);
             }
 
-            return (session, refreshToken);
+            return (session, refreshToken, hashedToken);
         }
     }
 }

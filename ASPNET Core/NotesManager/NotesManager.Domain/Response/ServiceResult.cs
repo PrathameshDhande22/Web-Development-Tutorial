@@ -1,4 +1,6 @@
-﻿namespace NotesManager.Domain.Response;
+﻿using NotesManager.Domain.Enums;
+
+namespace NotesManager.Domain.Response;
 
 /// <summary>
 /// Result of a service call: success flag, message and optional data.
@@ -12,6 +14,7 @@ public class ServiceResult<T>
     public bool ErrorOccured { get; set; }
     /// <summary>Message to show to the user.</summary>
     public string? Message { get; set; } = string.Empty;
+    public ServiceStatus Status { get; set; }
     /// <summary>Returned data, if any.</summary>
     public T? Data { get; set; }
 
@@ -24,6 +27,7 @@ public class ServiceResult<T>
     {
         return new ServiceResult<T>()
         {
+            Status = ServiceStatus.Success,
             Data = data,
             Message = message,
             Success = true
@@ -34,10 +38,11 @@ public class ServiceResult<T>
     /// Creates a failed result, for example when a check does not pass.
     /// </summary>
     /// <param name="message">Reason it failed.</param>
-    public static ServiceResult<T> Fail(string message)
+    public static ServiceResult<T> Fail(string message, ServiceStatus status = ServiceStatus.NotFound)
     {
         return new ServiceResult<T>()
         {
+            Status = status,
             Message = message,
             Success = false
         };
@@ -51,6 +56,7 @@ public class ServiceResult<T>
     {
         return new ServiceResult<T>()
         {
+            Status = ServiceStatus.Error,
             ErrorOccured = true,
             Message = message,
             Success = false

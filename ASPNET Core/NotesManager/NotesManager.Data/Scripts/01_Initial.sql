@@ -51,3 +51,4 @@ GROUP BY Status;
 -- Clear all the data from Notes and its relevant table
 DELETE FROM Notes;
 DELETE FROM Users;
+DELETE FROM Sessions;
