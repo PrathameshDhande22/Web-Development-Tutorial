@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -27,14 +28,17 @@ namespace NotesManager.Services.Implementations
         private readonly AuthRepository authRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly UsersRepository usersRepository;
+        // Injecting the memory cache for tracking the revoked session
+        private readonly IMemoryCache _cache;
 
-        public AuthTokenService(IOptions<JwtSettings> jwtSettingsOptions, ILogger<AuthTokenService> logger, AuthRepository authRepository, IUnitOfWork unitOfWork, UsersRepository usersRepository)
+        public AuthTokenService(IOptions<JwtSettings> jwtSettingsOptions, ILogger<AuthTokenService> logger, AuthRepository authRepository, IUnitOfWork unitOfWork, UsersRepository usersRepository, IMemoryCache cache)
         {
             this.jwtSettings = jwtSettingsOptions.Value;
             this.logger = logger;
             this.authRepository = authRepository;
             this._unitOfWork = unitOfWork;
             this.usersRepository = usersRepository;
+            this._cache = cache;
         }
 
         /// <inheritdoc/>
@@ -151,6 +155,77 @@ namespace NotesManager.Services.Implementations
                 logger.LogError(ex, "Error occurred when refreshing the refresh token, all the changes are rollbacked");
                 return ServiceResult<UserTokenResponse>.Error("Failed to refresh the token");
             }
+        }
+
+        public async Task<ServiceResult<bool>> RevokeUserAsync(string refreshToken, CancellationToken cancellationToken = default)
+        {
+            logger.LogDebug("Logging out the user and revoking its relevant session and refresh token");
+
+            string hashToken = HashToken(refreshToken);
+
+            UserRefreshTokens? currentRefToken = await authRepository.GetUserRefreshTokenAsync(hashToken, cancellationToken);
+            if (currentRefToken == null)
+            {
+                logger.LogWarning("Refresh token not found for provided Token={token} and hashedToken={token}", refreshToken, hashToken);
+                return ServiceResult<bool>.Fail("User not found");
+            }
+
+            // Check for expiration and revocation and session revocation
+            if (!currentRefToken.IsActive || !currentRefToken.Session.IsActive)
+            {
+                logger.LogWarning("Refresh token or session is already revoked for Userid={userid},RefreshToken={hashTokenId},Sessionid={sessionid}", currentRefToken.Session.UserId, currentRefToken.Id, currentRefToken.SessionId);
+                return ServiceResult<bool>.Fail("Already revoked and loggedOut", ServiceStatus.ValidationError);
+            }
+
+            try
+            {
+                // Revoke the refresh token and session if all is good
+                await using var transaction = await _unitOfWork.BeginTransactionAsync(cancellationToken);
+
+                // Revoke the refresh token
+                int noOfRowsAffected = await authRepository.RevokeRefreshToken(currentRefToken.Id, string.Empty, cancellationToken: cancellationToken);
+                logger.LogInformation("Revoked the refresh token for the Userid={userid} and tokenId={tokenid} which updated the rows={count}", currentRefToken.Session.UserId, currentRefToken.Id, noOfRowsAffected);
+                if (noOfRowsAffected > 1)
+                {
+                    logger.LogCritical("While revoking the refresh token it caused {count} no of updates", noOfRowsAffected);
+                }
+
+                // revoke the session
+                int noOfRowsAffected_Session = await authRepository.RevokeSession(currentRefToken.SessionId, cancellationToken);
+                logger.LogInformation("Revoked the session for the Userid={userid} and Sessionid={tokenid} which updated the rows={count}", currentRefToken.Session.UserId, currentRefToken.SessionId, noOfRowsAffected);
+                if (noOfRowsAffected > 1)
+                {
+                    logger.LogCritical("While revoking the session it caused {count} no of updates", noOfRowsAffected);
+                }
+
+                await transaction.CommitAsync(cancellationToken);
+
+                // Set in the memory cache for revoked tokens
+                _cache.Set(CacheKeys.CreateKey(CacheKeys.RevokedSession, currentRefToken.SessionId.ToString()), true, new MemoryCacheEntryOptions()
+                {
+                    Size = 1,
+                    AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(jwtSettings.Expiry)
+                });
+
+                return ServiceResult<bool>.Ok(true, "Revoked the user");
+            }
+            catch (DbUpdateException dbex)
+            {
+                logger.LogError(dbex, "Error occurred while revoking the refresh token and session for the Userid={userid}", currentRefToken.Session.UserId);
+                return ServiceResult<bool>.Error("Failed to logout the user");
+            }
+        }
+
+        public bool IsRevokedAsync(Guid sessionid)
+        {
+            string cacheKey = CacheKeys.CreateKey(CacheKeys.RevokedSession, sessionid.ToString());
+            if (_cache.TryGetValue<bool>(cacheKey, out bool active))
+            {
+                logger.LogInformation("Fetched the key={cacheKey} from the inmemory, which is revoked", cacheKey);
+                return active;
+            }
+            logger.LogDebug("Cache entry not found for Sessionid={sessionid}", sessionid);
+            return false;
         }
 
         private string CreateToken(ApplicationUser user, UserSession session, IEnumerable<string> roles, IEnumerable<Claim> claims)

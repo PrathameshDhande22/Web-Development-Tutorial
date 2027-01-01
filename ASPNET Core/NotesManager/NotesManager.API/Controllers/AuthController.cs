@@ -47,6 +47,7 @@ namespace NotesManager.API.Controllers
         /// <returns>The registered user's name and email, or the validation errors</returns>
         [HttpPost("register")]
         [AllowAnonymous]
+        [Consumes(MediaTypeNames.Application.Json)]
         [Produces<ApiResponse>()] // Specifying that these api produces these response
         [ProducesResponseType<ApiResponse<UserRegisteredResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json, Description = "User registered and verification email sent")]
         [ProducesResponseType<ApiResponseError<Dictionary<string, List<string>>>>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json, Description = "Validation failed or the user could not be created")]
@@ -113,6 +114,7 @@ namespace NotesManager.API.Controllers
         /// <returns>The access token and refresh token, or the reason the login failed</returns>
         [HttpPost("login")]
         [AllowAnonymous]
+        [Consumes(MediaTypeNames.Application.Json)]
         [ProducesResponseType<ApiResponse<UserTokenResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json, Description = "Login successful, or the email still needs to be verified (no tokens)")]
         [ProducesResponseType<ApiResponseError<string>>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json, Description = "Invalid request, incorrect email or password, or the account is locked")]
         [ProducesErrorResponseType(typeof(ProblemDetails))]
@@ -166,6 +168,7 @@ namespace NotesManager.API.Controllers
 
         [HttpPost("resend")]
         [AllowAnonymous]
+        [Consumes(MediaTypeNames.Application.Json)]
         [ProducesResponseType<ApiResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType<ApiResponse>(StatusCodes.Status404NotFound, MediaTypeNames.Application.Json)]
         [ProducesErrorResponseType(typeof(ApiResponseError<Dictionary<string, List<string>>>))]
@@ -188,6 +191,12 @@ namespace NotesManager.API.Controllers
 
         [HttpPost("refresh")]
         [AllowAnonymous]
+        [Consumes(MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse<UserTokenResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesErrorResponseType(typeof(ApiResponse))]
+        [ProducesResponseType<ApiResponse>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse>(StatusCodes.Status401Unauthorized, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponseError<Dictionary<string, List<string>>>>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json)]
         public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest refreshTokenRequest, CancellationToken cancellationToken = default)
         {
             if (ModelState.IsValid)
@@ -214,6 +223,33 @@ namespace NotesManager.API.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, new ApiResponse(false, refreshtokenResult.Message ?? "Failed to refresh the token"));
             }
             return this.MapModelStateError(ModelState, string.Empty);
+        }
+
+        [Authorize] // Adding the authorize attribute for the endpoint
+        [HttpPost("logout")]
+        [Consumes(MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse>(StatusCodes.Status500InternalServerError, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse>(StatusCodes.Status401Unauthorized, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse<Dictionary<string, List<string>>>>(StatusCodes.Status400BadRequest, MediaTypeNames.Application.Json)]
+        public async Task<IActionResult> LogOut([FromBody] LogoutRequest logoutReq, CancellationToken cancellationToken = default)
+        {
+            logger.LogDebug("Logging out the user");
+            if (ModelState.IsValid)
+            {
+                ServiceResult<bool> revokedResult = await authTokenService.RevokeUserAsync(logoutReq.RefreshToken, cancellationToken);
+
+                if (revokedResult.Success && revokedResult.Status == ServiceStatus.Success)
+                {
+                    return Ok(new ApiResponse(true, "Logged out user successfully"));
+                }
+                else if (revokedResult.ErrorOccured || revokedResult.Status == ServiceStatus.Error)
+                {
+                    return StatusCode(StatusCodes.Status500InternalServerError, revokedResult.Message);
+                }
+                return Unauthorized(new ApiResponse(false, revokedResult.Message ?? "Refresh token is invalid"));
+            }
+            return this.MapModelStateError(ModelState, "Validation Failed");
         }
 
     }

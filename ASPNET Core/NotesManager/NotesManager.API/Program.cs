@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
+using NotesManager.API.Authentication;
+using NotesManager.API.Authentication.JwtBearer;
 using NotesManager.API.OpenAPIDocumentTransformers;
 using NotesManager.Data;
 using NotesManager.Data.Models;
@@ -57,7 +59,11 @@ builder.Services.AddDataServices();
 builder.Services.AddControllers();
 
 // Add the Memory Cache Services
-builder.Services.AddMemoryCache();
+builder.Services.AddMemoryCache(options =>
+{
+    // Setting the size of the memory cache
+    options.SizeLimit = 1024;
+});
 
 // Adds the Data Protection Services
 builder.Services.AddDataProtection();
@@ -104,6 +110,9 @@ builder.Services.AddHttpLogging();
 // Get the Jwt Settings
 JwtSettings settings = builder.Configuration.GetSection(JwtSettings.Section).Get<JwtSettings>()!;
 
+// Registering the services for the jwt events
+builder.Services.AddJwtEvents();
+
 // Adding the authentication services for JWT
 builder.Services.AddAuthentication(options =>
 {
@@ -131,6 +140,9 @@ builder.Services.AddAuthentication(options =>
             NameClaimType = JwtRegisteredClaimNames.Name,
             RoleClaimType = ClaimTypes.Role
         };
+
+        // Validate the Session is expired or not
+        options.EventsType = typeof(SessionValidatorEvents);
     });
 
 builder.Services.AddAuthorization();

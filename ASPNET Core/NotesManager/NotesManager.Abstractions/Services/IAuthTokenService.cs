@@ -26,5 +26,8 @@ namespace NotesManager.Abstractions.Services
         /// <param name="cancellationToken">Cancels the request.</param>
         /// <returns>The new tokens, or the reason it failed.</returns>
         public Task<ServiceResult<UserTokenResponse>> RefreshTokenAsync(string refreshToken, CancellationToken cancellationToken = default);
+
+        public Task<ServiceResult<bool>> RevokeUserAsync(string refreshToken, CancellationToken cancellationToken = default);
+        public bool IsRevokedAsync(Guid sessionid);
     }
 }

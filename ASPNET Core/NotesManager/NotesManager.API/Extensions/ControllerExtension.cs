@@ -4,8 +4,11 @@ using NotesManager.Domain.Models;
 
 namespace NotesManager.API.Extensions
 {
+    // Controller extension methods
     public static class ControllerExtension
     {
+
+        // Extension method for converting the model state error to the appropriate class
         public static BadRequestObjectResult MapModelStateError(this ControllerBase controller, ModelStateDictionary modelState, string message)
         {
             if (modelState.ErrorCount > 0)
